@@ -15,11 +15,12 @@ import {
   Layers,
   Sparkles,
   ChevronDown,
-  Building2,
   HeartHandshake,
   Cpu,
   Palette,
-  Trees
+  Trees,
+  Image as ImageIcon,
+  Maximize2
 } from "lucide-react";
 
 const ROUTES = [
@@ -49,6 +50,33 @@ const ROUTES = [
   }
 ];
 
+const DEFAULT_GALLERY = [
+  {
+    title: "Teknoloji ve Yazılım Atölyesi",
+    category: "Teknoloji & İnovasyon",
+    date: "Gençlik Atlası Etkinlikleri",
+    image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    title: "Toplum ve Dayanışma Buluşması",
+    category: "Sosyal Sorumluluk",
+    date: "Gönüllü Saha Çalışması",
+    image: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    title: "Kültür, Sanat ve Üretim Günleri",
+    category: "Kültür & Sanat",
+    date: "Gençlik Kültür Rotası",
+    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    title: "Doğa Yürüyüşü ve Çevre Bilinci",
+    category: "Doğa & Spor",
+    date: "Doğa Keşif Ekibi",
+    image: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=900&q=80"
+  }
+];
+
 const FAQS = [
   {
     q: "Gençlik Atlası Derneği nedir ve kimler katılabilir?",
@@ -74,6 +102,7 @@ export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("Tümü");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
+  const [selectedImageForLightbox, setSelectedImageForLightbox] = useState<any | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Etkinlik Kayıt Formu
@@ -127,6 +156,21 @@ export default function HomePage() {
   });
 
   const pastEvents = events.filter((e) => e.is_past);
+
+  // Veritabanında görseli olan etkinlikleri otomatik galeriye dahil et, yoksa varsayılan görsellerle destekle
+  const eventGalleryItems = events
+    .filter((e) => e.cover_image_url)
+    .map((e) => ({
+      title: e.title,
+      category: e.route_category,
+      date: new Date(e.event_date).toLocaleDateString("tr-TR"),
+      image: e.cover_image_url
+    }));
+
+  const galleryItems =
+    eventGalleryItems.length > 0
+      ? [...eventGalleryItems, ...DEFAULT_GALLERY].slice(0, 8)
+      : DEFAULT_GALLERY;
 
   const toggleRoute = (route: string) => {
     setVolRoutes((prev) =>
@@ -190,7 +234,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans">
+    <div id="anasayfa" className="min-h-screen bg-slate-50 text-slate-900 font-sans">
       {/* Üst Duyuru Şeridi */}
       <div className="bg-slate-950 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
         <div className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
@@ -209,7 +253,7 @@ export default function HomePage() {
       {/* Koyu Lacivert Kurumsal Üst Menü */}
       <nav className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur text-white border-b border-slate-800">
         <div className="max-w-6xl mx-auto px-4 h-16 flex justify-between items-center">
-          <a href="#" className="flex items-center gap-2.5">
+          <a href="#anasayfa" className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-500 flex items-center justify-center">
               <Compass size={22} />
             </div>
@@ -221,10 +265,11 @@ export default function HomePage() {
             </div>
           </a>
 
-          <div className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+            <a href="#anasayfa" className="hover:text-orange-400 transition">Anasayfa</a>
             <a href="#etkinlikler" className="hover:text-orange-400 transition">Etkinlikler</a>
             <a href="#alanlar" className="hover:text-orange-400 transition">Faaliyet Alanları</a>
-            <a href="#istatistikler" className="hover:text-orange-400 transition">İstatistikler</a>
+            <a href="#galeri" className="hover:text-orange-400 transition">Galeri</a>
             {pastEvents.length > 0 && (
               <a href="#arsiv" className="hover:text-orange-400 transition">Arşiv</a>
             )}
@@ -248,7 +293,7 @@ export default function HomePage() {
         </div>
       </nav>
 
-      {/* Hero Bölümü (İlk Paletimiz: Koyu Lacivert & Turuncu Vurgu + Arama) */}
+      {/* Hero Bölümü (Koyu Lacivert & Turuncu Vurgu + Arama) */}
       <section className="bg-slate-900 text-white pt-14 pb-20 px-4 border-b border-slate-800">
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-semibold">
@@ -520,9 +565,60 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Galeri Bölümü */}
+      <section id="galeri" className="bg-white border-y border-slate-200 py-14 px-4">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-600">
+                <ImageIcon size={14} /> Görsel Hafıza
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                Etkinlik & Saha Galerisi
+              </h2>
+              <p className="text-slate-500 text-sm mt-1">
+                Atölyelerimizden, eğitimlerimizden ve saha buluşmalarımızdan kareler.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {galleryItems.map((item, idx) => (
+              <div
+                key={idx}
+                onClick={() => setSelectedImageForLightbox(item)}
+                className="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[4/3] cursor-pointer shadow-sm"
+              >
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="w-full h-full object-cover group-hover:scale-105 group-hover:opacity-80 transition duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent p-4 flex flex-col justify-between">
+                  <div className="flex justify-end">
+                    <span className="w-8 h-8 rounded-full bg-slate-900/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                      <Maximize2 size={14} />
+                    </span>
+                  </div>
+                  <div>
+                    <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-500 text-white mb-1.5">
+                      {item.category}
+                    </span>
+                    <h3 className="text-white font-bold text-sm leading-snug line-clamp-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-slate-300 text-[11px]">{item.date}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Geçmiş Etkinlikler (Arşiv) */}
       {pastEvents.length > 0 && (
-        <section id="arsiv" className="bg-slate-100 border-y border-slate-200 py-14 px-4">
+        <section id="arsiv" className="bg-slate-100 border-b border-slate-200 py-14 px-4">
           <div className="max-w-6xl mx-auto space-y-6">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
@@ -748,8 +844,9 @@ export default function HomePage() {
           <div className="space-y-2">
             <h4 className="font-bold text-xs uppercase tracking-wider text-white">Platform</h4>
             <ul className="space-y-1.5 text-xs text-slate-400">
+              <li><a href="#anasayfa" className="hover:text-orange-400">Anasayfa</a></li>
               <li><a href="#etkinlikler" className="hover:text-orange-400">Yaklaşan Etkinlikler</a></li>
-              <li><a href="#alanlar" className="hover:text-orange-400">Faaliyet Alanları</a></li>
+              <li><a href="#galeri" className="hover:text-orange-400">Galeri</a></li>
               <li><a href="#katil" className="hover:text-orange-400">Gönüllü Başvurusu</a></li>
             </ul>
           </div>
@@ -844,6 +941,40 @@ export default function HomePage() {
                 </button>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Galeri Büyük Görsel (Lightbox) Modalı */}
+      {selectedImageForLightbox && (
+        <div
+          onClick={() => setSelectedImageForLightbox(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl relative"
+          >
+            <button
+              onClick={() => setSelectedImageForLightbox(null)}
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-slate-950/70 text-white hover:bg-orange-500 flex items-center justify-center transition"
+            >
+              <X size={18} />
+            </button>
+            <img
+              src={selectedImageForLightbox.image}
+              alt={selectedImageForLightbox.title}
+              className="w-full max-h-[70vh] object-cover"
+            />
+            <div className="p-4 flex items-center justify-between text-white">
+              <div>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-500 text-white">
+                  {selectedImageForLightbox.category}
+                </span>
+                <h3 className="font-bold text-base mt-1.5">{selectedImageForLightbox.title}</h3>
+              </div>
+              <span className="text-xs text-slate-400">{selectedImageForLightbox.date}</span>
+            </div>
           </div>
         </div>
       )}
