@@ -206,216 +206,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Beyaz
-@"
-"use client";
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import {
-  Compass,
-  Calendar,
-  MapPin,
-  Users,
-  CheckCircle2,
-  ArrowRight,
-  X,
-  Search,
-  ShieldCheck,
-  BarChart3,
-  Layers,
-  Sparkles,
-  ChevronDown,
-  Building2,
-  HeartHandshake,
-  Cpu,
-  Palette,
-  Trees
-} from "lucide-react";
-
-const ROUTES = [
-  {
-    name: "Teknoloji & İnovasyon",
-    desc: "Yazılım, yapay zekâ, dijital dönüşüm ve üretken teknoloji atölyeleri.",
-    icon: Cpu,
-    badge: "bg-blue-50 text-blue-700 border-blue-200"
-  },
-  {
-    name: "Sosyal Sorumluluk",
-    desc: "Toplumsal dayanışma, dezavantajlı gruplara destek ve saha gönüllülüğü.",
-    icon: HeartHandshake,
-    badge: "bg-emerald-50 text-emerald-700 border-emerald-200"
-  },
-  {
-    name: "Kültür & Sanat",
-    desc: "Edebiyat, müzik, sinema, yerel kültür mirası ve yaratıcı sanat buluşmaları.",
-    icon: Palette,
-    badge: "bg-violet-50 text-violet-700 border-violet-200"
-  },
-  {
-    name: "Doğa & Spor",
-    desc: "Çevre bilinci, doğa yürüyüşleri, kampçılık ve sağlıklı yaşam etkinlikleri.",
-    icon: Trees,
-    badge: "bg-amber-50 text-amber-700 border-amber-200"
-  }
-];
-
-const FAQS = [
-  {
-    q: "Gençlik Atlası Derneği nedir ve kimler katılabilir?",
-    a: "Gençlik Atlası Derneği; gençlerin teknoloji, sosyal sorumluluk, kültür-sanat ve doğa-spor alanlarında aktif üretim yapmasını sağlayan sivil toplum ve gönüllülük ekosistemidir. 15-35 yaş arası tüm gençler faaliyetlerimize katılabilir."
-  },
-  {
-    q: "Etkinliklere katılım ve gönüllülük ücretli midir?",
-    a: "Hayır. Derneğimiz bünyesinde düzenlenen tüm eğitim, atölye, seminer ve saha etkinlikleri gençler için tamamen ücretsizdir."
-  },
-  {
-    q: "Gönüllü başvurusu yaptıktan sonra süreç nasıl işler?",
-    a: "Formu doldurup seçtiğiniz ilgi rotalarını ilettikten sonra koordinasyon ekibimiz başvurunuzu inceler ve seçtiğiniz alandaki ilk toplantı veya etkinlik için sizinle iletişime geçer."
-  },
-  {
-    q: "Etkinliklere kayıt olduğumda katılım belgesi alabilir miyim?",
-    a: "Evet, derneğimizin düzenlediği sertifikalı eğitim ve atölye programlarını tamamlayan katılımcılara dijital katılım belgesi verilmektedir."
-  }
-];
-
-export default function HomePage() {
-  const [events, setEvents] = useState<any[]>([]);
-  const [stats, setStats] = useState({ volunteers: 0, registrations: 0 });
-  const [selectedCategory, setSelectedCategory] = useState<string>("Tümü");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  // Etkinlik Kayıt Formu
-  const [regName, setRegName] = useState("");
-  const [regEmail, setRegEmail] = useState("");
-  const [regPhone, setRegPhone] = useState("");
-  const [regSchool, setRegSchool] = useState("");
-  const [regSuccess, setRegSuccess] = useState(false);
-
-  // Gönüllü Başvuru Formu
-  const [volName, setVolName] = useState("");
-  const [volEmail, setVolEmail] = useState("");
-  const [volPhone, setVolPhone] = useState("");
-  const [volRoutes, setVolRoutes] = useState<string[]>([]);
-  const [volMotivation, setVolMotivation] = useState("");
-  const [volSuccess, setVolSuccess] = useState(false);
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    const { data: evData } = await supabase
-      .from("events")
-      .select("*")
-      .order("event_date", { ascending: true });
-    if (evData) setEvents(evData);
-
-    const { count: volCount } = await supabase
-      .from("volunteer_applications")
-      .select("*", { count: "exact", head: true });
-
-    const { count: regCount } = await supabase
-      .from("event_registrations")
-      .select("*", { count: "exact", head: true });
-
-    setStats({
-      volunteers: volCount || 0,
-      registrations: regCount || 0
-    });
-  };
-
-  const upcomingEvents = events.filter((e) => {
-    const matchesCat = selectedCategory === "Tümü" || e.route_category === selectedCategory;
-    const matchesSearch =
-      !searchQuery.trim() ||
-      e.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      e.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      e.location?.toLowerCase().includes(searchQuery.toLowerCase());
-    return !e.is_past && matchesCat && matchesSearch;
-  });
-
-  const pastEvents = events.filter((e) => e.is_past);
-
-  const toggleRoute = (route: string) => {
-    setVolRoutes((prev) =>
-      prev.includes(route) ? prev.filter((r) => r !== route) : [...prev, route]
-    );
-  };
-
-  const handleEventRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedEventForModal) return;
-    const { error } = await supabase.from("event_registrations").insert([
-      {
-        event_id: selectedEventForModal.id,
-        full_name: regName,
-        email: regEmail,
-        phone: regPhone,
-        school_or_department: regSchool,
-        kvkk_approved: true
-      }
-    ]);
-    if (!error) {
-      setRegSuccess(true);
-      setRegName("");
-      setRegEmail("");
-      setRegPhone("");
-      setRegSchool("");
-      fetchData();
-      setTimeout(() => {
-        setRegSuccess(false);
-        setSelectedEventForModal(null);
-      }, 2000);
-    } else {
-      alert("Kayıt sırasında hata oluştu: " + error.message);
-    }
-  };
-
-  const handleVolunteerSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (volRoutes.length === 0) return alert("Lütfen en az bir ilgi rotası seçin.");
-    const { error } = await supabase.from("volunteer_applications").insert([
-      {
-        full_name: volName,
-        email: volEmail,
-        phone: volPhone,
-        selected_routes: volRoutes,
-        motivation: volMotivation,
-        kvkk_approved: true
-      }
-    ]);
-    if (!error) {
-      setVolSuccess(true);
-      setVolName("");
-      setVolEmail("");
-      setVolPhone("");
-      setVolRoutes([]);
-      setVolMotivation("");
-      fetchData();
-    } else {
-      alert("Başvuru sırasında hata oluştu: " + error.message);
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans">
-      {/* Üst Duyuru Şeridi */}
-      <div className="bg-slate-900 text-slate-200 text-xs py-2 px-4">
-        <div className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Kamuya Açık Gençlik & Sivil Toplum Ekosistemi</span>
-          </div>
-          <div className="flex items-center gap-4 text-slate-400">
-            <a href="#istatistikler" className="hover:text-white transition">Açık Veri</a>
-            <span>|</span>
-            <a href="#sss" className="hover:text-white transition">Sıkça Sorulan Sorular</a>
-          </div>
-        </div>
-      </div>
-
       {/* Beyaz Kurumsal Üst Menü */}
       <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
         <div className="max-w-6xl mx-auto px-4 h-16 flex justify-between items-center">
@@ -591,7 +381,11 @@ export default function HomePage() {
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={px-3.5 py-2 rounded-xl text-xs font-semibold border transition }
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                  selectedCategory === cat
+                    ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+                    : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                }`}
               >
                 {cat}
               </button>
@@ -710,7 +504,7 @@ export default function HomePage() {
                 className="text-left bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
-                  <div className={w-10 h-10 rounded-xl border flex items-center justify-center }>
+                  <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${route.badge}`}>
                     <Icon size={20} />
                   </div>
                   <h3 className="font-bold text-base text-slate-900">{route.name}</h3>
@@ -860,7 +654,11 @@ export default function HomePage() {
                         type="button"
                         key={route.name}
                         onClick={() => toggleRoute(route.name)}
-                        className={px-3 py-1.5 rounded-xl text-xs font-semibold border transition }
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                          volRoutes.includes(route.name)
+                            ? "bg-blue-600 text-white border-blue-600"
+                            : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                        }`}
                       >
                         {route.name}
                       </button>
@@ -919,7 +717,9 @@ export default function HomePage() {
                 <span>{item.q}</span>
                 <ChevronDown
                   size={18}
-                  className={	ext-slate-400 shrink-0 transition-transform }
+                  className={`text-slate-400 shrink-0 transition-transform ${
+                    openFaq === idx ? "rotate-180 text-blue-600" : ""
+                  }`}
                 />
               </button>
               {openFaq === idx && (
