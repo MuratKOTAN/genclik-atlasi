@@ -122,7 +122,7 @@ const FAQS = [
 ];
 
 export default function HomePage() {
-  const [events, setEvents] = useState<any[]>([]);
+  const [events, setEvents] = useState<any[]>([]);\n  const [dbGallery, setDbGallery] = useState<any[]>([]);
   const [stats, setStats] = useState({ volunteers: 0, registrations: 0 });
   const [selectedCategory, setSelectedCategory] = useState<string>("Tümü");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -155,7 +155,7 @@ export default function HomePage() {
       .from("events")
       .select("*")
       .order("event_date", { ascending: true });
-    if (evData) setEvents(evData);
+    if (evData) setEvents(evData);\n    const { data: galData } = await supabase.from("gallery").select("*").order("created_at", { ascending: false });\n    if (galData) setDbGallery(galData);
 
     const { count: volCount } = await supabase
       .from("volunteer_applications")
@@ -186,19 +186,14 @@ export default function HomePage() {
 
   const pastEvents = events.filter((e) => e.is_past);
 
-  const eventGalleryItems = events
-    .filter((e) => e.cover_image_url)
-    .map((e) => ({
-      title: e.title,
-      category: e.route_category,
-      date: new Date(e.event_date).toLocaleDateString("tr-TR"),
-      image: e.cover_image_url
-    }));
+  const adminGalleryItems = dbGallery.map((g) => ({
+    title: g.title,
+    category: g.category,
+    date: g.date_label || new Date(g.created_at).toLocaleDateString("tr-TR"),
+    image: g.image_url
+  }));
 
-  const galleryItems =
-    eventGalleryItems.length > 0
-      ? [...eventGalleryItems, ...DEFAULT_GALLERY].slice(0, 8)
-      : DEFAULT_GALLERY;
+  const galleryItems = adminGalleryItems.length > 0 ? adminGalleryItems : DEFAULT_GALLERY;
 
   const toggleRoute = (route: string) => {
     setVolRoutes((prev) =>
@@ -1209,3 +1204,4 @@ export default function HomePage() {
     </div>
   );
 }
+
