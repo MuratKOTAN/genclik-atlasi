@@ -606,185 +606,190 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Yaklaşan Etkinlikler (Tekrarlayan kategori butonları kaldırıldı) */}
-      <section id="etkinlikler" className="max-w-6xl mx-auto pt-12 pb-12 px-4 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
-              Etkinlik Takvimi
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-              Yaklaşan Etkinlikler
-            </h2>
-            <p className="text-slate-500 text-sm mt-1">
-              Kontenjan dolmadan yerini ayırt, rotamıza katıl.
-            </p>
-          </div>
+      {/* Yaklaşan Etkinlikler (Sol) + Kategoriler / Faaliyet Alanlarına Göre Keşfedin (Sağ) */}
+      <section id="etkinlikler" className="max-w-6xl mx-auto pt-14 pb-16 px-4">
+        <div className="grid lg:grid-cols-12 gap-8 items-start">
+          {/* Sol Sütun: Yaklaşan Etkinlikler */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
+                  Etkinlik Takvimi
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+                  Yaklaşan Etkinlikler
+                </h2>
+                <p className="text-slate-500 text-sm mt-1">
+                  Kontenjan dolmadan yerini ayırt, rotamıza katıl.
+                </p>
+              </div>
 
-          {(selectedCategory !== "Tümü" || searchQuery) && (
-            <div className="flex items-center gap-2 bg-orange-50 border border-orange-200 px-3.5 py-2 rounded-xl text-xs">
-              <span className="text-slate-700">
-                Seçili Alan: <strong className="text-orange-700">{selectedCategory}</strong>
-              </span>
-              <button
-                onClick={() => {
-                  setSelectedCategory("Tümü");
-                  setSearchQuery("");
-                }}
-                className="ml-2 inline-flex items-center gap-1 font-bold text-slate-900 hover:text-orange-600"
-              >
-                <X size={14} /> Tümünü Göster
-              </button>
+              {(selectedCategory !== "Tümü" || searchQuery) && (
+                <button
+                  onClick={() => {
+                    setSelectedCategory("Tümü");
+                    setSearchQuery("");
+                  }}
+                  className="inline-flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 px-3 py-1.5 rounded-xl text-xs font-semibold transition self-start sm:self-end"
+                >
+                  <X size={13} /> {selectedCategory !== "Tümü" ? selectedCategory : "Aramayı Temizle"}
+                </button>
+              )}
             </div>
-          )}
-        </div>
 
-        {upcomingEvents.length === 0 ? (
-          <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center space-y-2">
-            <p className="font-semibold text-slate-800">Bu faaliyet alanında henüz planlanmış etkinlik bulunmuyor.</p>
-            <p className="text-sm text-slate-500">
-              Aşağıdaki kartlardan farklı bir faaliyet alanı seçebilir veya tüm etkinlikleri listeleyebilirsiniz.
-            </p>
-            {(selectedCategory !== "Tümü" || searchQuery) && (
-              <button
-                onClick={() => {
-                  setSelectedCategory("Tümü");
-                  setSearchQuery("");
-                }}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
-              >
-                Tüm Etkinlikleri Göster
-              </button>
+            {upcomingEvents.length === 0 ? (
+              <div className="bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2.5">
+                <p className="font-semibold text-slate-800">
+                  Bu faaliyet alanında henüz planlanmış etkinlik bulunmuyor.
+                </p>
+                <p className="text-sm text-slate-500">
+                  Sağ taraftaki kategorilerden farklı bir faaliyet alanı seçebilir veya tüm etkinlikleri listeleyebilirsiniz.
+                </p>
+                {(selectedCategory !== "Tümü" || searchQuery) && (
+                  <button
+                    onClick={() => {
+                      setSelectedCategory("Tümü");
+                      setSearchQuery("");
+                    }}
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline"
+                  >
+                    Tüm Etkinlikleri Göster
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="grid sm:grid-cols-2 gap-5">
+                {upcomingEvents.map((ev) => (
+                  <div
+                    key={ev.id}
+                    className="bg-white rounded-2xl border border-slate-200 hover:border-orange-300 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
+                  >
+                    <div>
+                      {ev.cover_image_url ? (
+                        <img
+                          src={ev.cover_image_url}
+                          alt={ev.title}
+                          className="w-full h-40 object-cover border-b border-slate-100"
+                        />
+                      ) : (
+                        <div className="w-full h-2 bg-gradient-to-r from-slate-900 via-orange-500 to-amber-500" />
+                      )}
+                      <div className="p-5 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700">
+                            {ev.route_category}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                            <ShieldCheck size={11} /> Açık
+                          </span>
+                        </div>
+
+                        <h3 className="font-bold text-base text-slate-900 leading-snug">
+                          {ev.title}
+                        </h3>
+                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {ev.description}
+                        </p>
+
+                        <div className="space-y-1.5 text-xs text-slate-600 pt-2.5 border-t border-slate-100">
+                          <div className="flex items-center gap-2">
+                            <Calendar size={13} className="text-orange-500 shrink-0" />
+                            <span>{new Date(ev.event_date).toLocaleString("tr-TR")}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <MapPin size={13} className="text-orange-500 shrink-0" />
+                            <span>{ev.location}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Users size={13} className="text-orange-500 shrink-0" />
+                            <span>Kontenjan: {ev.quota} Kişi</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-5 pt-0">
+                      <button
+                        onClick={() => setSelectedEventForModal(ev)}
+                        className="w-full bg-slate-900 hover:bg-orange-500 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
+                      >
+                        Etkinliğe Kayıt Ol <ArrowRight size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
-        ) : (
-          <div className="grid md:grid-cols-3 gap-6">
-            {upcomingEvents.map((ev) => (
-              <div
-                key={ev.id}
-                className="bg-white rounded-2xl border border-slate-200 hover:border-orange-300 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
-              >
+
+          {/* Sağ Sütun: Kategoriler — Faaliyet Alanlarına Göre Keşfedin */}
+          <div id="alanlar" className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  {ev.cover_image_url ? (
-                    <img
-                      src={ev.cover_image_url}
-                      alt={ev.title}
-                      className="w-full h-44 object-cover border-b border-slate-100"
-                    />
-                  ) : (
-                    <div className="w-full h-2 bg-gradient-to-r from-slate-900 via-orange-500 to-amber-500" />
-                  )}
-                  <div className="p-6 space-y-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-orange-100 text-orange-700">
-                        {ev.route_category}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                        <ShieldCheck size={12} /> Kayda Açık
-                      </span>
-                    </div>
-
-                    <h3 className="font-bold text-lg text-slate-900 leading-snug">
-                      {ev.title}
-                    </h3>
-                    <p className="text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                      {ev.description}
-                    </p>
-
-                    <div className="space-y-2 text-xs text-slate-600 pt-3 border-t border-slate-100">
-                      <div className="flex items-center gap-2">
-                        <Calendar size={14} className="text-orange-500 shrink-0" />
-                        <span>{new Date(ev.event_date).toLocaleString("tr-TR")}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <MapPin size={14} className="text-orange-500 shrink-0" />
-                        <span>{ev.location}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Users size={14} className="text-orange-500 shrink-0" />
-                        <span>Kontenjan: {ev.quota} Kişi</span>
-                      </div>
-                    </div>
-                  </div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
+                    Kategoriler
+                  </span>
+                  <h2 className="text-xl font-bold text-slate-900 mt-0.5">
+                    Faaliyet Alanlarına Göre Keşfedin
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Derneğimizin 4 temel çalışma ekseninden birini seçerek sol takvimi filtreleyin.
+                  </p>
                 </div>
-
-                <div className="p-6 pt-0">
+                {selectedCategory !== "Tümü" && (
                   <button
-                    onClick={() => setSelectedEventForModal(ev)}
-                    className="w-full bg-slate-900 hover:bg-orange-500 text-white font-semibold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 transition"
+                    onClick={() => setSelectedCategory("Tümü")}
+                    className="text-[11px] font-bold text-orange-600 hover:underline shrink-0"
                   >
-                    Etkinliğe Kayıt Ol <ArrowRight size={15} />
+                    Tümü
                   </button>
-                </div>
+                )}
               </div>
-            ))}
-          </div>
-        )}
-      </section>
 
-      {/* Faaliyet Alanları (Kategoriler & Etkileşimli Filtre Kartları) */}
-      <section id="alanlar" className="max-w-6xl mx-auto py-12 px-4 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
-              Kategoriler
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-              Faaliyet Alanlarına Göre Keşfedin
-            </h2>
-            <p className="text-slate-500 text-sm mt-1">
-              İlgilendiğiniz alana tıklayarak o rotadaki etkinlikleri yukarıdaki takvimde filtreleyebilirsiniz.
-            </p>
+              <div className="space-y-3">
+                {ROUTES.map((route) => {
+                  const Icon = route.icon;
+                  const count = events.filter((e) => e.route_category === route.name).length;
+                  const isSelected = selectedCategory === route.name;
+                  return (
+                    <button
+                      key={route.name}
+                      onClick={() => setSelectedCategory(isSelected ? "Tümü" : route.name)}
+                      className={`w-full text-left p-4 rounded-2xl border transition-all flex items-start gap-3.5 ${
+                        isSelected
+                          ? "bg-orange-50/50 border-orange-500 ring-2 ring-orange-500/15 shadow-xs"
+                          : "bg-slate-50/60 border-slate-200/80 hover:bg-white hover:border-orange-400"
+                      }`}
+                    >
+                      <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${route.badge}`}>
+                        <Icon size={19} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-bold text-sm text-slate-900 truncate">
+                            {route.name}
+                          </h3>
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                              isSelected
+                                ? "bg-orange-500 text-white"
+                                : "bg-white border border-slate-200 text-slate-600"
+                            }`}
+                          >
+                            {isSelected ? "Seçili" : `${count} Program`}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                          {route.desc}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-          {selectedCategory !== "Tümü" && (
-            <button
-              onClick={() => setSelectedCategory("Tümü")}
-              className="text-xs font-semibold text-orange-600 hover:underline self-start sm:self-end"
-            >
-              Tüm Alanları Göster
-            </button>
-          )}
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {ROUTES.map((route) => {
-            const Icon = route.icon;
-            const count = events.filter((e) => e.route_category === route.name).length;
-            const isSelected = selectedCategory === route.name;
-            return (
-              <button
-                key={route.name}
-                onClick={() => {
-                  setSelectedCategory(isSelected ? "Tümü" : route.name);
-                  document.getElementById("etkinlikler")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className={`text-left bg-white p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4 ${
-                  isSelected
-                    ? "border-orange-500 ring-2 ring-orange-500/20 shadow-md"
-                    : "border-slate-200 hover:border-orange-400 hover:shadow-md"
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${route.badge}`}>
-                      <Icon size={20} />
-                    </div>
-                    {isSelected && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500 text-white">
-                        Seçili
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="font-bold text-base text-slate-900">{route.name}</h3>
-                  <p className="text-xs text-slate-500 leading-relaxed">{route.desc}</p>
-                </div>
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-orange-600">
-                  <span>{count} Kayıtlı Program</span>
-                  <ArrowRight size={14} />
-                </div>
-              </button>
-            );
-          })}
         </div>
       </section>
 
