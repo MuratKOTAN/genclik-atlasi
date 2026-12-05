@@ -346,9 +346,8 @@ export default function HomePage() {
         )}
       </nav>
 
-      {/* Modern Hero Bölümü (İki Sütunlu Kurumsal Vitrin) */}
+      {/* Modern Hero Bölümü */}
       <section className="relative overflow-hidden bg-slate-900 text-white pt-14 pb-24 px-4 border-b border-slate-800">
-        {/* Arka Plan Izgara ve Turuncu Glow */}
         <div
           className="absolute inset-0 opacity-[0.06]"
           style={{
@@ -607,9 +606,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Yaklaşan Etkinlikler */}
+      {/* Yaklaşan Etkinlikler (Tekrarlayan kategori butonları kaldırıldı) */}
       <section id="etkinlikler" className="max-w-6xl mx-auto pt-12 pb-12 px-4 space-y-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
               Etkinlik Takvimi
@@ -622,28 +621,29 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {["Tümü", ...ROUTES.map((r) => r.name)].map((cat) => (
+          {(selectedCategory !== "Tümü" || searchQuery) && (
+            <div className="flex items-center gap-2 bg-orange-50 border border-orange-200 px-3.5 py-2 rounded-xl text-xs">
+              <span className="text-slate-700">
+                Seçili Alan: <strong className="text-orange-700">{selectedCategory}</strong>
+              </span>
               <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
-                  selectedCategory === cat
-                    ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-                    : "bg-white border-slate-200 text-slate-600 hover:bg-slate-100"
-                }`}
+                onClick={() => {
+                  setSelectedCategory("Tümü");
+                  setSearchQuery("");
+                }}
+                className="ml-2 inline-flex items-center gap-1 font-bold text-slate-900 hover:text-orange-600"
               >
-                {cat}
+                <X size={14} /> Tümünü Göster
               </button>
-            ))}
-          </div>
+            </div>
+          )}
         </div>
 
         {upcomingEvents.length === 0 ? (
           <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center space-y-2">
-            <p className="font-semibold text-slate-800">Bu filtreye uygun etkinlik bulunamadı.</p>
+            <p className="font-semibold text-slate-800">Bu faaliyet alanında henüz planlanmış etkinlik bulunmuyor.</p>
             <p className="text-sm text-slate-500">
-              Farklı bir faaliyet alanı seçebilir veya arama kelimesini temizleyebilirsiniz.
+              Aşağıdaki kartlardan farklı bir faaliyet alanı seçebilir veya tüm etkinlikleri listeleyebilirsiniz.
             </p>
             {(selectedCategory !== "Tümü" || searchQuery) && (
               <button
@@ -653,7 +653,7 @@ export default function HomePage() {
                 }}
                 className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:underline"
               >
-                Filtreleri Temizle
+                Tüm Etkinlikleri Göster
               </button>
             )}
           </div>
@@ -722,36 +722,58 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Faaliyet Alanları (Kategoriler) */}
+      {/* Faaliyet Alanları (Kategoriler & Etkileşimli Filtre Kartları) */}
       <section id="alanlar" className="max-w-6xl mx-auto py-12 px-4 space-y-6">
-        <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
-            Kategoriler
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-            Faaliyet Alanlarına Göre Keşfedin
-          </h2>
-          <p className="text-slate-500 text-sm mt-1">
-            Derneğimizin 4 temel çalışma eksenindeki projeleri inceleyin.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
+              Kategoriler
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+              Faaliyet Alanlarına Göre Keşfedin
+            </h2>
+            <p className="text-slate-500 text-sm mt-1">
+              İlgilendiğiniz alana tıklayarak o rotadaki etkinlikleri yukarıdaki takvimde filtreleyebilirsiniz.
+            </p>
+          </div>
+          {selectedCategory !== "Tümü" && (
+            <button
+              onClick={() => setSelectedCategory("Tümü")}
+              className="text-xs font-semibold text-orange-600 hover:underline self-start sm:self-end"
+            >
+              Tüm Alanları Göster
+            </button>
+          )}
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {ROUTES.map((route) => {
             const Icon = route.icon;
             const count = events.filter((e) => e.route_category === route.name).length;
+            const isSelected = selectedCategory === route.name;
             return (
               <button
                 key={route.name}
                 onClick={() => {
-                  setSelectedCategory(route.name);
+                  setSelectedCategory(isSelected ? "Tümü" : route.name);
                   document.getElementById("etkinlikler")?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="text-left bg-white p-5 rounded-2xl border border-slate-200 hover:border-orange-400 hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                className={`text-left bg-white p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4 ${
+                  isSelected
+                    ? "border-orange-500 ring-2 ring-orange-500/20 shadow-md"
+                    : "border-slate-200 hover:border-orange-400 hover:shadow-md"
+                }`}
               >
                 <div className="space-y-3">
-                  <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${route.badge}`}>
-                    <Icon size={20} />
+                  <div className="flex items-center justify-between">
+                    <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${route.badge}`}>
+                      <Icon size={20} />
+                    </div>
+                    {isSelected && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500 text-white">
+                        Seçili
+                      </span>
+                    )}
                   </div>
                   <h3 className="font-bold text-base text-slate-900">{route.name}</h3>
                   <p className="text-xs text-slate-500 leading-relaxed">{route.desc}</p>
