@@ -122,7 +122,8 @@ const FAQS = [
 ];
 
 export default function HomePage() {
-  const [events, setEvents] = useState<any[]>([]);\n  const [dbGallery, setDbGallery] = useState<any[]>([]);
+  const [events, setEvents] = useState<any[]>([]);
+  const [dbGallery, setDbGallery] = useState<any[]>([]);
   const [stats, setStats] = useState({ volunteers: 0, registrations: 0 });
   const [selectedCategory, setSelectedCategory] = useState<string>("Tümü");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -155,7 +156,13 @@ export default function HomePage() {
       .from("events")
       .select("*")
       .order("event_date", { ascending: true });
-    if (evData) setEvents(evData);\n    const { data: galData } = await supabase.from("gallery").select("*").order("created_at", { ascending: false });\n    if (galData) setDbGallery(galData);
+    if (evData) setEvents(evData);
+
+    const { data: galData } = await supabase
+      .from("gallery")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (galData) setDbGallery(galData);
 
     const { count: volCount } = await supabase
       .from("volunteer_applications")
@@ -1204,4 +1211,3 @@ export default function HomePage() {
     </div>
   );
 }
-
