@@ -1,11 +1,12 @@
 ﻿"use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2, Download, LogOut, Calendar, Users, Image as ImageIcon, Upload } from "lucide-react";
+import { Plus, Trash2, Download, LogOut, Calendar, Users, Image as ImageIcon, Upload, CheckCircle2 } from "lucide-react";
 
 export default function AdminPage() {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"events" | "volunteers" | "registrations" | "gallery">("events");
 
@@ -30,6 +31,7 @@ export default function AdminPage() {
   const [galDateLabel, setGalDateLabel] = useState("");
   const [galImageUrl, setGalImageUrl] = useState("");
   const [galFile, setGalFile] = useState<File | null>(null);
+  const [galPreview, setGalPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
@@ -86,17 +88,27 @@ export default function AdminPage() {
     fetchAllData();
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setGalFile(file);
+    if (file) {
+      setGalPreview(URL.createObjectURL(file));
+    } else {
+      setGalPreview(null);
+    }
+  };
+
   const handleAddGallery = async (e: React.FormEvent) => {
     e.preventDefault();
     setUploading(true);
     let finalImageUrl = galImageUrl.trim();
 
     if (galFile) {
-      const ext = galFile.name.split(".").pop();
+      const ext = galFile.name.split(".").pop() || "jpg";
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
       const { error: uploadError } = await supabase.storage
         .from("gallery")
-        .upload(fileName, galFile);
+        .upload(fileName, galFile, { cacheControl: "3600", upsert: false });
 
       if (uploadError) {
         setUploading(false);
@@ -109,7 +121,7 @@ export default function AdminPage() {
 
     if (!finalImageUrl) {
       setUploading(false);
-      return alert("Lütfen bilgisayarınızdan bir fotoğraf seçin veya görsel URL'si girin.");
+      return alert("Lütfen bilgisayarınızdan bir fotoğraf seçin veya doğrudan görsel URL'si girin.");
     }
 
     const { error } = await supabase.from("gallery").insert([{
@@ -126,6 +138,8 @@ export default function AdminPage() {
       setGalDateLabel("");
       setGalImageUrl("");
       setGalFile(null);
+      setGalPreview(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       fetchAllData();
       alert("Fotoğraf galeriye başarıyla eklendi!");
     } else {
@@ -265,12 +279,12 @@ export default function AdminPage() {
                 placeholder="Fotoğraf Başlığı (Örn: Kodlama Atölyesi)"
                 value={galTitle}
                 onChange={(e) => setGalTitle(e.target.value)}
-                className="w-full border rounded-lg p-2 text-sm"
+                className="w-full border rounded-lg p-2.5 text-sm"
               />
               <select
                 value={galCategory}
                 onChange={(e) => setGalCategory(e.target.value)}
-                className="w-full border rounded-lg p-2 text-sm"
+                className="w-full border rounded-lg p-2.5 text-sm"
               >
                 <option>Teknoloji & İnovasyon</option>
                 <option>Sosyal Sorumluluk</option>
@@ -281,29 +295,46 @@ export default function AdminPage() {
                 placeholder="Tarih veya Kısa Alt Bilgi (Opsiyonel)"
                 value={galDateLabel}
                 onChange={(e) => setGalDateLabel(e.target.value)}
-                className="w-full border rounded-lg p-2 text-sm"
+                className="w-full border rounded-lg p-2.5 text-sm"
               />
 
-              <div className="border-2 border-dashed border-slate-200 rounded-xl p-3 space-y-2 bg-slate-50">
-                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                  <Upload size={15} className="text-orange-500" />
-                  <span>Bilgisayardan Fotoğraf Seç</span>
-                </label>
+              {/* Tamamı tıklanabilir dosya seçme kutusu */}
+              <div
+                onClick={() => fileInputRef.current?.click()}
+                className="border-2 border-dashed border-orange-300 hover:border-orange-500 hover:bg-orange-50/40 rounded-xl p-4 text-center cursor-pointer transition space-y-2 bg-slate-50"
+              >
                 <input
+                  ref={fileInputRef}
                   type="file"
                   accept="image/*"
-                  onChange={(e) => setGalFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-slate-500"
+                  onChange={handleFileChange}
+                  className="hidden"
                 />
+                {galPreview ? (
+                  <div className="space-y-2">
+                    <img src={galPreview} alt="Önizleme" className="w-full h-32 object-cover rounded-lg mx-auto" />
+                    <p className="text-xs font-semibold text-emerald-700 flex items-center justify-center gap-1">
+                      <CheckCircle2 size={14} /> {galFile?.name}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center mx-auto">
+                      <Upload size={18} />
+                    </div>
+                    <p className="text-xs font-bold text-slate-700">Bilgisayardan Fotoğraf Seçmek İçin Tıkla</p>
+                    <p className="text-[11px] text-slate-400">JPG, PNG veya WEBP formatında</p>
+                  </>
+                )}
               </div>
 
-              <div className="text-center text-xs text-slate-400">veya</div>
+              <div className="text-center text-xs text-slate-400">veya doğrudan resim linki</div>
 
               <input
-                placeholder="Görsel Bağlantısı / URL yapıştır"
+                placeholder="Doğrudan Resim URL (.jpg / .png)"
                 value={galImageUrl}
                 onChange={(e) => setGalImageUrl(e.target.value)}
-                className="w-full border rounded-lg p-2 text-sm"
+                className="w-full border rounded-lg p-2.5 text-sm"
               />
 
               <button
@@ -340,7 +371,7 @@ export default function AdminPage() {
               ))}
               {gallery.length === 0 && (
                 <div className="sm:col-span-2 bg-white p-8 rounded-xl border text-center text-slate-500 text-sm">
-                  Henüz galeriye fotoğraf eklenmemiş. Sol taraftaki formdan ilk fotoğrafı ekleyebilirsiniz.
+                  Henüz galeriye fotoğraf eklenmemiş. Sol taraftaki kutuya tıklayıp bilgisayarınızdan ilk fotoğrafı ekleyebilirsiniz.
                 </div>
               )}
             </div>
