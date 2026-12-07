@@ -15,12 +15,13 @@ import {
   LayoutDashboard,
   Compass,
   FolderKanban,
-  Building2,
   BarChart3,
   ExternalLink,
   Mail,
   Megaphone,
-  Settings
+  Settings,
+  KeyRound,
+  ShieldCheck
 } from "lucide-react";
 
 export default function AdminPage() {
@@ -28,7 +29,7 @@ export default function AdminPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "events" | "gallery" | "volunteers" | "registrations" | "messages" | "announcements" | "settings">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "events" | "gallery" | "volunteers" | "registrations" | "messages" | "announcements" | "settings" | "account">("dashboard");
 
   const [events, setEvents] = useState<any[]>([]);
   const [volunteers, setVolunteers] = useState<any[]>([]);
@@ -36,6 +37,14 @@ export default function AdminPage() {
   const [gallery, setGallery] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
+
+  // Hesap & Giriş Bilgileri State'leri
+  const [currentUserEmail, setCurrentUserEmail] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [updatingEmail, setUpdatingEmail] = useState(false);
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
   // Site Ayarları & Logo State'leri
   const [siteLogo, setSiteLogo] = useState<string>("");
@@ -78,6 +87,8 @@ export default function AdminPage() {
       router.push("/login");
       return;
     }
+    setCurrentUserEmail(session.user.email || "");
+    setNewEmail(session.user.email || "");
     await fetchAllData();
     setLoading(false);
   };
@@ -101,6 +112,43 @@ export default function AdminPage() {
       setSiteLogo(setData.logo_url || "");
       setOrgName(setData.org_name || "GENÇLİK ATLASI DERNEĞİ");
       setOrgSlogan(setData.org_slogan || "Gençlerle Kültürel Yolculuk");
+    }
+  };
+
+  const handleUpdateEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEmail.trim() || newEmail === currentUserEmail) {
+      return alert("Lütfen mevcut e-posta adresinizden farklı bir adres girin.");
+    }
+    setUpdatingEmail(true);
+    const { error } = await supabase.auth.updateUser({ email: newEmail.trim() });
+    setUpdatingEmail(false);
+
+    if (!error) {
+      alert("E-posta güncelleme isteği gönderildi! Değişikliğin tamamlanması için yeni e-posta adresinize gelen onay bağlantısına tıklayın.");
+    } else {
+      alert("E-posta güncellenemedi: " + error.message);
+    }
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      return alert("Yeni şifreniz en az 6 karakter olmalıdır.");
+    }
+    if (newPassword !== confirmPassword) {
+      return alert("Girdiğiniz şifreler birbiriyle eşleşmiyor.");
+    }
+    setUpdatingPassword(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setUpdatingPassword(false);
+
+    if (!error) {
+      setNewPassword("");
+      setConfirmPassword("");
+      alert("Yönetici şifreniz başarıyla güncellendi! Bir sonraki girişinizde yeni şifrenizi kullanabilirsiniz.");
+    } else {
+      alert("Şifre güncellenemedi: " + error.message);
     }
   };
 
@@ -380,6 +428,14 @@ export default function AdminPage() {
             >
               <Settings size={16} /> Logo & Site Ayarları
             </button>
+            <button
+              onClick={() => setActiveTab("account")}
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${
+                activeTab === "account" ? "bg-amber-500 text-white shadow-xs" : "text-amber-200 hover:bg-white/10"
+              }`}
+            >
+              <KeyRound size={16} /> Hesap & Giriş Ayarları
+            </button>
           </nav>
         </div>
 
@@ -413,20 +469,112 @@ export default function AdminPage() {
               {activeTab === "announcements" && "Duyurular"}
               {activeTab === "messages" && "Gelen İletişim Mesajları"}
               {activeTab === "settings" && "Logo & Kurumsal Site Ayarları"}
+              {activeTab === "account" && "Hesap & Giriş Bilgileri"}
             </span>
           </div>
-          <div className="flex items-center gap-2.5 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
+          <button
+            onClick={() => setActiveTab("account")}
+            title="Giriş bilgilerini düzenle"
+            className="flex items-center gap-2.5 bg-slate-100 hover:bg-slate-200/80 px-3.5 py-1.5 rounded-full border border-slate-200 transition"
+          >
             <div className="w-7 h-7 rounded-full bg-[#0D3B66] text-white flex items-center justify-center text-xs font-bold">
               VÖ
             </div>
             <div className="text-left leading-none">
               <p className="text-xs font-bold text-slate-800">Veysi Öz</p>
-              <p className="text-[10px] text-slate-500">Yönetici</p>
+              <p className="text-[10px] text-slate-500">{currentUserEmail || "Yönetici"}</p>
             </div>
-          </div>
+          </button>
         </header>
 
         <main className="p-6 max-w-6xl w-full mx-auto space-y-6">
+          {/* Hesap & Giriş Ayarları Sekmesi */}
+          {activeTab === "account" && (
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* E-posta Değiştirme Kartı */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div>
+                  <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
+                    <Mail size={18} className="text-[#1D63B8]" /> Yönetici E-posta Adresini Değiştir
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Mevcut giriş adresiniz: <strong className="text-slate-700">{currentUserEmail}</strong>
+                  </p>
+                </div>
+
+                <form onSubmit={handleUpdateEmail} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Yeni E-posta Adresi</label>
+                    <input
+                      required
+                      type="email"
+                      placeholder="ornek@genclikatlasi.org"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:border-[#1D63B8] focus:outline-none"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 bg-sky-50 border border-sky-100 rounded-xl p-2.5">
+                    Güvenlik gereği yeni e-posta adresinize gönderilecek doğrulama bağlantısına tıkladığınızda adresiniz güncellenir.
+                  </p>
+                  <button
+                    type="submit"
+                    disabled={updatingEmail}
+                    className="w-full bg-[#1D63B8] hover:bg-[#0D3B66] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition"
+                  >
+                    {updatingEmail ? "Güncelleniyor..." : "E-posta Adresini Güncelle"}
+                  </button>
+                </form>
+              </div>
+
+              {/* Şifre Değiştirme Kartı */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div>
+                  <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
+                    <ShieldCheck size={18} className="text-[#16A34A]" /> Yönetici Şifresini Değiştir
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Yönetim paneli giriş şifrenizi buradan anında yenileyebilirsiniz.
+                  </p>
+                </div>
+
+                <form onSubmit={handleUpdatePassword} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Yeni Şifre (En az 6 karakter)</label>
+                    <input
+                      required
+                      type="password"
+                      minLength={6}
+                      placeholder="••••••••"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:border-[#16A34A] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Yeni Şifre (Tekrar)</label>
+                    <input
+                      required
+                      type="password"
+                      minLength={6}
+                      placeholder="••••••••"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:border-[#16A34A] focus:outline-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={updatingPassword}
+                    className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition"
+                  >
+                    {updatingPassword ? "Kaydediliyor..." : "Yeni Şifreyi Kaydet"}
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
           {/* Logo & Site Ayarları */}
           {activeTab === "settings" && (
             <div className="max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
@@ -665,13 +813,13 @@ export default function AdminPage() {
                   </button>
 
                   <button
-                    onClick={() => exportCSV(volunteers, "gonullu-raporu.csv")}
-                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                    onClick={() => setActiveTab("account")}
+                    className="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/40 hover:border-amber-500 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-[#16A34A] flex items-center justify-center">
-                      <BarChart3 size={20} />
+                    <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                      <KeyRound size={20} />
                     </div>
-                    Raporları Gör
+                    Giriş / Şifre Değiştir
                   </button>
                 </div>
               </div>
