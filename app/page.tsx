@@ -941,8 +941,8 @@ export default function HomePage() {
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
                 <img
-                  src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"
-                  alt="Muş Panorama"
+                  src={siteSettings.contact_banner_url || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"}
+                  alt="İletişim Kapak"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -1093,8 +1093,8 @@ export default function HomePage() {
               <div className="lg:col-span-4 flex flex-col gap-3">
                 <div className="relative rounded-2xl overflow-hidden border border-slate-200 flex-1 min-h-[160px]">
                   <img
-                    src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"
-                    alt="Muş / Türkiye"
+                    src={siteSettings.contact_card_url || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"}
+                    alt={siteSettings.contact_address || "Muş / Türkiye"}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-3 left-3 bg-[#0D3B66]/90 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
@@ -1261,5 +1261,6 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 

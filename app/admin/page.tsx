@@ -43,6 +43,8 @@ export default function AdminPage() {
   const volImgInputRef = useRef<HTMLInputElement | null>(null);
   const heroImgInputRef = useRef<HTMLInputElement | null>(null);
   const galBannerInputRef = useRef<HTMLInputElement | null>(null);
+  const contactBannerInputRef = useRef<HTMLInputElement | null>(null);
+  const contactCardInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"dashboard" | "hero_settings" | "events" | "gallery" | "volunteers" | "vol_settings" | "registrations" | "messages" | "announcements" | "settings" | "account">("dashboard");
 
@@ -95,6 +97,12 @@ export default function AdminPage() {
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [contactBannerUrl, setContactBannerUrl] = useState("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80");
+  const [contactCardUrl, setContactCardUrl] = useState("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80");
+  const [contactBannerFile, setContactBannerFile] = useState<File | null>(null);
+  const [contactBannerPreview, setContactBannerPreview] = useState<string | null>(null);
+  const [contactCardFile, setContactCardFile] = useState<File | null>(null);
+  const [contactCardPreview, setContactCardPreview] = useState<string | null>(null);
 
   // Gönüllü Bölümü İçerik Ayarları
   const [volTitle, setVolTitle] = useState("Gönüllü Ol");
@@ -182,6 +190,8 @@ export default function AdminPage() {
       setYoutubeUrl(setData.youtube_url || "");
       setInstagramUrl(setData.instagram_url || "");
       setLinkedinUrl(setData.linkedin_url || "");
+      if (setData.contact_banner_url) setContactBannerUrl(setData.contact_banner_url);
+      if (setData.contact_card_url) setContactCardUrl(setData.contact_card_url);
       if (setData.vol_title) setVolTitle(setData.vol_title);
       if (setData.vol_subtitle) setVolSubtitle(setData.vol_subtitle);
       if (setData.vol_image_url) setVolImageUrl(setData.vol_image_url);
@@ -456,6 +466,8 @@ export default function AdminPage() {
     e.preventDefault();
     setSavingSettings(true);
     let finalLogoUrl = siteLogo;
+    let finalBannerUrl = contactBannerUrl;
+    let finalCardUrl = contactCardUrl;
 
     if (logoFile) {
       const ext = logoFile.name.split(".").pop() || "png";
@@ -463,14 +475,40 @@ export default function AdminPage() {
       const { error: uploadError } = await supabase.storage
         .from("gallery")
         .upload(fileName, logoFile, { cacheControl: "3600", upsert: true });
-
       if (uploadError) {
         setSavingSettings(false);
         return alert("Logo yükleme hatası: " + uploadError.message);
       }
-
       const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
       finalLogoUrl = publicData.publicUrl;
+    }
+
+    if (contactBannerFile) {
+      const ext = contactBannerFile.name.split(".").pop() || "jpg";
+      const fileName = `contact-banner-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(fileName, contactBannerFile, { cacheControl: "3600", upsert: true });
+      if (uploadError) {
+        setSavingSettings(false);
+        return alert("Üst kapak görseli yükleme hatası: " + uploadError.message);
+      }
+      const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+      finalBannerUrl = publicData.publicUrl;
+    }
+
+    if (contactCardFile) {
+      const ext = contactCardFile.name.split(".").pop() || "jpg";
+      const fileName = `contact-card-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(fileName, contactCardFile, { cacheControl: "3600", upsert: true });
+      if (uploadError) {
+        setSavingSettings(false);
+        return alert("Konum kartı görseli yükleme hatası: " + uploadError.message);
+      }
+      const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+      finalCardUrl = publicData.publicUrl;
     }
 
     const { error } = await supabase.from("site_settings").upsert({
@@ -485,6 +523,8 @@ export default function AdminPage() {
       youtube_url: youtubeUrl,
       instagram_url: instagramUrl,
       linkedin_url: linkedinUrl,
+      contact_banner_url: finalBannerUrl,
+      contact_card_url: finalCardUrl,
       updated_at: new Date().toISOString()
     });
 
@@ -492,9 +532,15 @@ export default function AdminPage() {
 
     if (!error) {
       setSiteLogo(finalLogoUrl);
+      setContactBannerUrl(finalBannerUrl);
+      setContactCardUrl(finalCardUrl);
       setLogoFile(null);
       setLogoPreview(null);
-      alert("Logo, kurumsal bilgiler ve iletişim ayarları başarıyla güncellendi!");
+      setContactBannerFile(null);
+      setContactBannerPreview(null);
+      setContactCardFile(null);
+      setContactCardPreview(null);
+      alert("Logo, kurumsal bilgiler, iletişim ve sağ görseller başarıyla güncellendi!");
     } else {
       alert("Kayıt hatası: " + error.message);
     }
@@ -1358,6 +1404,57 @@ export default function AdminPage() {
                   />
                 </div>
 
+                <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                  <p className="text-xs font-bold text-[#0D3B66]">İletişim Bölümü Sağ Görselleri</p>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div
+                      onClick={() => contactBannerInputRef.current?.click()}
+                      className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] rounded-xl p-2.5 text-center cursor-pointer bg-slate-50 space-y-1.5"
+                    >
+                      <input
+                        ref={contactBannerInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] || null;
+                          setContactBannerFile(f);
+                          if (f) setContactBannerPreview(URL.createObjectURL(f));
+                        }}
+                        className="hidden"
+                      />
+                      <img
+                        src={contactBannerPreview || contactBannerUrl}
+                        alt="İletişim Üst Kapak"
+                        className="w-full h-20 object-cover rounded-lg"
+                      />
+                      <p className="text-[11px] font-bold text-[#1D63B8]">Sağ Üst Kapak Fotoğrafı</p>
+                    </div>
+
+                    <div
+                      onClick={() => contactCardInputRef.current?.click()}
+                      className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] rounded-xl p-2.5 text-center cursor-pointer bg-slate-50 space-y-1.5"
+                    >
+                      <input
+                        ref={contactCardInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] || null;
+                          setContactCardFile(f);
+                          if (f) setContactCardPreview(URL.createObjectURL(f));
+                        }}
+                        className="hidden"
+                      />
+                      <img
+                        src={contactCardPreview || contactCardUrl}
+                        alt="Konum Kartı Görseli"
+                        className="w-full h-20 object-cover rounded-lg"
+                      />
+                      <p className="text-[11px] font-bold text-[#16A34A]">Harita Üstü Konum Fotoğrafı</p>
+                    </div>
+                  </div>
+                </div>
+
                 <button
                   type="submit"
                   disabled={savingSettings}
@@ -1955,5 +2052,6 @@ export default function AdminPage() {
     </div>
   );
 }
+
 
 
