@@ -100,6 +100,13 @@ export default function HomePage() {
     youtube_url: "",
     instagram_url: "",
     linkedin_url: "",
+    hero_badge: "Muş Merkezli Gençlik & Kültür Hareketi",
+    hero_title_1: "Gençlerle Kültürel ve Sosyal",
+    hero_title_highlight: "Yolculuğa Katıl!",
+    hero_description: "Gençlik Atlası Derneği; eğitim atölyelerinden doğa kamplarına, kültür-sanat buluşmalarından teknoloji ve STEM projelerine kadar gençlerin enerjisini toplumsal faydaya dönüştürür.",
+    hero_image_url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80",
+    hero_image_badge: "BİRLİKTE ÜRETİYORUZ",
+    hero_image_caption: "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu",
     vol_title: "Gönüllü Ol",
     vol_subtitle: "Gençlik Atlası’nın bir parçası ol, projelerde, etkinliklerde ve toplumsal çalışmalarda aktif rol alarak gençlerle birlikte fark yarat!",
     vol_image_url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80",
@@ -447,14 +454,14 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold border border-emerald-200">
-                <Sparkles size={14} /> Muş Merkezli Gençlik & Kültür Hareketi
+                <Sparkles size={14} /> {siteSettings.hero_badge || "Muş Merkezli Gençlik & Kültür Hareketi"}
               </div>
               <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0D3B66] leading-tight">
-                Gençlerle Kültürel ve Sosyal{" "}
-                <span className="text-[#16A34A]">Yolculuğa Katıl!</span>
+                {siteSettings.hero_title_1 || "Gençlerle Kültürel ve Sosyal"}{" "}
+                <span className="text-[#16A34A]">{siteSettings.hero_title_highlight || "Yolculuğa Katıl!"}</span>
               </h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
-                Gençlik Atlası Derneği; eğitim atölyelerinden doğa kamplarına, kültür-sanat buluşmalarından teknoloji ve STEM projelerine kadar gençlerin enerjisini toplumsal faydaya dönüştürür.
+                {siteSettings.hero_description}
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
@@ -475,16 +482,16 @@ export default function HomePage() {
             <div className="lg:col-span-5">
               <div className="relative rounded-3xl overflow-hidden shadow-xl border-4 border-white">
                 <img
-                  src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80"
-                  alt="Gençlik Atlası Gönüllüleri"
+                  src={siteSettings.hero_image_url || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80"}
+                  alt={siteSettings.hero_image_badge || "Gençlik Atlası"}
                   className="w-full h-72 object-cover"
                 />
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#0D3B66]/95 via-[#0D3B66]/60 to-transparent p-5 text-white">
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                    Birlikte Üretiyoruz
+                    {siteSettings.hero_image_badge || "BİRLİKTE ÜRETİYORUZ"}
                   </p>
                   <p className="text-sm font-semibold mt-0.5">
-                    Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu
+                    {siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu"}
                   </p>
                 </div>
               </div>

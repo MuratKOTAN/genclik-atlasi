@@ -27,7 +27,8 @@ import {
   Globe,
   Video,
   PlayCircle,
-  HeartHandshake
+  HeartHandshake,
+  Sparkles
 } from "lucide-react";
 
 function getYoutubeThumbnail(url: string) {
@@ -40,8 +41,9 @@ export default function AdminPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const volImgInputRef = useRef<HTMLInputElement | null>(null);
+  const heroImgInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "events" | "gallery" | "volunteers" | "vol_settings" | "registrations" | "messages" | "announcements" | "settings" | "account">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hero_settings" | "events" | "gallery" | "volunteers" | "vol_settings" | "registrations" | "messages" | "announcements" | "settings" | "account">("dashboard");
 
   const [events, setEvents] = useState<any[]>([]);
   const [volunteers, setVolunteers] = useState<any[]>([]);
@@ -57,6 +59,18 @@ export default function AdminPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [updatingEmail, setUpdatingEmail] = useState(false);
   const [updatingPassword, setUpdatingPassword] = useState(false);
+
+  // Ana Sayfa Vitrin (Hero) State'leri
+  const [heroBadge, setHeroBadge] = useState("Muş Merkezli Gençlik & Kültür Hareketi");
+  const [heroTitle1, setHeroTitle1] = useState("Gençlerle Kültürel ve Sosyal");
+  const [heroTitleHighlight, setHeroTitleHighlight] = useState("Yolculuğa Katıl!");
+  const [heroDescription, setHeroDescription] = useState("Gençlik Atlası Derneği; eğitim atölyelerinden doğa kamplarına, kültür-sanat buluşmalarından teknoloji ve STEM projelerine kadar gençlerin enerjisini toplumsal faydaya dönüştürür.");
+  const [heroImageUrl, setHeroImageUrl] = useState("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80");
+  const [heroImageBadge, setHeroImageBadge] = useState("BİRLİKTE ÜRETİYORUZ");
+  const [heroImageCaption, setHeroImageCaption] = useState("Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu");
+  const [heroImgFile, setHeroImgFile] = useState<File | null>(null);
+  const [heroImgPreview, setHeroImgPreview] = useState<string | null>(null);
+  const [savingHeroSettings, setSavingHeroSettings] = useState(false);
 
   // Site Ayarları, Logo & İletişim State'leri
   const [siteLogo, setSiteLogo] = useState<string>("");
@@ -154,6 +168,66 @@ export default function AdminPage() {
       if (setData.vol_image_url) setVolImageUrl(setData.vol_image_url);
       if (setData.vol_reasons) setVolReasons(setData.vol_reasons);
       if (setData.vol_areas) setVolAreas(setData.vol_areas);
+      if (setData.hero_badge) setHeroBadge(setData.hero_badge);
+      if (setData.hero_title_1) setHeroTitle1(setData.hero_title_1);
+      if (setData.hero_title_highlight) setHeroTitleHighlight(setData.hero_title_highlight);
+      if (setData.hero_description) setHeroDescription(setData.hero_description);
+      if (setData.hero_image_url) setHeroImageUrl(setData.hero_image_url);
+      if (setData.hero_image_badge) setHeroImageBadge(setData.hero_image_badge);
+      if (setData.hero_image_caption) setHeroImageCaption(setData.hero_image_caption);
+    }
+  };
+
+  const handleHeroImgFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setHeroImgFile(file);
+    if (file) {
+      setHeroImgPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSaveHeroSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingHeroSettings(true);
+    let finalHeroImage = heroImageUrl;
+
+    if (heroImgFile) {
+      const ext = heroImgFile.name.split(".").pop() || "jpg";
+      const fileName = `hero-banner-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(fileName, heroImgFile, { cacheControl: "3600", upsert: true });
+
+      if (uploadError) {
+        setSavingHeroSettings(false);
+        return alert("Görsel yükleme hatası: " + uploadError.message);
+      }
+
+      const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+      finalHeroImage = publicData.publicUrl;
+    }
+
+    const { error } = await supabase.from("site_settings").upsert({
+      id: 1,
+      hero_badge: heroBadge,
+      hero_title_1: heroTitle1,
+      hero_title_highlight: heroTitleHighlight,
+      hero_description: heroDescription,
+      hero_image_url: finalHeroImage,
+      hero_image_badge: heroImageBadge,
+      hero_image_caption: heroImageCaption,
+      updated_at: new Date().toISOString()
+    });
+
+    setSavingHeroSettings(false);
+
+    if (!error) {
+      setHeroImageUrl(finalHeroImage);
+      setHeroImgFile(null);
+      setHeroImgPreview(null);
+      alert("Ana sayfa vitrin alanı başarıyla güncellendi!");
+    } else {
+      alert("Kayıt hatası: " + error.message);
     }
   };
 
@@ -478,6 +552,14 @@ export default function AdminPage() {
               <LayoutDashboard size={16} /> Ana Panel
             </button>
             <button
+              onClick={() => setActiveTab("hero_settings")}
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${
+                activeTab === "hero_settings" ? "bg-[#16A34A] text-white shadow-xs" : "text-emerald-200 hover:bg-white/10"
+              }`}
+            >
+              <Sparkles size={16} /> Ana Sayfa Vitrin
+            </button>
+            <button
               onClick={() => setActiveTab("events")}
               className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${
                 activeTab === "events" ? "bg-[#1D63B8] text-white shadow-xs" : "text-sky-100 hover:bg-white/10"
@@ -575,6 +657,7 @@ export default function AdminPage() {
             <BarChart3 size={20} className="text-[#1D63B8]" />
             <span>
               {activeTab === "dashboard" && "Ana Panel"}
+              {activeTab === "hero_settings" && "Ana Sayfa Vitrin & Karşılama Alanı"}
               {activeTab === "events" && "Etkinlik Yönetimi"}
               {activeTab === "gallery" && "Fotoğraf & Video Galerisi Yönetimi"}
               {activeTab === "volunteers" && "Gönüllü Başvuruları"}
@@ -602,6 +685,124 @@ export default function AdminPage() {
         </header>
 
         <main className="p-6 max-w-6xl w-full mx-auto space-y-6">
+          {/* Ana Sayfa Vitrin (Hero) Düzenleme Sekmesi */}
+          {activeTab === "hero_settings" && (
+            <form onSubmit={handleSaveHeroSettings} className="grid lg:grid-cols-2 gap-6 items-start">
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div>
+                  <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
+                    <Sparkles size={18} className="text-[#16A34A]" /> Sol Metin & Başlık Alanı
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Ana sayfa açılışındaki büyük başlığı ve dernek tanıtım yazısını düzenleyin.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Üst Rozet Yazısı</label>
+                  <input
+                    required
+                    value={heroBadge}
+                    onChange={(e) => setHeroBadge(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                  />
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Başlık (Koyu Mavi Kısım)</label>
+                    <input
+                      required
+                      value={heroTitle1}
+                      onChange={(e) => setHeroTitle1(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Başlık (Yeşil Vurgulu Kısım)</label>
+                    <input
+                      required
+                      value={heroTitleHighlight}
+                      onChange={(e) => setHeroTitleHighlight(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Tanıtım Paragrafı</label>
+                  <textarea
+                    required
+                    rows={4}
+                    value={heroDescription}
+                    onChange={(e) => setHeroDescription(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div>
+                  <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
+                    <ImageIcon size={18} className="text-[#1D63B8]" /> Sağ Vitrin Fotoğrafı & Alt Yazısı
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Ana sayfa sağındaki vitrin fotoğrafını ve üzerindeki metni güncelleyin.
+                  </p>
+                </div>
+
+                <div
+                  onClick={() => heroImgInputRef.current?.click()}
+                  className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] hover:bg-emerald-50/40 rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50 space-y-2"
+                >
+                  <input
+                    ref={heroImgInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleHeroImgFileChange}
+                    className="hidden"
+                  />
+                  <img
+                    src={heroImgPreview || heroImageUrl}
+                    alt="Ana Sayfa Vitrin"
+                    className="w-full h-44 object-cover rounded-xl mx-auto"
+                  />
+                  <p className="text-xs font-bold text-[#1D63B8]">
+                    Vitrin fotoğrafını değiştirmek için bilgisayardan seçin
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Fotoğraf Üzeri Üst Başlık</label>
+                  <input
+                    required
+                    value={heroImageBadge}
+                    onChange={(e) => setHeroImageBadge(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Fotoğraf Üzeri Alt Açıklama</label>
+                  <input
+                    required
+                    value={heroImageCaption}
+                    onChange={(e) => setHeroImageCaption(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingHeroSettings}
+                  className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm shadow-xs transition"
+                >
+                  {savingHeroSettings ? "Kaydediliyor..." : "Ana Sayfa Vitrinini Kaydet"}
+                </button>
+              </div>
+            </form>
+          )}
+
           {/* Gönüllü Ol Sayfası İçerik Yönetimi */}
           {activeTab === "vol_settings" && (
             <form onSubmit={handleSaveVolSettings} className="grid lg:grid-cols-2 gap-6 items-start">
@@ -1063,6 +1264,16 @@ export default function AdminPage() {
                 <h3 className="font-bold text-sm text-[#0D3B66]">Hızlı İşlemler</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                   <button
+                    onClick={() => setActiveTab("hero_settings")}
+                    className="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 hover:border-[#16A34A] flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-[#16A34A] flex items-center justify-center">
+                      <Sparkles size={20} />
+                    </div>
+                    Ana Sayfa Vitrinini Düzenle
+                  </button>
+
+                  <button
                     onClick={() => setActiveTab("settings")}
                     className="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 hover:border-[#16A34A] flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
@@ -1090,16 +1301,6 @@ export default function AdminPage() {
                       <Plus size={20} />
                     </div>
                     Yeni Etkinlik Ekle
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab("volunteers")}
-                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#1D63B8] hover:bg-sky-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-sky-100 text-[#1D63B8] flex items-center justify-center">
-                      <Users size={20} />
-                    </div>
-                    Gönüllü Başvuruları
                   </button>
 
                   <button
