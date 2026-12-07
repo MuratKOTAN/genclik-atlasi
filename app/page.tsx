@@ -26,16 +26,16 @@ import {
   Sparkles,
   ChevronRight,
   Megaphone,
-  Play
+  PlayCircle
 } from "lucide-react";
 
-const VOLUNTEER_AREAS = [
-  { name: "Eğitim ve Atölye", icon: GraduationCap, color: "text-blue-700 bg-blue-50" },
-  { name: "Spor Etkinlikleri", icon: Compass, color: "text-emerald-700 bg-emerald-50" },
-  { name: "Doğa ve Kamp", icon: Tent, color: "text-green-700 bg-green-50" },
-  { name: "Kültür ve Sanat", icon: Palette, color: "text-indigo-700 bg-indigo-50" },
-  { name: "Teknoloji ve STEM", icon: Cpu, color: "text-sky-700 bg-sky-50" },
-  { name: "Proje ve Etkinlik Desteği", icon: Users, color: "text-teal-700 bg-teal-50" }
+const AREA_ICONS = [
+  { icon: GraduationCap, color: "text-blue-700 bg-blue-50" },
+  { icon: Compass, color: "text-emerald-700 bg-emerald-50" },
+  { icon: Tent, color: "text-green-700 bg-green-50" },
+  { icon: Palette, color: "text-indigo-700 bg-indigo-50" },
+  { icon: Cpu, color: "text-sky-700 bg-sky-50" },
+  { icon: Users, color: "text-teal-700 bg-teal-50" }
 ];
 
 const GALLERY_FILTERS = [
@@ -52,40 +52,34 @@ const DEFAULT_GALLERY = [
     category: "Kültür & Sanat",
     date: "Muş & Bölge Gezileri",
     image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=80",
-    media_type: "image",
-    video_url: null
+    mediaType: "image"
   },
   {
     title: "Teknoloji ve Robotik Kodlama Atölyesi",
     category: "Teknoloji & İnovasyon",
     date: "Gençlik Atölyesi",
     image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80",
-    media_type: "image",
-    video_url: null
+    mediaType: "image"
   },
   {
     title: "Doğa ve Kamp Buluşmaları",
     category: "Doğa & Spor",
     date: "Gençlik Kampı",
     image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80",
-    media_type: "image",
-    video_url: null
+    mediaType: "image"
   },
   {
     title: "Kültür, Müzik ve Sanat Günleri",
     category: "Kültür & Sanat",
     date: "Sahne & Sanat",
     image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80",
-    media_type: "image",
-    video_url: null
+    mediaType: "image"
   }
 ];
 
-function getYoutubeEmbedUrl(url?: string | null) {
-  if (!url) return null;
-  const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-  const match = url.match(regExp);
-  return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=1` : null;
+function getYoutubeId(url: string) {
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+  return match ? match[1] : null;
 }
 
 type SectionView = "all" | "galeri" | "gonullu" | "iletisim" | "etkinlikler";
@@ -97,7 +91,6 @@ export default function HomePage() {
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [siteSettings, setSiteSettings] = useState<any>({
     logo_url: "",
-    gallery_banner_url: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80",
     org_name: "GENÇLİK ATLASI DERNEĞİ",
     org_slogan: "Gençlerle Kültürel Yolculuk",
     contact_address: "Muş, Türkiye",
@@ -106,7 +99,12 @@ export default function HomePage() {
     contact_website: "genclik-atlasi.vercel.app",
     youtube_url: "",
     instagram_url: "",
-    linkedin_url: ""
+    linkedin_url: "",
+    vol_title: "Gönüllü Ol",
+    vol_subtitle: "Gençlik Atlası’nın bir parçası ol, projelerde, etkinliklerde ve toplumsal çalışmalarda aktif rol alarak gençlerle birlikte fark yarat!",
+    vol_image_url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80",
+    vol_reasons: "Ulusal ve uluslararası projelerde yer alma\nYeni beceriler kazanma ve deneyim edinme\nFarklı kültürlerden gençlerle tanışma\nSosyal etki yaratma ve topluma katkı sağlama\nKatılım ve gönüllülük belgesi alma",
+    vol_areas: "Eğitim ve Atölye\nSpor Etkinlikleri\nDoğa ve Kamp\nKültür ve Sanat\nTeknoloji ve STEM\nProje ve Etkinlik Desteği"
   });
   const [galleryFilter, setGalleryFilter] = useState("Tümü");
   const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
@@ -167,13 +165,22 @@ export default function HomePage() {
 
   const upcomingEvents = events.filter((e) => !e.is_past);
 
+  const parsedReasons = String(siteSettings.vol_reasons || "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const parsedAreas = String(siteSettings.vol_areas || "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   const adminGalleryItems = dbGallery.map((g) => ({
     title: g.title,
     category: g.category,
     date: g.date_label || new Date(g.created_at).toLocaleDateString("tr-TR"),
     image: g.image_url,
-    media_type: g.media_type || "image",
-    video_url: g.video_url || null
+    mediaType: g.media_type || "image"
   }));
 
   const rawGallery = adminGalleryItems.length > 0 ? adminGalleryItems : DEFAULT_GALLERY;
@@ -270,9 +277,6 @@ export default function HomePage() {
   };
 
   const phoneHref = `tel:${String(siteSettings.contact_phone || "+905464010592").replace(/\s+/g, "")}`;
-  const embedVideoUrl = selectedImageForLightbox?.media_type === "video"
-    ? getYoutubeEmbedUrl(selectedImageForLightbox.video_url)
-    : null;
 
   return (
     <div id="anasayfa" className="min-h-screen bg-[#F3F6FA] text-slate-800 font-sans">
@@ -390,7 +394,7 @@ export default function HomePage() {
                 onClick={() => switchView("gonullu")}
                 className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow-sm transition"
               >
-                <Users size={14} /> Gönüllü Ol
+                <Users size={14} /> {siteSettings.vol_title || "Gönüllü Ol"}
               </button>
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -406,7 +410,7 @@ export default function HomePage() {
               <button onClick={() => switchView("all")} className="block w-full text-left py-1.5">Anasayfa</button>
               <button onClick={() => switchView("etkinlikler")} className="block w-full text-left py-1.5">Etkinlikler</button>
               <button onClick={() => switchView("galeri")} className="block w-full text-left py-1.5 text-emerald-300 font-semibold">Galeri</button>
-              <button onClick={() => switchView("gonullu")} className="block w-full text-left py-1.5">Gönüllü Ol</button>
+              <button onClick={() => switchView("gonullu")} className="block w-full text-left py-1.5">{siteSettings.vol_title || "Gönüllü Ol"}</button>
               <button onClick={() => switchView("iletisim")} className="block w-full text-left py-1.5">İletişim</button>
             </div>
           )}
@@ -423,7 +427,7 @@ export default function HomePage() {
               <ChevronRight size={14} />
               <span className="text-slate-800">
                 {activeView === "galeri" && "Galeri"}
-                {activeView === "gonullu" && "Gönüllü Ol"}
+                {activeView === "gonullu" && (siteSettings.vol_title || "Gönüllü Ol")}
                 {activeView === "iletisim" && "İletişim"}
                 {activeView === "etkinlikler" && "Etkinlikler"}
               </span>
@@ -576,7 +580,7 @@ export default function HomePage() {
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
                 <img
-                  src={siteSettings.gallery_banner_url || "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"}
+                  src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"
                   alt="Gençlik Çalışmaları"
                   className="w-full h-full object-cover"
                 />
@@ -601,38 +605,66 @@ export default function HomePage() {
               </div>
 
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {filteredGallery.map((item, idx) => (
-                  <div
-                    key={idx}
-                    onClick={() => setSelectedImageForLightbox(item)}
-                    className="group relative rounded-2xl overflow-hidden border border-slate-200 aspect-[4/3] cursor-pointer shadow-xs bg-slate-900"
-                  >
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0D3B66]/90 via-transparent to-transparent p-3.5 flex flex-col justify-between">
-                      <div className="flex justify-end">
-                        {item.media_type === "video" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-bold shadow">
-                            <Play size={11} fill="white" /> Video İzle
-                          </span>
-                        ) : (
+                {filteredGallery.map((item, idx) => {
+                  const isVid = item.mediaType === "video";
+                  const ytId = isVid ? getYoutubeId(item.image) : null;
+                  const thumbSrc = isVid
+                    ? ytId
+                      ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+                      : ""
+                    : item.image;
+
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => setSelectedImageForLightbox(item)}
+                      className="group relative rounded-2xl overflow-hidden border border-slate-200 aspect-[4/3] cursor-pointer shadow-xs bg-slate-900"
+                    >
+                      {isVid && !ytId ? (
+                        <video
+                          src={item.image}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-300 opacity-90"
+                          muted
+                        />
+                      ) : (
+                        <img
+                          src={thumbSrc}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                        />
+                      )}
+
+                      {isVid && (
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                          <div className="w-12 h-12 rounded-full bg-red-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                            <PlayCircle size={28} />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0D3B66]/90 via-transparent to-transparent p-3.5 flex flex-col justify-between">
+                        <div className="flex justify-between items-center">
+                          {isVid ? (
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-600 text-white">
+                              VİDEO
+                            </span>
+                          ) : (
+                            <span />
+                          )}
                           <span className="w-7 h-7 rounded-full bg-white/90 text-[#0D3B66] flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
                             <Maximize2 size={13} />
                           </span>
-                        )}
-                      </div>
-                      <div>
-                        <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#16A34A] text-white mb-1">
-                          {item.category}
-                        </span>
-                        <h3 className="text-white font-bold text-xs line-clamp-1">{item.title}</h3>
+                        </div>
+                        <div>
+                          <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#16A34A] text-white mb-1">
+                            {item.category}
+                          </span>
+                          <h3 className="text-white font-bold text-xs line-clamp-1">{item.title}</h3>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -648,16 +680,18 @@ export default function HomePage() {
                   <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-[#16A34A] flex items-center justify-center shrink-0">
                     <Users size={24} />
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16A34A]">Gönüllü Ol</h2>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16A34A]">
+                    {siteSettings.vol_title || "Gönüllü Ol"}
+                  </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                  Gençlik Atlası’nın bir parçası ol, projelerde, etkinliklerde ve toplumsal çalışmalarda aktif rol alarak gençlerle birlikte fark yarat!
+                  {siteSettings.vol_subtitle}
                 </p>
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
                 <img
-                  src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80"
-                  alt="Gönüllü Ekibi"
+                  src={siteSettings.vol_image_url || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80"}
+                  alt={siteSettings.vol_title || "Gönüllü Ekibi"}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -669,26 +703,12 @@ export default function HomePage() {
                   <Star size={18} className="text-[#16A34A]" /> Neden Gönüllü Olmalısın?
                 </h3>
                 <ul className="space-y-3.5 text-xs sm:text-sm text-slate-700">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
-                    <span>Ulusal ve uluslararası projelerde yer alma</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
-                    <span>Yeni beceriler kazanma ve deneyim edinme</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
-                    <span>Farklı kültürlerden gençlerle tanışma</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
-                    <span>Sosyal etki yaratma ve topluma katkı sağlama</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
-                    <span>Katılım ve gönüllülük belgesi alma</span>
-                  </li>
+                  {parsedReasons.map((reason, index) => (
+                    <li key={index} className="flex items-start gap-2.5">
+                      <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
+                      <span>{reason}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -700,25 +720,26 @@ export default function HomePage() {
                   İlgilendiğiniz alanlara tıklayarak başvuru formuna ekleyebilirsiniz:
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  {VOLUNTEER_AREAS.map((area) => {
-                    const Icon = area.icon;
-                    const active = volRoutes.includes(area.name);
+                  {parsedAreas.map((areaName, index) => {
+                    const styleObj = AREA_ICONS[index % AREA_ICONS.length];
+                    const Icon = styleObj.icon;
+                    const active = volRoutes.includes(areaName);
                     return (
                       <button
                         type="button"
-                        key={area.name}
-                        onClick={() => toggleRoute(area.name)}
+                        key={areaName}
+                        onClick={() => toggleRoute(areaName)}
                         className={`p-3 rounded-xl border text-center transition flex flex-col items-center justify-center gap-2 ${
                           active
                             ? "border-[#16A34A] bg-emerald-50 ring-2 ring-[#16A34A]/20"
                             : "border-slate-200 hover:border-sky-300 bg-slate-50/50"
                         }`}
                       >
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${area.color}`}>
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${styleObj.color}`}>
                           <Icon size={20} />
                         </div>
                         <span className="text-xs font-bold text-slate-800 leading-tight">
-                          {area.name}
+                          {areaName}
                         </span>
                       </button>
                     );
@@ -1091,42 +1112,29 @@ export default function HomePage() {
           >
             <button
               onClick={() => setSelectedImageForLightbox(null)}
-              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#0D3B66] text-white flex items-center justify-center shadow"
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#0D3B66] text-white flex items-center justify-center"
             >
               <X size={18} />
             </button>
 
-            {selectedImageForLightbox.media_type === "video" && selectedImageForLightbox.video_url ? (
-              embedVideoUrl ? (
+            {selectedImageForLightbox.mediaType === "video" ? (
+              getYoutubeId(selectedImageForLightbox.image) ? (
                 <div className="aspect-video w-full bg-black">
                   <iframe
-                    src={embedVideoUrl}
+                    src={`https://www.youtube.com/embed/${getYoutubeId(selectedImageForLightbox.image)}?autoplay=1`}
                     title={selectedImageForLightbox.title}
+                    className="w-full h-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
-                    className="w-full h-full border-0"
                   />
                 </div>
               ) : (
-                <div className="bg-black flex flex-col items-center">
-                  <video
-                    src={selectedImageForLightbox.video_url}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    className="w-full max-h-[65vh] bg-black"
-                  >
-                    <source src={selectedImageForLightbox.video_url} type="video/mp4" />
-                  </video>
-                  <a
-                    href={selectedImageForLightbox.video_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] text-sky-300 hover:underline py-2"
-                  >
-                    Video tarayıcıda oynamıyorsa doğrudan açmak / indirmek için tıklayın
-                  </a>
-                </div>
+                <video
+                  src={selectedImageForLightbox.image}
+                  controls
+                  autoPlay
+                  className="w-full max-h-[70vh] bg-black"
+                />
               )
             ) : (
               <img
@@ -1153,4 +1161,3 @@ export default function HomePage() {
     </div>
   );
 }
-
