@@ -52,6 +52,14 @@ export default function AdminPage() {
   const [gallery, setGallery] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
+  const [heroSlides, setHeroSlides] = useState<any[]>([]);
+  const slideInputRef = useRef<HTMLInputElement | null>(null);
+  const [slideTitle, setSlideTitle] = useState("");
+  const [slideSubtitle, setSlideSubtitle] = useState("");
+  const [slideLink, setSlideLink] = useState("");
+  const [slideFile, setSlideFile] = useState<File | null>(null);
+  const [slidePreview, setSlidePreview] = useState<string | null>(null);
+  const [uploadingSlide, setUploadingSlide] = useState(false);
 
   // Hesap & Giriş Bilgileri State'leri
   const [currentUserEmail, setCurrentUserEmail] = useState("");
@@ -153,6 +161,8 @@ export default function AdminPage() {
     const { data: galData } = await supabase.from("gallery").select("*").order("created_at", { ascending: false });
     const { data: msgData } = await supabase.from("contact_messages").select("*").order("created_at", { ascending: false });
     const { data: annData } = await supabase.from("announcements").select("*").order("created_at", { ascending: false });
+    const { data: slideData } = await supabase.from("hero_slides").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
+    if (slideData) setHeroSlides(slideData);
     const { data: setData } = await supabase.from("site_settings").select("*").eq("id", 1).single();
 
     if (evData) setEvents(evData);
@@ -188,6 +198,60 @@ export default function AdminPage() {
       if (setData.gal_subtitle) setGalBannerSubtitle(setData.gal_subtitle);
       if (setData.gal_image_url) setGalBannerImageUrl(setData.gal_image_url);
     }
+  };
+
+  const handleSlideFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setSlideFile(file);
+    if (file) setSlidePreview(URL.createObjectURL(file));
+  };
+
+  const handleAddSlide = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!slideFile) return alert("Lütfen bilgisayarınızdan bir slayt görseli seçin.");
+    setUploadingSlide(true);
+
+    const ext = slideFile.name.split(".").pop() || "jpg";
+    const fileName = `slide-${Date.now()}.${ext}`;
+    const { error: uploadError } = await supabase.storage
+      .from("gallery")
+      .upload(fileName, slideFile, { cacheControl: "3600", upsert: false });
+
+    if (uploadError) {
+      setUploadingSlide(false);
+      return alert("Slayt görseli yüklenemedi: " + uploadError.message);
+    }
+
+    const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+
+    const { error } = await supabase.from("hero_slides").insert([{
+      title: slideTitle,
+      subtitle: slideSubtitle,
+      image_url: publicData.publicUrl,
+      link_url: slideLink,
+      sort_order: heroSlides.length + 1
+    }]);
+
+    setUploadingSlide(false);
+
+    if (!error) {
+      setSlideTitle("");
+      setSlideSubtitle("");
+      setSlideLink("");
+      setSlideFile(null);
+      setSlidePreview(null);
+      if (slideInputRef.current) slideInputRef.current.value = "";
+      fetchAllData();
+      alert("Yeni manşet slaytı eklendi!");
+    } else {
+      alert("Hata: " + error.message);
+    }
+  };
+
+  const handleDeleteSlide = async (id: string) => {
+    if (!confirm("Bu slaytı kaldırmak istediğinize emin misiniz?")) return;
+    await supabase.from("hero_slides").delete().eq("id", id);
+    fetchAllData();
   };
 
   const handleHeroImgFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -748,6 +812,96 @@ export default function AdminPage() {
         <main className="p-6 max-w-6xl w-full mx-auto space-y-6">
           {/* Ana Sayfa Vitrin (Hero) Düzenleme Sekmesi */}
           {activeTab === "hero_settings" && (
+            <div className="space-y-8">
+              {/* Üst Manşet Slider Yönetimi */}
+              <div className="grid md:grid-cols-3 gap-6">
+                <form onSubmit={handleAddSlide} className="bg-white p-6 rounded-2xl shadow-2xs border border-slate-200 space-y-3.5">
+                  <h2 className="font-extrabold text-sm text-[#0D3B66] flex items-center gap-2">
+                    <Plus size={16} className="text-[#16A34A]" /> Üst Manşet Slider Ekle
+                  </h2>
+                  <p className="text-[11px] text-slate-500">
+                    Üst menünün hemen altında kayan proje afişleri ve görseller ekleyin (Önerilen boyut: 1600x550 px).
+                  </p>
+                  <input
+                    required
+                    placeholder="Slayt Üzeri Başlık (Örn: GENÇLİK ATLASI DERNEĞİ)"
+                    value={slideTitle}
+                    onChange={(e) => setSlideTitle(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-xs"
+                  />
+                  <input
+                    placeholder="Alt Açıklama (Opsiyonel)"
+                    value={slideSubtitle}
+                    onChange={(e) => setSlideSubtitle(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-xs"
+                  />
+                  <input
+                    placeholder="Tıklanınca Gidilecek Link (Opsiyonel)"
+                    value={slideLink}
+                    onChange={(e) => setSlideLink(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-xs"
+                  />
+                  <div
+                    onClick={() => slideInputRef.current?.click()}
+                    className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50 space-y-2"
+                  >
+                    <input
+                      ref={slideInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleSlideFileChange}
+                      className="hidden"
+                    />
+                    {slidePreview ? (
+                      <img src={slidePreview} alt="Slayt Önizleme" className="w-full h-28 object-cover rounded-xl mx-auto" />
+                    ) : (
+                      <>
+                        <Upload size={20} className="mx-auto text-[#1D63B8]" />
+                        <p className="text-xs font-bold text-slate-700">Bilgisayardan Afiş / Fotoğraf Seç</p>
+                      </>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={uploadingSlide}
+                    className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-xs transition"
+                  >
+                    {uploadingSlide ? "Yükleniyor..." : "Manşete Ekle"}
+                  </button>
+                </form>
+
+                <div className="md:col-span-2 bg-white p-6 rounded-2xl shadow-2xs border border-slate-200 space-y-3">
+                  <h3 className="font-extrabold text-sm text-[#0D3B66]">
+                    Aktif Manşet Slaytları ({heroSlides.length})
+                  </h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {heroSlides.map((sl, idx) => (
+                      <div key={sl.id} className="rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col justify-between">
+                        <div>
+                          <div className="relative h-32 bg-slate-900">
+                            <img src={sl.image_url} alt={sl.title} className="w-full h-full object-cover" />
+                            <span className="absolute top-2 left-2 bg-[#0D3B66]/90 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                              Slayt #{idx + 1}
+                            </span>
+                          </div>
+                          <div className="p-3">
+                            <p className="font-bold text-xs text-slate-900 line-clamp-1">{sl.title}</p>
+                            {sl.subtitle && <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{sl.subtitle}</p>}
+                          </div>
+                        </div>
+                        <div className="px-3 pb-2.5 flex justify-end">
+                          <button
+                            onClick={() => handleDeleteSlide(sl.id)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg"
+                          >
+                            <Trash2 size={13} /> Sil
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             <form onSubmit={handleSaveHeroSettings} className="grid lg:grid-cols-2 gap-6 items-start">
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                 <div>
@@ -862,6 +1016,7 @@ export default function AdminPage() {
                 </button>
               </div>
             </form>
+            </div>
           )}
 
           {/* Gönüllü Ol Sayfası İçerik Yönetimi */}
@@ -1800,4 +1955,5 @@ export default function AdminPage() {
     </div>
   );
 }
+
 

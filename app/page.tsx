@@ -25,6 +25,7 @@ import {
   Building2,
   Sparkles,
   ChevronRight,
+  ChevronLeft,
   Megaphone,
   PlayCircle
 } from "lucide-react";
@@ -89,6 +90,8 @@ export default function HomePage() {
   const [events, setEvents] = useState<any[]>([]);
   const [dbGallery, setDbGallery] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
+  const [heroSlides, setHeroSlides] = useState<any[]>([]);
+  const [currentSlide, setCurrentSlide] = useState(0);
   const [siteSettings, setSiteSettings] = useState<any>({
     logo_url: "",
     org_name: "GENÇLİK ATLASI DERNEĞİ",
@@ -142,6 +145,14 @@ export default function HomePage() {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    if (heroSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, [heroSlides.length]);
+
   const fetchData = async () => {
     const { data: evData } = await supabase
       .from("events")
@@ -161,6 +172,13 @@ export default function HomePage() {
       .eq("is_active", true)
       .order("created_at", { ascending: false });
     if (annData) setAnnouncements(annData);
+
+    const { data: slideData } = await supabase
+      .from("hero_slides")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+    if (slideData) setHeroSlides(slideData);
 
     const { data: setData } = await supabase
       .from("site_settings")
@@ -447,6 +465,81 @@ export default function HomePage() {
             </button>
           </div>
         </div>
+      )}
+
+      {activeView === "all" && heroSlides.length > 0 && (
+        <section className="relative w-full bg-slate-900 overflow-hidden border-b border-slate-200 group">
+          <div className="relative h-[280px] sm:h-[400px] lg:h-[470px] w-full">
+            {heroSlides.map((slide, idx) => (
+              <div
+                key={slide.id || idx}
+                className={`absolute inset-0 transition-opacity duration-700 ${
+                  idx === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                }`}
+              >
+                <img
+                  src={slide.image_url}
+                  alt={slide.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-end pb-12 sm:pb-14 px-6 text-center">
+                  {slide.title && (
+                    <h2 className="text-white font-extrabold text-xl sm:text-3xl lg:text-4xl tracking-wider uppercase drop-shadow-md max-w-4xl">
+                      {slide.title}
+                    </h2>
+                  )}
+                  {slide.subtitle && (
+                    <p className="text-slate-100 text-xs sm:text-base mt-2 max-w-2xl drop-shadow">
+                      {slide.subtitle}
+                    </p>
+                  )}
+                  {slide.link_url && (
+                    <a
+                      href={slide.link_url}
+                      className="mt-3 inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition"
+                    >
+                      Detayları İncele <ArrowRight size={14} />
+                    </a>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {heroSlides.length > 1 && (
+              <>
+                <button
+                  onClick={() => setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)}
+                  aria-label="Önceki Slayt"
+                  className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/40 hover:bg-[#0D3B66] text-white flex items-center justify-center transition opacity-80 group-hover:opacity-100"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+                <button
+                  onClick={() => setCurrentSlide((prev) => (prev + 1) % heroSlides.length)}
+                  aria-label="Sonraki Slayt"
+                  className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/40 hover:bg-[#0D3B66] text-white flex items-center justify-center transition opacity-80 group-hover:opacity-100"
+                >
+                  <ChevronRight size={22} />
+                </button>
+
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+                  {heroSlides.map((_, dotIdx) => (
+                    <button
+                      key={dotIdx}
+                      onClick={() => setCurrentSlide(dotIdx)}
+                      aria-label={`Slayt ${dotIdx + 1}`}
+                      className={`h-2.5 rounded-full transition-all ${
+                        dotIdx === currentSlide
+                          ? "w-7 bg-[#16A34A] ring-2 ring-white"
+                          : "w-2.5 bg-white/70 hover:bg-white"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
       )}
 
       {activeView === "all" && (
@@ -1168,4 +1261,5 @@ export default function HomePage() {
     </div>
   );
 }
+
 
