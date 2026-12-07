@@ -21,7 +21,10 @@ import {
   Megaphone,
   Settings,
   KeyRound,
-  ShieldCheck
+  ShieldCheck,
+  MapPin,
+  Phone,
+  Globe
 } from "lucide-react";
 
 export default function AdminPage() {
@@ -46,10 +49,17 @@ export default function AdminPage() {
   const [updatingEmail, setUpdatingEmail] = useState(false);
   const [updatingPassword, setUpdatingPassword] = useState(false);
 
-  // Site Ayarları & Logo State'leri
+  // Site Ayarları, Logo & İletişim State'leri
   const [siteLogo, setSiteLogo] = useState<string>("");
   const [orgName, setOrgName] = useState("GENÇLİK ATLASI DERNEĞİ");
   const [orgSlogan, setOrgSlogan] = useState("Gençlerle Kültürel Yolculuk");
+  const [contactAddress, setContactAddress] = useState("Muş, Türkiye");
+  const [contactPhone, setContactPhone] = useState("+90 546 401 05 92");
+  const [contactEmail, setContactEmail] = useState("veysiozzz@gmail.com");
+  const [contactWebsite, setContactWebsite] = useState("genclik-atlasi.vercel.app");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [linkedinUrl, setLinkedinUrl] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -112,6 +122,13 @@ export default function AdminPage() {
       setSiteLogo(setData.logo_url || "");
       setOrgName(setData.org_name || "GENÇLİK ATLASI DERNEĞİ");
       setOrgSlogan(setData.org_slogan || "Gençlerle Kültürel Yolculuk");
+      setContactAddress(setData.contact_address || "Muş, Türkiye");
+      setContactPhone(setData.contact_phone || "+90 546 401 05 92");
+      setContactEmail(setData.contact_email || "veysiozzz@gmail.com");
+      setContactWebsite(setData.contact_website || "genclik-atlasi.vercel.app");
+      setYoutubeUrl(setData.youtube_url || "");
+      setInstagramUrl(setData.instagram_url || "");
+      setLinkedinUrl(setData.linkedin_url || "");
     }
   };
 
@@ -186,6 +203,13 @@ export default function AdminPage() {
       logo_url: finalLogoUrl,
       org_name: orgName,
       org_slogan: orgSlogan,
+      contact_address: contactAddress,
+      contact_phone: contactPhone,
+      contact_email: contactEmail,
+      contact_website: contactWebsite,
+      youtube_url: youtubeUrl,
+      instagram_url: instagramUrl,
+      linkedin_url: linkedinUrl,
       updated_at: new Date().toISOString()
     });
 
@@ -195,7 +219,7 @@ export default function AdminPage() {
       setSiteLogo(finalLogoUrl);
       setLogoFile(null);
       setLogoPreview(null);
-      alert("Dernek logosu ve kurumsal bilgiler başarıyla güncellendi!");
+      alert("Logo, kurumsal bilgiler ve iletişim ayarları başarıyla güncellendi!");
     } else {
       alert("Kayıt hatası: " + error.message);
     }
@@ -426,7 +450,7 @@ export default function AdminPage() {
                 activeTab === "settings" ? "bg-[#16A34A] text-white shadow-xs" : "text-emerald-200 hover:bg-white/10"
               }`}
             >
-              <Settings size={16} /> Logo & Site Ayarları
+              <Settings size={16} /> Logo, İletişim & Ayarlar
             </button>
             <button
               onClick={() => setActiveTab("account")}
@@ -468,7 +492,7 @@ export default function AdminPage() {
               {activeTab === "registrations" && "Etkinlik Kayıtları"}
               {activeTab === "announcements" && "Duyurular"}
               {activeTab === "messages" && "Gelen İletişim Mesajları"}
-              {activeTab === "settings" && "Logo & Kurumsal Site Ayarları"}
+              {activeTab === "settings" && "Logo, İletişim & Kurumsal Ayarlar"}
               {activeTab === "account" && "Hesap & Giriş Bilgileri"}
             </span>
           </div>
@@ -491,7 +515,6 @@ export default function AdminPage() {
           {/* Hesap & Giriş Ayarları Sekmesi */}
           {activeTab === "account" && (
             <div className="grid md:grid-cols-2 gap-6">
-              {/* E-posta Değiştirme Kartı */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                 <div>
                   <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
@@ -527,7 +550,6 @@ export default function AdminPage() {
                 </form>
               </div>
 
-              {/* Şifre Değiştirme Kartı */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                 <div>
                   <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
@@ -575,22 +597,23 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* Logo & Site Ayarları */}
+          {/* Logo, İletişim & Site Ayarları */}
           {activeTab === "settings" && (
-            <div className="max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
-              <div>
-                <h2 className="font-extrabold text-lg text-[#0D3B66] flex items-center gap-2">
-                  <Settings size={20} className="text-[#16A34A]" /> Dernek Logosu & Kurumsal Başlık
-                </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Bilgisayarınızdan dernek logosunu seçip kaydettiğinizde sitenin üst kısmında ve yönetim panelinde anında yayınlanır.
-                </p>
-              </div>
+            <form onSubmit={handleSaveSettings} className="grid lg:grid-cols-2 gap-6 items-start">
+              {/* Sol Kart: Logo & Kurumsal Kimlik */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div>
+                  <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
+                    <Settings size={18} className="text-[#16A34A]" /> Dernek Logosu & Kurumsal Başlık
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Logo, dernek adı ve sloganı güncelleyin.
+                  </p>
+                </div>
 
-              <form onSubmit={handleSaveSettings} className="space-y-4">
                 <div
                   onClick={() => logoInputRef.current?.click()}
-                  className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] hover:bg-emerald-50/40 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-50 space-y-3"
+                  className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] hover:bg-emerald-50/40 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-50 space-y-2"
                 >
                   <input
                     ref={logoInputRef}
@@ -604,7 +627,7 @@ export default function AdminPage() {
                       <img
                         src={logoPreview || siteLogo}
                         alt="Dernek Logosu"
-                        className="w-32 h-32 object-contain mx-auto rounded-2xl bg-white p-2 border shadow-xs"
+                        className="w-28 h-28 object-contain mx-auto rounded-2xl bg-white p-2 border shadow-xs"
                       />
                       <p className="text-xs font-bold text-[#1D63B8]">
                         Logoyu değiştirmek için buraya tıklayın
@@ -612,11 +635,10 @@ export default function AdminPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="w-12 h-12 rounded-full bg-sky-100 text-[#1D63B8] flex items-center justify-center mx-auto">
-                        <Upload size={22} />
+                      <div className="w-11 h-11 rounded-full bg-sky-100 text-[#1D63B8] flex items-center justify-center mx-auto">
+                        <Upload size={20} />
                       </div>
-                      <p className="text-sm font-bold text-slate-700">Bilgisayardan Dernek Logosunu Seç</p>
-                      <p className="text-xs text-slate-400">PNG, JPG veya JPEG formatında</p>
+                      <p className="text-xs font-bold text-slate-700">Bilgisayardan Dernek Logosunu Seç</p>
                     </>
                   )}
                 </div>
@@ -640,16 +662,100 @@ export default function AdminPage() {
                     className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                   />
                 </div>
+              </div>
+
+              {/* Sağ Kart: İletişim & Sosyal Medya Bilgileri */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div>
+                  <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
+                    <Phone size={18} className="text-[#1D63B8]" /> İletişim & Sosyal Medya Bilgileri
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Ana sayfadaki İletişim bölümünde görünen bilgileri düzenleyin.
+                  </p>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
+                      <MapPin size={13} className="text-[#16A34A]" /> Adres
+                    </label>
+                    <input
+                      required
+                      value={contactAddress}
+                      onChange={(e) => setContactAddress(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
+                      <Phone size={13} className="text-[#1D63B8]" /> Telefon
+                    </label>
+                    <input
+                      required
+                      value={contactPhone}
+                      onChange={(e) => setContactPhone(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
+                      <Mail size={13} className="text-[#1D63B8]" /> İletişim E-postası
+                    </label>
+                    <input
+                      required
+                      type="email"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
+                      <Globe size={13} className="text-[#16A34A]" /> Web Sitesi
+                    </label>
+                    <input
+                      value={contactWebsite}
+                      onChange={(e) => setContactWebsite(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                  <p className="text-xs font-bold text-[#0D3B66]">Sosyal Medya Bağlantıları (Opsiyonel)</p>
+                  <input
+                    placeholder="YouTube Kanal URL (https://youtube.com/...)"
+                    value={youtubeUrl}
+                    onChange={(e) => setYoutubeUrl(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
+                  />
+                  <input
+                    placeholder="Instagram Profil URL (https://instagram.com/...)"
+                    value={instagramUrl}
+                    onChange={(e) => setInstagramUrl(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
+                  />
+                  <input
+                    placeholder="LinkedIn Sayfa URL (https://linkedin.com/...)"
+                    value={linkedinUrl}
+                    onChange={(e) => setLinkedinUrl(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
+                  />
+                </div>
 
                 <button
                   type="submit"
                   disabled={savingSettings}
                   className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm shadow-xs transition"
                 >
-                  {savingSettings ? "Kaydediliyor..." : "Logoyu ve Ayarları Kaydet"}
+                  {savingSettings ? "Kaydediliyor..." : "Tüm Ayarları Kaydet"}
                 </button>
-              </form>
-            </div>
+              </div>
+            </form>
           )}
 
           {/* Ana Panel Özeti */}
@@ -769,7 +875,7 @@ export default function AdminPage() {
                     <div className="w-10 h-10 rounded-xl bg-emerald-100 text-[#16A34A] flex items-center justify-center">
                       <Settings size={20} />
                     </div>
-                    Logo Yükle / Ayarlar
+                    Logo & İletişim Ayarları
                   </button>
 
                   <button

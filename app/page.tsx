@@ -80,7 +80,7 @@ export default function HomePage() {
   const [dbGallery, setDbGallery] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [siteSettings, setSiteSettings] = useState<any>({
-    logo_url: "",
+    logo_url: "", contact_address: "Muş, Türkiye", contact_phone: "+90 546 401 05 92", contact_email: "veysiozzz@gmail.com", contact_website: "genclik-atlasi.vercel.app", youtube_url: "", instagram_url: "", linkedin_url: "",
     org_name: "GENÇLİK ATLASI DERNEĞİ",
     org_slogan: "Gençlerle Kültürel Yolculuk"
   });
@@ -799,7 +799,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">Adres</p>
-                      <p className="text-slate-700 font-medium text-xs mt-0.5">Muş, Türkiye</p>
+                      <p className="text-slate-700 font-medium text-xs mt-0.5">{siteSettings.contact_address || "Muş, Türkiye"}</p>
                     </div>
                   </div>
 
@@ -809,9 +809,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">Telefon</p>
-                      <a href="tel:+905464010592" className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">
-                        +90 546 401 05 92
-                      </a>
+                      <a href={`tel:${(siteSettings.contact_phone || "+905464010592").replace(/\s+/g, "")}`} className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">{siteSettings.contact_phone || "+90 546 401 05 92"}</a>
                     </div>
                   </div>
 
@@ -821,9 +819,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">E-posta</p>
-                      <a href="mailto:veysiozzz@gmail.com" className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">
-                        veysiozzz@gmail.com
-                      </a>
+                      <a href={`mailto:${siteSettings.contact_email || "veysiozzz@gmail.com"}`} className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">{siteSettings.contact_email || "veysiozzz@gmail.com"}</a>
                     </div>
                   </div>
 
@@ -833,7 +829,7 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">Web Sitesi</p>
-                      <p className="text-slate-500 text-xs mt-0.5">genclik-atlasi.vercel.app</p>
+                      <p className="text-slate-500 text-xs mt-0.5">{siteSettings.contact_website || "genclik-atlasi.vercel.app"}</p>
                     </div>
                   </div>
                 </div>
@@ -841,9 +837,9 @@ export default function HomePage() {
                 <div className="pt-4 border-t border-slate-100">
                   <p className="text-xs font-bold text-[#0D3B66] mb-2">Bizi Takip Edin</p>
                   <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <span className="px-2.5 py-1.5 rounded-lg bg-red-600">YouTube</span>
-                    <span className="px-2.5 py-1.5 rounded-lg bg-pink-600">Instagram</span>
-                    <span className="px-2.5 py-1.5 rounded-lg bg-sky-700">LinkedIn</span>
+                    <a href={siteSettings.youtube_url || "#iletisim"} target={siteSettings.youtube_url ? "_blank" : undefined} rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:opacity-90">YouTube</a>
+                    <a href={siteSettings.instagram_url || "#iletisim"} target={siteSettings.instagram_url ? "_blank" : undefined} rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-pink-600 hover:opacity-90">Instagram</a>
+                    <a href={siteSettings.linkedin_url || "#iletisim"} target={siteSettings.linkedin_url ? "_blank" : undefined} rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:opacity-90">LinkedIn</a>
                   </div>
                 </div>
               </div>
@@ -1051,3 +1047,4 @@ export default function HomePage() {
     </div>
   );
 }
+
