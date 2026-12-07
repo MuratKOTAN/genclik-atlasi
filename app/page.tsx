@@ -69,30 +69,6 @@ const DEFAULT_GALLERY = [
     category: "Kültür & Sanat",
     date: "Sahne & Sanat",
     image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80"
-  },
-  {
-    title: "Gençlik Spor Turnuvaları",
-    category: "Doğa & Spor",
-    date: "Spor Şenliği",
-    image: "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=900&q=80"
-  },
-  {
-    title: "Su Sporları ve Doğa Keşfi",
-    category: "Doğa & Spor",
-    date: "Doğa Rotası",
-    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80"
-  },
-  {
-    title: "Gönüllü Dayanışma ve Çevre Çalışması",
-    category: "Sosyal Sorumluluk",
-    date: "Saha Ekibi",
-    image: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80"
-  },
-  {
-    title: "Resim ve Yaratıcı Sanat Atölyesi",
-    category: "Kültür & Sanat",
-    date: "Sanat Kulübü",
-    image: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=900&q=80"
   }
 ];
 
@@ -102,7 +78,12 @@ export default function HomePage() {
   const [activeView, setActiveView] = useState<SectionView>("all");
   const [events, setEvents] = useState<any[]>([]);
   const [dbGallery, setDbGallery] = useState<any[]>([]);
-  const [announcements, setAnnouncements] = useState<any[]>([]);\n  const [siteSettings, setSiteSettings] = useState<any>({ logo_url: "", org_name: "{siteSettings.org_name}", org_slogan: "{siteSettings.org_slogan}" });
+  const [announcements, setAnnouncements] = useState<any[]>([]);
+  const [siteSettings, setSiteSettings] = useState<any>({
+    logo_url: "",
+    org_name: "GENÇLİK ATLASI DERNEĞİ",
+    org_slogan: "Gençlerle Kültürel Yolculuk"
+  });
   const [galleryFilter, setGalleryFilter] = useState("Tümü");
   const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
   const [selectedImageForLightbox, setSelectedImageForLightbox] = useState<any | null>(null);
@@ -150,7 +131,14 @@ export default function HomePage() {
       .select("*")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
-    if (annData) setAnnouncements(annData);\n    const { data: setData } = await supabase.from("site_settings").select("*").eq("id", 1).single();\n    if (setData) setSiteSettings(setData);
+    if (annData) setAnnouncements(annData);
+
+    const { data: setData } = await supabase
+      .from("site_settings")
+      .select("*")
+      .eq("id", 1)
+      .single();
+    if (setData) setSiteSettings(setData);
   };
 
   const upcomingEvents = events.filter((e) => !e.is_past);
@@ -278,7 +266,17 @@ export default function HomePage() {
         />
         <div className="relative max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
           <button onClick={() => switchView("all")} className="flex items-center gap-3 text-left">
-            {siteSettings.logo_url ? (<img src={siteSettings.logo_url} alt={siteSettings.org_name} className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-xl bg-white p-1 shadow-sm border border-slate-200" />) : (<div className="w-12 h-12 rounded-2xl bg-[#0D3B66] text-white flex items-center justify-center shadow-md border-2 border-emerald-400"><Compass size={28} className="text-emerald-300" /></div>)}
+            {siteSettings.logo_url ? (
+              <img
+                src={siteSettings.logo_url}
+                alt={siteSettings.org_name}
+                className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-xl bg-white p-1 shadow-sm border border-slate-200"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-2xl bg-[#0D3B66] text-white flex items-center justify-center shadow-md border-2 border-emerald-400">
+                <Compass size={28} className="text-emerald-300" />
+              </div>
+            )}
             <div>
               <h1 className="font-extrabold text-lg sm:text-xl tracking-tight text-[#0D3B66] leading-tight">
                 {siteSettings.org_name}
@@ -421,7 +419,7 @@ export default function HomePage() {
                 <span className="text-[#16A34A]">Yolculuğa Katıl!</span>
               </h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
-                {siteSettings.org_name}; eğitim atölyelerinden doğa kamplarına, kültür-sanat buluşmalarından teknoloji ve STEM projelerine kadar gençlerin enerjisini toplumsal faydaya dönüştürür.
+                Gençlik Atlası Derneği; eğitim atölyelerinden doğa kamplarına, kültür-sanat buluşmalarından teknoloji ve STEM projelerine kadar gençlerin enerjisini toplumsal faydaya dönüştürür.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
@@ -1053,5 +1051,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-
