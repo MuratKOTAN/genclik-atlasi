@@ -102,7 +102,7 @@ export default function HomePage() {
   const [activeView, setActiveView] = useState<SectionView>("all");
   const [events, setEvents] = useState<any[]>([]);
   const [dbGallery, setDbGallery] = useState<any[]>([]);
-  const [announcements, setAnnouncements] = useState<any[]>([]);
+  const [announcements, setAnnouncements] = useState<any[]>([]);\n  const [siteSettings, setSiteSettings] = useState<any>({ logo_url: "", org_name: "{siteSettings.org_name}", org_slogan: "{siteSettings.org_slogan}" });
   const [galleryFilter, setGalleryFilter] = useState("Tümü");
   const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
   const [selectedImageForLightbox, setSelectedImageForLightbox] = useState<any | null>(null);
@@ -150,7 +150,7 @@ export default function HomePage() {
       .select("*")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
-    if (annData) setAnnouncements(annData);
+    if (annData) setAnnouncements(annData);\n    const { data: setData } = await supabase.from("site_settings").select("*").eq("id", 1).single();\n    if (setData) setSiteSettings(setData);
   };
 
   const upcomingEvents = events.filter((e) => !e.is_past);
@@ -278,13 +278,13 @@ export default function HomePage() {
         />
         <div className="relative max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
           <button onClick={() => switchView("all")} className="flex items-center gap-3 text-left">
-            <img src="/logo.png" alt="Gençlik Atlası Derneği" className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-xl bg-white p-1 shadow-sm border border-slate-200" />
+            {siteSettings.logo_url ? (<img src={siteSettings.logo_url} alt={siteSettings.org_name} className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-xl bg-white p-1 shadow-sm border border-slate-200" />) : (<div className="w-12 h-12 rounded-2xl bg-[#0D3B66] text-white flex items-center justify-center shadow-md border-2 border-emerald-400"><Compass size={28} className="text-emerald-300" /></div>)}
             <div>
               <h1 className="font-extrabold text-lg sm:text-xl tracking-tight text-[#0D3B66] leading-tight">
-                GENÇLİK ATLASI DERNEĞİ
+                {siteSettings.org_name}
               </h1>
               <p className="text-xs sm:text-sm font-semibold italic text-emerald-700">
-                Gençlerle Kültürel Yolculuk
+                {siteSettings.org_slogan}
               </p>
             </div>
           </button>
@@ -421,7 +421,7 @@ export default function HomePage() {
                 <span className="text-[#16A34A]">Yolculuğa Katıl!</span>
               </h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
-                Gençlik Atlası Derneği; eğitim atölyelerinden doğa kamplarına, kültür-sanat buluşmalarından teknoloji ve STEM projelerine kadar gençlerin enerjisini toplumsal faydaya dönüştürür.
+                {siteSettings.org_name}; eğitim atölyelerinden doğa kamplarına, kültür-sanat buluşmalarından teknoloji ve STEM projelerine kadar gençlerin enerjisini toplumsal faydaya dönüştürür.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
@@ -934,10 +934,10 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
           <div className="flex items-center gap-2 font-bold text-white text-sm">
             <Building2 size={18} className="text-emerald-400" />
-            <span>Gençlik Atlası Derneği — Gençlerle Kültürel Yolculuk</span>
+            <span>{siteSettings.org_name} — {siteSettings.org_slogan}</span>
           </div>
           <p className="text-slate-300">
-            © {new Date().getFullYear()} Gençlik Atlası Derneği • Muş, Türkiye
+            © {new Date().getFullYear()} {siteSettings.org_name} • Muş, Türkiye
           </p>
         </div>
       </footer>
@@ -1053,4 +1053,5 @@ export default function HomePage() {
     </div>
   );
 }
+
 

@@ -19,14 +19,16 @@ import {
   BarChart3,
   ExternalLink,
   Mail,
-  Megaphone
+  Megaphone,
+  Settings
 } from "lucide-react";
 
 export default function AdminPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "events" | "gallery" | "volunteers" | "registrations" | "messages" | "announcements">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "events" | "gallery" | "volunteers" | "registrations" | "messages" | "announcements" | "settings">("dashboard");
 
   const [events, setEvents] = useState<any[]>([]);
   const [volunteers, setVolunteers] = useState<any[]>([]);
@@ -34,6 +36,14 @@ export default function AdminPage() {
   const [gallery, setGallery] = useState<any[]>([]);
   const [messages, setMessages] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
+
+  // Site Ayarları & Logo State'leri
+  const [siteLogo, setSiteLogo] = useState<string>("");
+  const [orgName, setOrgName] = useState("GENÇLİK ATLASI DERNEĞİ");
+  const [orgSlogan, setOrgSlogan] = useState("Gençlerle Kültürel Yolculuk");
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   // Etkinlik State'leri
   const [title, setTitle] = useState("");
@@ -79,6 +89,7 @@ export default function AdminPage() {
     const { data: galData } = await supabase.from("gallery").select("*").order("created_at", { ascending: false });
     const { data: msgData } = await supabase.from("contact_messages").select("*").order("created_at", { ascending: false });
     const { data: annData } = await supabase.from("announcements").select("*").order("created_at", { ascending: false });
+    const { data: setData } = await supabase.from("site_settings").select("*").eq("id", 1).single();
 
     if (evData) setEvents(evData);
     if (volData) setVolunteers(volData);
@@ -86,6 +97,60 @@ export default function AdminPage() {
     if (galData) setGallery(galData);
     if (msgData) setMessages(msgData);
     if (annData) setAnnouncements(annData);
+    if (setData) {
+      setSiteLogo(setData.logo_url || "");
+      setOrgName(setData.org_name || "GENÇLİK ATLASI DERNEĞİ");
+      setOrgSlogan(setData.org_slogan || "Gençlerle Kültürel Yolculuk");
+    }
+  };
+
+  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setLogoFile(file);
+    if (file) {
+      setLogoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    let finalLogoUrl = siteLogo;
+
+    if (logoFile) {
+      const ext = logoFile.name.split(".").pop() || "png";
+      const fileName = `logo-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(fileName, logoFile, { cacheControl: "3600", upsert: true });
+
+      if (uploadError) {
+        setSavingSettings(false);
+        return alert("Logo yükleme hatası: " + uploadError.message);
+      }
+
+      const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+      finalLogoUrl = publicData.publicUrl;
+    }
+
+    const { error } = await supabase.from("site_settings").upsert({
+      id: 1,
+      logo_url: finalLogoUrl,
+      org_name: orgName,
+      org_slogan: orgSlogan,
+      updated_at: new Date().toISOString()
+    });
+
+    setSavingSettings(false);
+
+    if (!error) {
+      setSiteLogo(finalLogoUrl);
+      setLogoFile(null);
+      setLogoPreview(null);
+      alert("Dernek logosu ve kurumsal bilgiler başarıyla güncellendi!");
+    } else {
+      alert("Kayıt hatası: " + error.message);
+    }
   };
 
   const handleAddEvent = async (e: React.FormEvent) => {
@@ -237,7 +302,13 @@ export default function AdminPage() {
       <aside className="w-full md:w-64 bg-[#0D3B66] text-white flex flex-col justify-between shrink-0">
         <div>
           <div className="p-5 border-b border-white/10 flex items-center gap-3">
-            <img src="/logo.png" alt="Gençlik Atlası" className="w-11 h-11 object-contain rounded-xl bg-white p-0.5 shrink-0" />
+            {siteLogo ? (
+              <img src={siteLogo} alt="Logo" className="w-11 h-11 object-contain rounded-xl bg-white p-0.5 shrink-0" />
+            ) : (
+              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-emerald-400/50 shrink-0">
+                <Compass size={22} className="text-emerald-300" />
+              </div>
+            )}
             <div>
               <h1 className="font-extrabold text-sm leading-tight">Gençlik Atlası Derneği</h1>
               <p className="text-[11px] text-sky-200">Yönetim Paneli</p>
@@ -301,6 +372,14 @@ export default function AdminPage() {
             >
               <Mail size={16} /> Gelen Mesajlar ({messages.length})
             </button>
+            <button
+              onClick={() => setActiveTab("settings")}
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${
+                activeTab === "settings" ? "bg-[#16A34A] text-white shadow-xs" : "text-emerald-200 hover:bg-white/10"
+              }`}
+            >
+              <Settings size={16} /> Logo & Site Ayarları
+            </button>
           </nav>
         </div>
 
@@ -333,6 +412,7 @@ export default function AdminPage() {
               {activeTab === "registrations" && "Etkinlik Kayıtları"}
               {activeTab === "announcements" && "Duyurular"}
               {activeTab === "messages" && "Gelen İletişim Mesajları"}
+              {activeTab === "settings" && "Logo & Kurumsal Site Ayarları"}
             </span>
           </div>
           <div className="flex items-center gap-2.5 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
@@ -347,10 +427,86 @@ export default function AdminPage() {
         </header>
 
         <main className="p-6 max-w-6xl w-full mx-auto space-y-6">
+          {/* Logo & Site Ayarları */}
+          {activeTab === "settings" && (
+            <div className="max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+              <div>
+                <h2 className="font-extrabold text-lg text-[#0D3B66] flex items-center gap-2">
+                  <Settings size={20} className="text-[#16A34A]" /> Dernek Logosu & Kurumsal Başlık
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Bilgisayarınızdan dernek logosunu seçip kaydettiğinizde sitenin üst kısmında ve yönetim panelinde anında yayınlanır.
+                </p>
+              </div>
+
+              <form onSubmit={handleSaveSettings} className="space-y-4">
+                <div
+                  onClick={() => logoInputRef.current?.click()}
+                  className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] hover:bg-emerald-50/40 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-50 space-y-3"
+                >
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoFileChange}
+                    className="hidden"
+                  />
+                  {logoPreview || siteLogo ? (
+                    <div className="space-y-2">
+                      <img
+                        src={logoPreview || siteLogo}
+                        alt="Dernek Logosu"
+                        className="w-32 h-32 object-contain mx-auto rounded-2xl bg-white p-2 border shadow-xs"
+                      />
+                      <p className="text-xs font-bold text-[#1D63B8]">
+                        Logoyu değiştirmek için buraya tıklayın
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="w-12 h-12 rounded-full bg-sky-100 text-[#1D63B8] flex items-center justify-center mx-auto">
+                        <Upload size={22} />
+                      </div>
+                      <p className="text-sm font-bold text-slate-700">Bilgisayardan Dernek Logosunu Seç</p>
+                      <p className="text-xs text-slate-400">PNG, JPG veya JPEG formatında</p>
+                    </>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Dernek Adı</label>
+                  <input
+                    required
+                    value={orgName}
+                    onChange={(e) => setOrgName(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Slogan</label>
+                  <input
+                    required
+                    value={orgSlogan}
+                    onChange={(e) => setOrgSlogan(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-3 rounded-xl text-sm shadow-xs transition"
+                >
+                  {savingSettings ? "Kaydediliyor..." : "Logoyu ve Ayarları Kaydet"}
+                </button>
+              </form>
+            </div>
+          )}
+
           {/* Ana Panel Özeti */}
           {activeTab === "dashboard" && (
             <>
-              {/* 4 Renkli İstatistik Kartı */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-sky-100 text-[#1D63B8] flex items-center justify-center">
@@ -393,7 +549,6 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Yaklaşan Etkinlikler & Son Başvurular */}
               <div className="grid lg:grid-cols-2 gap-6">
                 <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                   <div className="flex justify-between items-center border-b border-slate-100 pb-3">
@@ -456,10 +611,19 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* 6'lı Hızlı İşlemler (Taslak Görsel 4'teki alt bölüm) */}
               <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                 <h3 className="font-bold text-sm text-[#0D3B66]">Hızlı İşlemler</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <button
+                    onClick={() => setActiveTab("settings")}
+                    className="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 hover:border-[#16A34A] flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-[#16A34A] flex items-center justify-center">
+                      <Settings size={20} />
+                    </div>
+                    Logo Yükle / Ayarlar
+                  </button>
+
                   <button
                     onClick={() => setActiveTab("events")}
                     className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#16A34A] hover:bg-emerald-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
@@ -478,16 +642,6 @@ export default function AdminPage() {
                       <Users size={20} />
                     </div>
                     Gönüllü Başvuruları
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab("registrations")}
-                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                      <FolderKanban size={20} />
-                    </div>
-                    Etkinlik Kayıtları
                   </button>
 
                   <button
@@ -694,7 +848,7 @@ export default function AdminPage() {
                 <textarea
                   required
                   rows={3}
-                  placeholder="Duyuru Metni (Sitenin en üst şeridinde yayınlanır)"
+                  placeholder="Duyuru Metni"
                   value={annContent}
                   onChange={(e) => setAnnContent(e.target.value)}
                   className="w-full border rounded-xl p-2.5 text-sm"
@@ -821,4 +975,3 @@ export default function AdminPage() {
     </div>
   );
 }
-
