@@ -17,19 +17,23 @@ import {
   FolderKanban,
   Building2,
   BarChart3,
-  ExternalLink
+  ExternalLink,
+  Mail,
+  Megaphone
 } from "lucide-react";
 
 export default function AdminPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "events" | "gallery" | "volunteers" | "registrations">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "events" | "gallery" | "volunteers" | "registrations" | "messages" | "announcements">("dashboard");
 
   const [events, setEvents] = useState<any[]>([]);
   const [volunteers, setVolunteers] = useState<any[]>([]);
   const [registrations, setRegistrations] = useState<any[]>([]);
   const [gallery, setGallery] = useState<any[]>([]);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [announcements, setAnnouncements] = useState<any[]>([]);
 
   // Etkinlik State'leri
   const [title, setTitle] = useState("");
@@ -50,6 +54,10 @@ export default function AdminPage() {
   const [galPreview, setGalPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
+  // Duyuru State'leri
+  const [annTitle, setAnnTitle] = useState("");
+  const [annContent, setAnnContent] = useState("");
+
   useEffect(() => {
     checkAuthAndFetch();
   }, []);
@@ -69,11 +77,15 @@ export default function AdminPage() {
     const { data: volData } = await supabase.from("volunteer_applications").select("*").order("created_at", { ascending: false });
     const { data: regData } = await supabase.from("event_registrations").select("*, events(title)").order("created_at", { ascending: false });
     const { data: galData } = await supabase.from("gallery").select("*").order("created_at", { ascending: false });
+    const { data: msgData } = await supabase.from("contact_messages").select("*").order("created_at", { ascending: false });
+    const { data: annData } = await supabase.from("announcements").select("*").order("created_at", { ascending: false });
 
     if (evData) setEvents(evData);
     if (volData) setVolunteers(volData);
     if (regData) setRegistrations(regData);
     if (galData) setGallery(galData);
+    if (msgData) setMessages(msgData);
+    if (annData) setAnnouncements(annData);
   };
 
   const handleAddEvent = async (e: React.FormEvent) => {
@@ -169,6 +181,34 @@ export default function AdminPage() {
     fetchAllData();
   };
 
+  const handleAddAnnouncement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const { error } = await supabase.from("announcements").insert([{
+      title: annTitle,
+      content: annContent,
+      is_active: true
+    }]);
+    if (!error) {
+      setAnnTitle("");
+      setAnnContent("");
+      fetchAllData();
+      alert("Duyuru yayınlandı!");
+    } else {
+      alert("Hata: " + error.message);
+    }
+  };
+
+  const handleDeleteAnnouncement = async (id: string) => {
+    await supabase.from("announcements").delete().eq("id", id);
+    fetchAllData();
+  };
+
+  const handleDeleteMessage = async (id: string) => {
+    if (!confirm("Bu mesajı silmek istediğinize emin misiniz?")) return;
+    await supabase.from("contact_messages").delete().eq("id", id);
+    fetchAllData();
+  };
+
   const exportCSV = (rows: any[], filename: string) => {
     if (!rows.length) return alert("İndirilecek veri bulunamadı.");
     const headers = Object.keys(rows[0]).join(",");
@@ -247,6 +287,22 @@ export default function AdminPage() {
             >
               <ImageIcon size={16} /> Galeri Yönetimi ({gallery.length})
             </button>
+            <button
+              onClick={() => setActiveTab("announcements")}
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${
+                activeTab === "announcements" ? "bg-[#1D63B8] text-white shadow-xs" : "text-sky-100 hover:bg-white/10"
+              }`}
+            >
+              <Megaphone size={16} /> Duyurular ({announcements.length})
+            </button>
+            <button
+              onClick={() => setActiveTab("messages")}
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${
+                activeTab === "messages" ? "bg-[#1D63B8] text-white shadow-xs" : "text-sky-100 hover:bg-white/10"
+              }`}
+            >
+              <Mail size={16} /> Gelen Mesajlar ({messages.length})
+            </button>
           </nav>
         </div>
 
@@ -277,14 +333,16 @@ export default function AdminPage() {
               {activeTab === "gallery" && "Galeri Yönetimi"}
               {activeTab === "volunteers" && "Gönüllü Başvuruları"}
               {activeTab === "registrations" && "Etkinlik Kayıtları"}
+              {activeTab === "announcements" && "Duyurular"}
+              {activeTab === "messages" && "Gelen İletişim Mesajları"}
             </span>
           </div>
-          <div className="flex items-center gap-2.5 bg-slate-100 px-3 py-1.5 rounded-full">
+          <div className="flex items-center gap-2.5 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200">
             <div className="w-7 h-7 rounded-full bg-[#0D3B66] text-white flex items-center justify-center text-xs font-bold">
-              GA
+              VÖ
             </div>
             <div className="text-left leading-none">
-              <p className="text-xs font-bold text-slate-800">Dernek Yönetimi</p>
+              <p className="text-xs font-bold text-slate-800">Veysi Öz</p>
               <p className="text-[10px] text-slate-500">Yönetici</p>
             </div>
           </div>
@@ -328,11 +386,11 @@ export default function AdminPage() {
 
                 <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
-                    <ImageIcon size={24} />
+                    <Mail size={24} />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-slate-500">Galeri Görseli</p>
-                    <p className="text-2xl font-extrabold text-slate-900">{gallery.length}</p>
+                    <p className="text-xs font-semibold text-slate-500">Gelen Mesaj</p>
+                    <p className="text-2xl font-extrabold text-slate-900">{messages.length}</p>
                   </div>
                 </div>
               </div>
@@ -375,7 +433,7 @@ export default function AdminPage() {
                 <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                   <div className="flex justify-between items-center border-b border-slate-100 pb-3">
                     <h3 className="font-bold text-sm text-[#0D3B66] flex items-center gap-2">
-                      <Users size={16} className="text-[#1D63B8]" /> Son Gönüllü Başvuruları
+                      <Users size={16} className="text-[#1D63B8]" /> Son Başvurular
                     </h3>
                     <button onClick={() => setActiveTab("volunteers")} className="text-xs font-bold text-[#1D63B8] hover:underline">
                       Tümü
@@ -385,7 +443,7 @@ export default function AdminPage() {
                     {volunteers.slice(0, 4).map((v) => (
                       <div key={v.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                         <div>
-                          <p className="font-bold text-xs text-slate-900">{v.full_name}</p>
+                          <p className="font-bold text-xs text-slate-900">{v.full_name} — Gönüllü</p>
                           <p className="text-[11px] text-slate-500">
                             {Array.isArray(v.selected_routes) ? v.selected_routes.join(", ") : v.selected_routes}
                           </p>
@@ -400,13 +458,13 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Hızlı İşlemler */}
+              {/* 6'lı Hızlı İşlemler (Taslak Görsel 4'teki alt bölüm) */}
               <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                 <h3 className="font-bold text-sm text-[#0D3B66]">Hızlı İşlemler</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                   <button
                     onClick={() => setActiveTab("events")}
-                    className="p-4 rounded-2xl border border-slate-200 hover:border-[#16A34A] hover:bg-emerald-50/40 flex flex-col items-center gap-2 text-xs font-bold text-slate-800 transition"
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#16A34A] hover:bg-emerald-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
                     <div className="w-10 h-10 rounded-xl bg-emerald-100 text-[#16A34A] flex items-center justify-center">
                       <Plus size={20} />
@@ -415,8 +473,28 @@ export default function AdminPage() {
                   </button>
 
                   <button
+                    onClick={() => setActiveTab("volunteers")}
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#1D63B8] hover:bg-sky-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-sky-100 text-[#1D63B8] flex items-center justify-center">
+                      <Users size={20} />
+                    </div>
+                    Gönüllü Başvuruları
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab("registrations")}
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                      <FolderKanban size={20} />
+                    </div>
+                    Etkinlik Kayıtları
+                  </button>
+
+                  <button
                     onClick={() => setActiveTab("gallery")}
-                    className="p-4 rounded-2xl border border-slate-200 hover:border-[#1D63B8] hover:bg-sky-50/40 flex flex-col items-center gap-2 text-xs font-bold text-slate-800 transition"
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#1D63B8] hover:bg-sky-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
                     <div className="w-10 h-10 rounded-xl bg-sky-100 text-[#1D63B8] flex items-center justify-center">
                       <ImageIcon size={20} />
@@ -425,23 +503,23 @@ export default function AdminPage() {
                   </button>
 
                   <button
-                    onClick={() => exportCSV(volunteers, "gonullu-basvurulari.csv")}
-                    className="p-4 rounded-2xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 flex flex-col items-center gap-2 text-xs font-bold text-slate-800 transition"
+                    onClick={() => setActiveTab("announcements")}
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
                     <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                      <Download size={20} />
+                      <Megaphone size={20} />
                     </div>
-                    Gönüllü Raporu (CSV)
+                    Duyuru Yayınla
                   </button>
 
                   <button
-                    onClick={() => exportCSV(registrations, "etkinlik-kayitlari.csv")}
-                    className="p-4 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 flex flex-col items-center gap-2 text-xs font-bold text-slate-800 transition"
+                    onClick={() => exportCSV(volunteers, "gonullu-raporu.csv")}
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                      <Building2 size={20} />
+                    <div className="w-10 h-10 rounded-xl bg-emerald-100 text-[#16A34A] flex items-center justify-center">
+                      <BarChart3 size={20} />
                     </div>
-                    Katılımcı Raporu (CSV)
+                    Raporları Gör
                   </button>
                 </div>
               </div>
@@ -597,6 +675,76 @@ export default function AdminPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Duyurular Yönetimi */}
+          {activeTab === "announcements" && (
+            <div className="grid md:grid-cols-3 gap-6">
+              <form onSubmit={handleAddAnnouncement} className="bg-white p-6 rounded-2xl border space-y-4">
+                <h2 className="font-bold text-base text-[#0D3B66] flex items-center gap-2">
+                  <Megaphone size={18} className="text-[#16A34A]" /> Yeni Duyuru Yayınla
+                </h2>
+                <input
+                  required
+                  placeholder="Duyuru Başlığı"
+                  value={annTitle}
+                  onChange={(e) => setAnnTitle(e.target.value)}
+                  className="w-full border rounded-xl p-2.5 text-sm"
+                />
+                <textarea
+                  required
+                  rows={3}
+                  placeholder="Duyuru Metni (Sitenin en üst şeridinde yayınlanır)"
+                  value={annContent}
+                  onChange={(e) => setAnnContent(e.target.value)}
+                  className="w-full border rounded-xl p-2.5 text-sm"
+                />
+                <button type="submit" className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-sm">
+                  Duyuruyu Yayınla
+                </button>
+              </form>
+
+              <div className="md:col-span-2 space-y-3">
+                {announcements.map((a) => (
+                  <div key={a.id} className="bg-white p-4 rounded-2xl border flex justify-between items-start gap-4">
+                    <div>
+                      <h3 className="font-bold text-sm text-[#0D3B66]">{a.title}</h3>
+                      <p className="text-xs text-slate-600 mt-1">{a.content}</p>
+                    </div>
+                    <button onClick={() => handleDeleteAnnouncement(a.id)} className="text-red-500 hover:bg-red-50 p-2 rounded-xl">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+                {announcements.length === 0 && <p className="text-xs text-slate-500">Aktif duyuru bulunmuyor.</p>}
+              </div>
+            </div>
+          )}
+
+          {/* Gelen İletişim Mesajları */}
+          {activeTab === "messages" && (
+            <div className="bg-white p-6 rounded-2xl border space-y-4">
+              <h2 className="font-bold text-lg text-[#0D3B66]">İletişim Formundan Gelen Mesajlar</h2>
+              <div className="space-y-3">
+                {messages.map((m) => (
+                  <div key={m.id} className="p-4 rounded-2xl border bg-slate-50 flex justify-between items-start gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm text-slate-900">{m.full_name}</span>
+                        <span className="text-xs text-slate-500">({m.email})</span>
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#0D3B66]">{m.subject}</span>
+                      </div>
+                      <p className="text-xs text-slate-700 leading-relaxed">{m.message}</p>
+                      <p className="text-[10px] text-slate-400">{new Date(m.created_at).toLocaleString("tr-TR")}</p>
+                    </div>
+                    <button onClick={() => handleDeleteMessage(m.id)} className="text-red-500 hover:bg-red-50 p-2 rounded-xl">
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+                {messages.length === 0 && <p className="text-xs text-slate-500">Henüz gelen mesaj bulunmuyor.</p>}
               </div>
             </div>
           )}
