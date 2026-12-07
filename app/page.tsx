@@ -80,9 +80,16 @@ export default function HomePage() {
   const [dbGallery, setDbGallery] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [siteSettings, setSiteSettings] = useState<any>({
-    logo_url: "", contact_address: "Muş, Türkiye", contact_phone: "+90 546 401 05 92", contact_email: "veysiozzz@gmail.com", contact_website: "genclik-atlasi.vercel.app", youtube_url: "", instagram_url: "", linkedin_url: "",
+    logo_url: "",
     org_name: "GENÇLİK ATLASI DERNEĞİ",
-    org_slogan: "Gençlerle Kültürel Yolculuk"
+    org_slogan: "Gençlerle Kültürel Yolculuk",
+    contact_address: "Muş, Türkiye",
+    contact_phone: "+90 546 401 05 92",
+    contact_email: "veysiozzz@gmail.com",
+    contact_website: "genclik-atlasi.vercel.app",
+    youtube_url: "",
+    instagram_url: "",
+    linkedin_url: ""
   });
   const [galleryFilter, setGalleryFilter] = useState("Tümü");
   const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
@@ -138,7 +145,7 @@ export default function HomePage() {
       .select("*")
       .eq("id", 1)
       .single();
-    if (setData) setSiteSettings(setData);
+    if (setData) setSiteSettings((prev: any) => ({ ...prev, ...setData }));
   };
 
   const upcomingEvents = events.filter((e) => !e.is_past);
@@ -242,6 +249,8 @@ export default function HomePage() {
       alert("Mesaj gönderilirken hata oluştu: " + error.message);
     }
   };
+
+  const phoneHref = `tel:${String(siteSettings.contact_phone || "+905464010592").replace(/\s+/g, "")}`;
 
   return (
     <div id="anasayfa" className="min-h-screen bg-[#F3F6FA] text-slate-800 font-sans">
@@ -799,7 +808,9 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">Adres</p>
-                      <p className="text-slate-700 font-medium text-xs mt-0.5">{siteSettings.contact_address || "Muş, Türkiye"}</p>
+                      <p className="text-slate-700 font-medium text-xs mt-0.5">
+                        {siteSettings.contact_address || "Muş, Türkiye"}
+                      </p>
                     </div>
                   </div>
 
@@ -809,7 +820,9 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">Telefon</p>
-                      <a href={`tel:${(siteSettings.contact_phone || "+905464010592").replace(/\s+/g, "")}`} className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">{siteSettings.contact_phone || "+90 546 401 05 92"}</a>
+                      <a href={phoneHref} className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">
+                        {siteSettings.contact_phone || "+90 546 401 05 92"}
+                      </a>
                     </div>
                   </div>
 
@@ -819,7 +832,12 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">E-posta</p>
-                      <a href={`mailto:${siteSettings.contact_email || "veysiozzz@gmail.com"}`} className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">{siteSettings.contact_email || "veysiozzz@gmail.com"}</a>
+                      <a
+                        href={`mailto:${siteSettings.contact_email || "veysiozzz@gmail.com"}`}
+                        className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]"
+                      >
+                        {siteSettings.contact_email || "veysiozzz@gmail.com"}
+                      </a>
                     </div>
                   </div>
 
@@ -829,7 +847,9 @@ export default function HomePage() {
                     </div>
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">Web Sitesi</p>
-                      <p className="text-slate-500 text-xs mt-0.5">{siteSettings.contact_website || "genclik-atlasi.vercel.app"}</p>
+                      <p className="text-slate-500 text-xs mt-0.5">
+                        {siteSettings.contact_website || "genclik-atlasi.vercel.app"}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -837,9 +857,30 @@ export default function HomePage() {
                 <div className="pt-4 border-t border-slate-100">
                   <p className="text-xs font-bold text-[#0D3B66] mb-2">Bizi Takip Edin</p>
                   <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <a href={siteSettings.youtube_url || "#iletisim"} target={siteSettings.youtube_url ? "_blank" : undefined} rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:opacity-90">YouTube</a>
-                    <a href={siteSettings.instagram_url || "#iletisim"} target={siteSettings.instagram_url ? "_blank" : undefined} rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-pink-600 hover:opacity-90">Instagram</a>
-                    <a href={siteSettings.linkedin_url || "#iletisim"} target={siteSettings.linkedin_url ? "_blank" : undefined} rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:opacity-90">LinkedIn</a>
+                    <a
+                      href={siteSettings.youtube_url || "#iletisim"}
+                      target={siteSettings.youtube_url ? "_blank" : undefined}
+                      rel="noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:opacity-90"
+                    >
+                      YouTube
+                    </a>
+                    <a
+                      href={siteSettings.instagram_url || "#iletisim"}
+                      target={siteSettings.instagram_url ? "_blank" : undefined}
+                      rel="noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-pink-600 hover:opacity-90"
+                    >
+                      Instagram
+                    </a>
+                    <a
+                      href={siteSettings.linkedin_url || "#iletisim"}
+                      target={siteSettings.linkedin_url ? "_blank" : undefined}
+                      rel="noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:opacity-90"
+                    >
+                      LinkedIn
+                    </a>
                   </div>
                 </div>
               </div>
@@ -908,7 +949,7 @@ export default function HomePage() {
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-3 left-3 bg-[#0D3B66]/90 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
-                    <MapPin size={14} className="text-emerald-400" /> Muş / Türkiye
+                    <MapPin size={14} className="text-emerald-400" /> {siteSettings.contact_address || "Muş / Türkiye"}
                   </div>
                 </div>
                 <div className="rounded-2xl overflow-hidden border border-slate-200 h-36">
@@ -931,7 +972,7 @@ export default function HomePage() {
             <span>{siteSettings.org_name} — {siteSettings.org_slogan}</span>
           </div>
           <p className="text-slate-300">
-            © {new Date().getFullYear()} {siteSettings.org_name} • Muş, Türkiye
+            © {new Date().getFullYear()} {siteSettings.org_name} • {siteSettings.contact_address || "Muş, Türkiye"}
           </p>
         </div>
       </footer>
@@ -1047,4 +1088,3 @@ export default function HomePage() {
     </div>
   );
 }
-
