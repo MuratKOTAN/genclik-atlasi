@@ -578,17 +578,17 @@ export default function HomePage() {
                     <Camera size={24} />
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">
-                    Fotoğraf ve Video Galerisi
+                    {siteSettings.gal_title || "Fotoğraf ve Video Galerisi"}
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                  Etkinliklerimizden, projelerimizden ve gençlik çalışmalarımızdan öne çıkan anlar...
+                  {siteSettings.gal_subtitle || "Etkinliklerimizden, projelerimizden ve gençlik çalışmalarımızdan öne çıkan anlar..."}
                 </p>
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
                 <img
-                  src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"
-                  alt="Gençlik Çalışmaları"
+                  src={siteSettings.gal_image_url || "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"}
+                  alt={siteSettings.gal_title || "Gençlik Çalışmaları"}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -1168,3 +1168,4 @@ export default function HomePage() {
     </div>
   );
 }
+

@@ -42,6 +42,7 @@ export default function AdminPage() {
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const volImgInputRef = useRef<HTMLInputElement | null>(null);
   const heroImgInputRef = useRef<HTMLInputElement | null>(null);
+  const galBannerInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"dashboard" | "hero_settings" | "events" | "gallery" | "volunteers" | "vol_settings" | "registrations" | "messages" | "announcements" | "settings" | "account">("dashboard");
 
@@ -96,6 +97,14 @@ export default function AdminPage() {
   const [volImgFile, setVolImgFile] = useState<File | null>(null);
   const [volImgPreview, setVolImgPreview] = useState<string | null>(null);
   const [savingVolSettings, setSavingVolSettings] = useState(false);
+
+  // Galeri Üst Vitrin (Banner) Ayarları
+  const [galBannerTitle, setGalBannerTitle] = useState("Fotoğraf ve Video Galerisi");
+  const [galBannerSubtitle, setGalBannerSubtitle] = useState("Etkinliklerimizden, projelerimizden ve gençlik çalışmalarımızdan öne çıkan anlar...");
+  const [galBannerImageUrl, setGalBannerImageUrl] = useState("https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80");
+  const [galBannerFile, setGalBannerFile] = useState<File | null>(null);
+  const [galBannerPreview, setGalBannerPreview] = useState<string | null>(null);
+  const [savingGalBanner, setSavingGalBanner] = useState(false);
 
   // Etkinlik State'leri
   const [title, setTitle] = useState("");
@@ -175,6 +184,9 @@ export default function AdminPage() {
       if (setData.hero_image_url) setHeroImageUrl(setData.hero_image_url);
       if (setData.hero_image_badge) setHeroImageBadge(setData.hero_image_badge);
       if (setData.hero_image_caption) setHeroImageCaption(setData.hero_image_caption);
+      if (setData.gal_title) setGalBannerTitle(setData.gal_title);
+      if (setData.gal_subtitle) setGalBannerSubtitle(setData.gal_subtitle);
+      if (setData.gal_image_url) setGalBannerImageUrl(setData.gal_image_url);
     }
   };
 
@@ -273,6 +285,55 @@ export default function AdminPage() {
     setLogoFile(file);
     if (file) {
       setLogoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleGalBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setGalBannerFile(file);
+    if (file) {
+      setGalBannerPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSaveGalBanner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingGalBanner(true);
+    let finalBannerImage = galBannerImageUrl;
+
+    if (galBannerFile) {
+      const ext = galBannerFile.name.split(".").pop() || "jpg";
+      const fileName = `gallery-banner-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(fileName, galBannerFile, { cacheControl: "3600", upsert: true });
+
+      if (uploadError) {
+        setSavingGalBanner(false);
+        return alert("Görsel yükleme hatası: " + uploadError.message);
+      }
+
+      const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+      finalBannerImage = publicData.publicUrl;
+    }
+
+    const { error } = await supabase.from("site_settings").upsert({
+      id: 1,
+      gal_title: galBannerTitle,
+      gal_subtitle: galBannerSubtitle,
+      gal_image_url: finalBannerImage,
+      updated_at: new Date().toISOString()
+    });
+
+    setSavingGalBanner(false);
+
+    if (!error) {
+      setGalBannerImageUrl(finalBannerImage);
+      setGalBannerFile(null);
+      setGalBannerPreview(null);
+      alert("Galeri üst vitrin alanı başarıyla güncellendi!");
+    } else {
+      alert("Kayıt hatası: " + error.message);
     }
   };
 
@@ -1379,7 +1440,66 @@ export default function AdminPage() {
 
           {/* Galeri Yönetimi */}
           {activeTab === "gallery" && (
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="space-y-6">
+              {/* Galeri Üst Vitrin & Kapak Fotoğrafı Düzenleme */}
+              <form onSubmit={handleSaveGalBanner} className="bg-white p-6 rounded-2xl shadow-2xs border border-slate-200 grid md:grid-cols-12 gap-5 items-center">
+                <div className="md:col-span-5 space-y-3">
+                  <h2 className="font-extrabold text-sm text-[#0D3B66] flex items-center gap-2">
+                    <ImageIcon size={16} className="text-[#16A34A]" /> Galeri Üst Başlık & Kapak Fotoğrafı
+                  </h2>
+                  <input
+                    required
+                    placeholder="Galeri Başlığı"
+                    value={galBannerTitle}
+                    onChange={(e) => setGalBannerTitle(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2 text-xs font-semibold"
+                  />
+                  <textarea
+                    required
+                    rows={2}
+                    placeholder="Galeri Açıklama Yazısı"
+                    value={galBannerSubtitle}
+                    onChange={(e) => setGalBannerSubtitle(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
+                  />
+                </div>
+
+                <div className="md:col-span-4">
+                  <div
+                    onClick={() => galBannerInputRef.current?.click()}
+                    className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] rounded-2xl p-2.5 text-center cursor-pointer transition bg-slate-50 flex items-center gap-3"
+                  >
+                    <input
+                      ref={galBannerInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleGalBannerFileChange}
+                      className="hidden"
+                    />
+                    <img
+                      src={galBannerPreview || galBannerImageUrl}
+                      alt="Galeri Kapak"
+                      className="w-24 h-16 object-cover rounded-xl shrink-0"
+                    />
+                    <div className="text-left">
+                      <p className="text-xs font-bold text-[#1D63B8]">Sağ Kapak Görselini Değiştir</p>
+                      <p className="text-[11px] text-slate-500">Bilgisayardan seçmek için tıklayın</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="md:col-span-3">
+                  <button
+                    type="submit"
+                    disabled={savingGalBanner}
+                    className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-3 rounded-xl text-xs shadow-xs transition"
+                  >
+                    {savingGalBanner ? "Kaydediliyor..." : "Galeri Vitrinini Kaydet"}
+                  </button>
+                </div>
+              </form>
+
+              <div className="grid md:grid-cols-3 gap-6">
               <form onSubmit={handleAddGallery} className="bg-white p-6 rounded-2xl shadow-2xs border space-y-4">
                 <h2 className="font-bold text-base text-[#0D3B66] flex items-center gap-2">
                   <Plus size={18} className="text-[#16A34A]" /> Galeriye İçerik Ekle
@@ -1532,6 +1652,7 @@ export default function AdminPage() {
                   );
                 })}
               </div>
+              </div>
             </div>
           )}
 
@@ -1679,3 +1800,4 @@ export default function AdminPage() {
     </div>
   );
 }
+
