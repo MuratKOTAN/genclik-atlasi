@@ -9,143 +9,124 @@ import {
   CheckCircle2,
   ArrowRight,
   X,
-  Search,
-  ShieldCheck,
-  BarChart3,
-  Layers,
-  Sparkles,
-  ChevronDown,
+  Camera,
   HeartHandshake,
   Cpu,
   Palette,
-  Trees,
-  Image as ImageIcon,
-  Maximize2,
+  GraduationCap,
+  Tent,
+  Mail,
+  Phone,
+  Globe,
+  Send,
+  Star,
   Menu,
-  Award,
-  Rocket,
-  Target
+  Maximize2,
+  Building2,
+  Sparkles,
+  ChevronRight,
+  Megaphone
 } from "lucide-react";
 
-const ROUTES = [
-  {
-    name: "Teknoloji & İnovasyon",
-    desc: "Yazılım, yapay zekâ, dijital dönüşüm ve üretken teknoloji atölyeleri.",
-    icon: Cpu,
-    badge: "bg-orange-50 text-orange-600 border-orange-200"
-  },
-  {
-    name: "Sosyal Sorumluluk",
-    desc: "Toplumsal dayanışma, dezavantajlı gruplara destek ve saha gönüllülüğü.",
-    icon: HeartHandshake,
-    badge: "bg-amber-50 text-amber-700 border-amber-200"
-  },
-  {
-    name: "Kültür & Sanat",
-    desc: "Edebiyat, müzik, sinema, yerel kültür mirası ve yaratıcı sanat buluşmaları.",
-    icon: Palette,
-    badge: "bg-slate-100 text-slate-800 border-slate-300"
-  },
-  {
-    name: "Doğa & Spor",
-    desc: "Çevre bilinci, doğa yürüyüşleri, kampçılık ve sağlıklı yaşam etkinlikleri.",
-    icon: Trees,
-    badge: "bg-emerald-50 text-emerald-700 border-emerald-200"
-  }
+const VOLUNTEER_AREAS = [
+  { name: "Eğitim ve Atölye", icon: GraduationCap, color: "text-blue-700 bg-blue-50" },
+  { name: "Spor Etkinlikleri", icon: Compass, color: "text-emerald-700 bg-emerald-50" },
+  { name: "Doğa ve Kamp", icon: Tent, color: "text-green-700 bg-green-50" },
+  { name: "Kültür ve Sanat", icon: Palette, color: "text-indigo-700 bg-indigo-50" },
+  { name: "Teknoloji ve STEM", icon: Cpu, color: "text-sky-700 bg-sky-50" },
+  { name: "Proje ve Etkinlik Desteği", icon: Users, color: "text-teal-700 bg-teal-50" }
 ];
 
-const HOW_IT_WORKS = [
-  {
-    step: "01",
-    title: "Keşif Rotanı Belirle",
-    desc: "Teknoloji, sosyal sorumluluk, kültür-sanat veya doğa-spor alanlarından sana en uygun rotayı seç.",
-    icon: Target
-  },
-  {
-    step: "02",
-    title: "Etkinliklere Kayıt Ol",
-    desc: "Açık takvimdeki atölye, seminer ve saha buluşmalarına saniyeler içinde ücretsiz yerini ayırt.",
-    icon: Rocket
-  },
-  {
-    step: "03",
-    title: "Gönüllü Ağına Katıl",
-    desc: "Proje ekiplerinde aktif görev al, sertifikalı saha deneyimi kazan ve toplumsal fayda üret.",
-    icon: Award
-  }
+const GALLERY_FILTERS = [
+  "Tümü",
+  "Teknoloji & İnovasyon",
+  "Sosyal Sorumluluk",
+  "Kültür & Sanat",
+  "Doğa & Spor"
 ];
 
 const DEFAULT_GALLERY = [
   {
-    title: "Teknoloji ve Yazılım Atölyesi",
+    title: "Tarihi Miras ve Kültür Gezisi",
+    category: "Kültür & Sanat",
+    date: "Muş & Bölge Gezileri",
+    image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    title: "Teknoloji ve Robotik Kodlama Atölyesi",
     category: "Teknoloji & İnovasyon",
-    date: "Gençlik Atlası Etkinlikleri",
+    date: "Gençlik Atölyesi",
     image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80"
   },
   {
-    title: "Toplum ve Dayanışma Buluşması",
-    category: "Sosyal Sorumluluk",
-    date: "Gönüllü Saha Çalışması",
-    image: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80"
+    title: "Doğa ve Kamp Buluşmaları",
+    category: "Doğa & Spor",
+    date: "Gençlik Kampı",
+    image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80"
   },
   {
-    title: "Kültür, Sanat ve Üretim Günleri",
+    title: "Kültür, Müzik ve Sanat Günleri",
     category: "Kültür & Sanat",
-    date: "Gençlik Kültür Rotası",
+    date: "Sahne & Sanat",
     image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80"
   },
   {
-    title: "Doğa Yürüyüşü ve Çevre Bilinci",
+    title: "Gençlik Spor Turnuvaları",
     category: "Doğa & Spor",
-    date: "Doğa Keşif Ekibi",
-    image: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=900&q=80"
+    date: "Spor Şenliği",
+    image: "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    title: "Su Sporları ve Doğa Keşfi",
+    category: "Doğa & Spor",
+    date: "Doğa Rotası",
+    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    title: "Gönüllü Dayanışma ve Çevre Çalışması",
+    category: "Sosyal Sorumluluk",
+    date: "Saha Ekibi",
+    image: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    title: "Resim ve Yaratıcı Sanat Atölyesi",
+    category: "Kültür & Sanat",
+    date: "Sanat Kulübü",
+    image: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=900&q=80"
   }
 ];
 
-const FAQS = [
-  {
-    q: "Gençlik Atlası Derneği nedir ve kimler katılabilir?",
-    a: "Gençlik Atlası Derneği; gençlerin teknoloji, sosyal sorumluluk, kültür-sanat ve doğa-spor alanlarında aktif üretim yapmasını sağlayan sivil toplum ve gönüllülük ekosistemidir. 15-35 yaş arası tüm gençler faaliyetlerimize katılabilir."
-  },
-  {
-    q: "Etkinliklere katılım ve gönüllülük ücretli midir?",
-    a: "Hayır. Derneğimiz bünyesinde düzenlenen tüm eğitim, atölye, seminer ve saha etkinlikleri gençler için tamamen ücretsizdir."
-  },
-  {
-    q: "Gönüllü başvurusu yaptıktan sonra süreç nasıl işler?",
-    a: "Formu doldurup seçtiğiniz ilgi rotalarını ilettikten sonra koordinasyon ekibimiz başvurunuzu inceler ve seçtiğiniz alandaki ilk toplantı veya etkinlik için sizinle iletişime geçer."
-  },
-  {
-    q: "Etkinliklere kayıt olduğumda katılım belgesi alabilir miyim?",
-    a: "Evet, derneğimizin düzenlediği sertifikalı eğitim ve atölye programlarını tamamlayan katılımcılara dijital katılım belgesi verilmektedir."
-  }
-];
+type SectionView = "all" | "galeri" | "gonullu" | "iletisim" | "etkinlikler";
 
 export default function HomePage() {
+  const [activeView, setActiveView] = useState<SectionView>("all");
   const [events, setEvents] = useState<any[]>([]);
   const [dbGallery, setDbGallery] = useState<any[]>([]);
-  const [stats, setStats] = useState({ volunteers: 0, registrations: 0 });
-  const [selectedCategory, setSelectedCategory] = useState<string>("Tümü");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [announcements, setAnnouncements] = useState<any[]>([]);
+  const [galleryFilter, setGalleryFilter] = useState("Tümü");
   const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
   const [selectedImageForLightbox, setSelectedImageForLightbox] = useState<any | null>(null);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Etkinlik Kayıt Formu
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPhone, setRegPhone] = useState("");
   const [regSchool, setRegSchool] = useState("");
   const [regSuccess, setRegSuccess] = useState(false);
 
-  // Gönüllü Başvuru Formu
   const [volName, setVolName] = useState("");
   const [volEmail, setVolEmail] = useState("");
   const [volPhone, setVolPhone] = useState("");
+  const [volCity, setVolCity] = useState("Muş / Merkez");
   const [volRoutes, setVolRoutes] = useState<string[]>([]);
-  const [volMotivation, setVolMotivation] = useState("");
   const [volSuccess, setVolSuccess] = useState(false);
+
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactSubject, setContactSubject] = useState("Genel Bilgi & Proje Ortaklığı");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactSent, setContactSent] = useState(false);
+  const [contactSending, setContactSending] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -164,34 +145,15 @@ export default function HomePage() {
       .order("created_at", { ascending: false });
     if (galData) setDbGallery(galData);
 
-    const { count: volCount } = await supabase
-      .from("volunteer_applications")
-      .select("*", { count: "exact", head: true });
-
-    const { count: regCount } = await supabase
-      .from("event_registrations")
-      .select("*", { count: "exact", head: true });
-
-    setStats({
-      volunteers: volCount || 0,
-      registrations: regCount || 0
-    });
+    const { data: annData } = await supabase
+      .from("announcements")
+      .select("*")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+    if (annData) setAnnouncements(annData);
   };
 
-  const allUpcoming = events.filter((e) => !e.is_past);
-  const featuredEvent = allUpcoming[0] || null;
-
-  const upcomingEvents = allUpcoming.filter((e) => {
-    const matchesCat = selectedCategory === "Tümü" || e.route_category === selectedCategory;
-    const matchesSearch =
-      !searchQuery.trim() ||
-      e.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      e.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      e.location?.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
-  });
-
-  const pastEvents = events.filter((e) => e.is_past);
+  const upcomingEvents = events.filter((e) => !e.is_past);
 
   const adminGalleryItems = dbGallery.map((g) => ({
     title: g.title,
@@ -200,12 +162,22 @@ export default function HomePage() {
     image: g.image_url
   }));
 
-  const galleryItems = adminGalleryItems.length > 0 ? adminGalleryItems : DEFAULT_GALLERY;
+  const rawGallery = adminGalleryItems.length > 0 ? adminGalleryItems : DEFAULT_GALLERY;
+  const filteredGallery =
+    galleryFilter === "Tümü"
+      ? rawGallery
+      : rawGallery.filter((item) => item.category === galleryFilter);
 
   const toggleRoute = (route: string) => {
     setVolRoutes((prev) =>
       prev.includes(route) ? prev.filter((r) => r !== route) : [...prev, route]
     );
+  };
+
+  const switchView = (view: SectionView) => {
+    setActiveView(view);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleEventRegister = async (e: React.FormEvent) => {
@@ -227,7 +199,6 @@ export default function HomePage() {
       setRegEmail("");
       setRegPhone("");
       setRegSchool("");
-      fetchData();
       setTimeout(() => {
         setRegSuccess(false);
         setSelectedEventForModal(null);
@@ -239,14 +210,14 @@ export default function HomePage() {
 
   const handleVolunteerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (volRoutes.length === 0) return alert("Lütfen en az bir ilgi rotası seçin.");
+    if (volRoutes.length === 0) return alert("Lütfen ortadaki kutulardan en az bir ilgi alanı seçin.");
     const { error } = await supabase.from("volunteer_applications").insert([
       {
         full_name: volName,
         email: volEmail,
         phone: volPhone,
         selected_routes: volRoutes,
-        motivation: volMotivation,
+        motivation: `İl/İlçe: ${volCity}`,
         kvkk_approved: true
       }
     ]);
@@ -256,848 +227,723 @@ export default function HomePage() {
       setVolEmail("");
       setVolPhone("");
       setVolRoutes([]);
-      setVolMotivation("");
-      fetchData();
     } else {
       alert("Başvuru sırasında hata oluştu: " + error.message);
     }
   };
 
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setContactSending(true);
+    const { error } = await supabase.from("contact_messages").insert([
+      {
+        full_name: contactName,
+        email: contactEmail,
+        subject: contactSubject,
+        message: contactMessage
+      }
+    ]);
+    setContactSending(false);
+    if (!error) {
+      setContactSent(true);
+      setContactName("");
+      setContactEmail("");
+      setContactMessage("");
+      setTimeout(() => setContactSent(false), 4500);
+    } else {
+      alert("Mesaj gönderilirken hata oluştu: " + error.message);
+    }
+  };
+
   return (
-    <div id="anasayfa" className="min-h-screen bg-slate-50 text-slate-900 font-sans">
-      {/* Üst Duyuru Şeridi */}
-      <div className="bg-slate-950 text-slate-300 text-xs py-2 px-4 border-b border-slate-800/80">
-        <div className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-            <span>Kamuya Açık Gençlik & Sivil Toplum Ekosistemi</span>
-          </div>
-          <div className="flex items-center gap-4 text-slate-400">
-            <a href="#istatistikler" className="hover:text-orange-400 transition">Açık Veri</a>
-            <span>|</span>
-            <a href="#nasil-calisir" className="hover:text-orange-400 transition">Katılım Rehberi</a>
-            <span>|</span>
-            <a href="#sss" className="hover:text-orange-400 transition">SSS</a>
+    <div id="anasayfa" className="min-h-screen bg-[#F3F6FA] text-slate-800 font-sans">
+      {announcements.length > 0 && (
+        <div className="bg-[#16A34A] text-white text-xs py-2 px-4">
+          <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 font-semibold text-center">
+            <Megaphone size={14} className="shrink-0" />
+            <span>
+              {announcements[0].title}: {announcements[0].content}
+            </span>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Koyu Lacivert Kurumsal Üst Menü */}
-      <nav className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex justify-between items-center">
-          <a href="#anasayfa" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-500 group-hover:bg-orange-500 group-hover:text-white flex items-center justify-center transition">
-              <Compass size={22} />
+      <header className="relative bg-gradient-to-r from-sky-100 via-white to-sky-100 border-b border-slate-200 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none"
+          style={{
+            backgroundImage:
+              "url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80')"
+          }}
+        />
+        <div className="relative max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
+          <button onClick={() => switchView("all")} className="flex items-center gap-3 text-left">
+            <div className="w-12 h-12 rounded-2xl bg-[#0D3B66] text-white flex items-center justify-center shadow-md border-2 border-emerald-400">
+              <Compass size={28} className="text-emerald-300" />
             </div>
             <div>
-              <span className="font-bold text-base tracking-tight text-white block leading-none">
-                Gençlik Atlası
-              </span>
-              <span className="text-[11px] font-medium text-slate-400">Derneği</span>
+              <h1 className="font-extrabold text-lg sm:text-xl tracking-tight text-[#0D3B66] leading-tight">
+                GENÇLİK ATLASI DERNEĞİ
+              </h1>
+              <p className="text-xs sm:text-sm font-semibold italic text-emerald-700">
+                Gençlerle Kültürel Yolculuk
+              </p>
             </div>
-          </a>
-
-          <div className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-            <a href="#anasayfa" className="text-white font-semibold hover:text-orange-400 transition">Anasayfa</a>
-            <a href="#etkinlikler" className="hover:text-orange-400 transition">Etkinlikler</a>
-            <a href="#alanlar" className="hover:text-orange-400 transition">Faaliyet Alanları</a>
-            <a href="#galeri" className="hover:text-orange-400 transition">Galeri</a>
-            {pastEvents.length > 0 && (
-              <a href="#arsiv" className="hover:text-orange-400 transition">Arşiv</a>
-            )}
-            <a href="#sss" className="hover:text-orange-400 transition">SSS</a>
-          </div>
+          </button>
 
           <div className="flex items-center gap-2.5">
+            <span className="hidden sm:inline-block text-xs font-bold text-[#0D3B66] bg-white/85 px-2.5 py-1.5 rounded-lg border border-slate-200">
+              TR <span className="text-slate-400">|</span> <span className="text-slate-400">EN</span>
+            </span>
             <a
               href="/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+              className="text-xs font-bold text-[#0D3B66] bg-white/95 hover:bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs transition"
             >
               Yönetim Paneli
             </a>
-            <a
-              href="#katil"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold shadow-sm transition"
-            >
-              Gönüllü Ol
-            </a>
+          </div>
+        </div>
+
+        <nav className="relative bg-[#0D3B66] text-white shadow-md">
+          <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between">
+            <div className="hidden md:flex items-center gap-1 text-xs lg:text-sm font-semibold">
+              <button
+                onClick={() => switchView("all")}
+                className={`px-3.5 py-2 rounded-lg transition ${
+                  activeView === "all" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
+                }`}
+              >
+                Anasayfa
+              </button>
+              <button
+                onClick={() => {
+                  setActiveView("all");
+                  setTimeout(() => document.getElementById("hakkimizda")?.scrollIntoView({ behavior: "smooth" }), 50);
+                }}
+                className="px-3.5 py-2 rounded-lg hover:bg-white/10 transition"
+              >
+                Derneğimiz
+              </button>
+              <button
+                onClick={() => switchView("gonullu")}
+                className={`px-3.5 py-2 rounded-lg transition ${
+                  activeView === "gonullu" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
+                }`}
+              >
+                Faaliyet Alanları
+              </button>
+              <button
+                onClick={() => switchView("etkinlikler")}
+                className={`px-3.5 py-2 rounded-lg transition ${
+                  activeView === "etkinlikler" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
+                }`}
+              >
+                Etkinlikler
+              </button>
+              <button
+                onClick={() => switchView("galeri")}
+                className={`px-3.5 py-2 rounded-lg transition ${
+                  activeView === "galeri" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
+                }`}
+              >
+                Galeri
+              </button>
+              <button
+                onClick={() => switchView("iletisim")}
+                className={`px-3.5 py-2 rounded-lg transition ${
+                  activeView === "iletisim" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
+                }`}
+              >
+                İletişim
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 ml-auto">
+              <button
+                onClick={() => switchView("gonullu")}
+                className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow-sm transition"
+              >
+                <Users size={14} /> Gönüllü Ol
+              </button>
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden p-1.5 rounded-lg bg-white/10 text-white"
+              >
+                {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              </button>
+            </div>
+          </div>
+
+          {mobileMenuOpen && (
+            <div className="md:hidden bg-[#092B4C] px-4 py-3 space-y-1.5 text-sm border-t border-white/10">
+              <button onClick={() => switchView("all")} className="block w-full text-left py-1.5">Anasayfa</button>
+              <button onClick={() => switchView("etkinlikler")} className="block w-full text-left py-1.5">Etkinlikler</button>
+              <button onClick={() => switchView("galeri")} className="block w-full text-left py-1.5 text-emerald-300 font-semibold">Galeri</button>
+              <button onClick={() => switchView("gonullu")} className="block w-full text-left py-1.5">Gönüllü Ol</button>
+              <button onClick={() => switchView("iletisim")} className="block w-full text-left py-1.5">İletişim</button>
+            </div>
+          )}
+        </nav>
+      </header>
+
+      {activeView !== "all" && (
+        <div className="bg-white border-b border-slate-200 px-4 py-2.5 text-xs">
+          <div className="max-w-6xl mx-auto flex items-center justify-between">
+            <div className="flex items-center gap-1.5 text-slate-500 font-semibold">
+              <button onClick={() => switchView("all")} className="text-[#1D63B8] hover:underline">
+                Anasayfa
+              </button>
+              <ChevronRight size={14} />
+              <span className="text-slate-800">
+                {activeView === "galeri" && "Galeri"}
+                {activeView === "gonullu" && "Gönüllü Ol"}
+                {activeView === "iletisim" && "İletişim"}
+                {activeView === "etkinlikler" && "Etkinlikler"}
+              </span>
+            </div>
             <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Menüyü Aç/Kapat"
-              className="md:hidden p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:text-white"
+              onClick={() => switchView("all")}
+              className="text-xs font-bold text-[#0D3B66] hover:text-[#16A34A]"
             >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+              Tüm Bölümleri Göster
             </button>
           </div>
         </div>
+      )}
 
-        {/* Mobil Açılır Menü */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-slate-900 border-t border-slate-800 px-4 py-4 space-y-2 text-sm">
-            <a onClick={() => setMobileMenuOpen(false)} href="#anasayfa" className="block py-2 text-orange-400 font-semibold">Anasayfa</a>
-            <a onClick={() => setMobileMenuOpen(false)} href="#etkinlikler" className="block py-2 text-slate-300 hover:text-white">Etkinlikler</a>
-            <a onClick={() => setMobileMenuOpen(false)} href="#alanlar" className="block py-2 text-slate-300 hover:text-white">Faaliyet Alanları</a>
-            <a onClick={() => setMobileMenuOpen(false)} href="#galeri" className="block py-2 text-slate-300 hover:text-white">Galeri</a>
-            <a onClick={() => setMobileMenuOpen(false)} href="#sss" className="block py-2 text-slate-300 hover:text-white">SSS</a>
-            <div className="pt-2 border-t border-slate-800">
-              <a href="/login" className="block py-2 text-xs font-semibold text-slate-400 hover:text-white">
-                Yönetim Paneli Girişi →
-              </a>
-            </div>
-          </div>
-        )}
-      </nav>
-
-      {/* Modern Hero Bölümü */}
-      <section className="relative overflow-hidden bg-slate-900 text-white pt-14 pb-24 px-4 border-b border-slate-800">
-        <div
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
-            backgroundSize: "36px 36px"
-          }}
-        />
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[260px] bg-orange-500/20 blur-[110px] rounded-full pointer-events-none" />
-
-        <div className="relative max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
-          {/* Sol Ana İçerik */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-400 text-xs font-semibold">
-              <ShieldCheck size={15} />
-              <span>Gençliğin Yeni Keşif Rotası • 2026</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight text-white leading-[1.12]">
-              Rotanı Çiz,{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-orange-500 to-amber-400">
-                İz Bırak.
-              </span>
-            </h1>
-
-            <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              Teknolojiden sosyal sorumluluğa, kültür-sanattan doğa etkinliklerine kadar gençlerin enerjisini üretime ve dayanışmaya dönüştüren buluşma noktası.
-            </p>
-
-            {/* Arama Çubuğu */}
-            <div className="max-w-xl mx-auto lg:mx-0 pt-1">
-              <div className="flex items-center bg-slate-800/95 border border-slate-700 focus-within:border-orange-500 focus-within:ring-4 focus-within:ring-orange-500/15 rounded-2xl p-1.5 shadow-xl transition">
-                <div className="pl-3.5 text-slate-400">
-                  <Search size={19} />
-                </div>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Etkinlik adı, şehir veya faaliyet alanı ara..."
-                  className="w-full px-3 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none bg-transparent"
-                />
-                <a
-                  href="#etkinlikler"
-                  className="bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition shrink-0"
-                >
-                  Ara
-                </a>
+      {activeView === "all" && (
+        <section id="hakkimizda" className="relative bg-gradient-to-br from-white via-sky-50/70 to-emerald-50/60 border-b border-slate-200 py-12 px-4">
+          <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold border border-emerald-200">
+                <Sparkles size={14} /> Muş Merkezli Gençlik & Kültür Hareketi
               </div>
-
-              {/* Popüler Etiketler */}
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mt-4 text-xs">
-                <span className="text-slate-400 font-medium">Rotalar:</span>
-                {ROUTES.map((r) => (
-                  <button
-                    key={r.name}
-                    onClick={() => {
-                      setSelectedCategory(r.name);
-                      document.getElementById("etkinlikler")?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className="px-3 py-1 rounded-full bg-slate-800/90 hover:bg-orange-500 hover:text-white text-slate-300 border border-slate-700 font-medium transition"
-                  >
-                    {r.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Sağ Öne Çıkan Duyuru / Vizyon Kartı */}
-          <div className="lg:col-span-5">
-            <div className="bg-slate-800/80 backdrop-blur border border-slate-700/90 rounded-3xl p-6 shadow-2xl space-y-5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-400">
-                  <Sparkles size={14} />
-                  {featuredEvent ? "Sıradaki Öne Çıkan Etkinlik" : "Gençlik Atlası Vizyonu"}
-                </span>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  {featuredEvent ? "Kayıtlar Açık" : "Aktif Ekosistem"}
-                </span>
-              </div>
-
-              {featuredEvent ? (
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[11px] font-semibold text-slate-400">
-                      {featuredEvent.route_category}
-                    </span>
-                    <h2 className="text-xl font-bold text-white mt-0.5">
-                      {featuredEvent.title}
-                    </h2>
-                    <p className="text-xs text-slate-300 mt-2 line-clamp-2 leading-relaxed">
-                      {featuredEvent.description}
-                    </p>
-                  </div>
-
-                  <div className="bg-slate-900/80 rounded-2xl p-3.5 border border-slate-700/70 space-y-2 text-xs text-slate-300">
-                    <div className="flex items-center gap-2">
-                      <Calendar size={14} className="text-orange-400 shrink-0" />
-                      <span>{new Date(featuredEvent.event_date).toLocaleString("tr-TR")}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin size={14} className="text-orange-400 shrink-0" />
-                      <span>{featuredEvent.location}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Users size={14} className="text-orange-400 shrink-0" />
-                      <span>Kontenjan: {featuredEvent.quota} Katılımcı</span>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2.5 pt-1">
-                    <button
-                      onClick={() => setSelectedEventForModal(featuredEvent)}
-                      className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
-                    >
-                      Hemen Katıl <ArrowRight size={14} />
-                    </button>
-                    <a
-                      href="#etkinlikler"
-                      className="px-4 py-2.5 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition"
-                    >
-                      Tüm Takvim
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <h2 className="text-xl font-bold text-white">
-                    4 Ana Rotada Üreten Gençlik Hareketi
-                  </h2>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Gençlerin fikirlerini projeye dönüştürdüğü, ücretsiz eğitim ve saha çalışmalarıyla geliştiği açık sivil toplum ağı.
-                  </p>
-                  <div className="grid grid-cols-2 gap-2.5 pt-1">
-                    <a
-                      href="#etkinlikler"
-                      className="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 px-4 rounded-xl text-xs text-center transition"
-                    >
-                      Etkinlikleri Gör
-                    </a>
-                    <a
-                      href="#katil"
-                      className="bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2.5 px-4 rounded-xl text-xs text-center transition"
-                    >
-                      Gönüllü Başvurusu
-                    </a>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Bento Grid İstatistik Kartları */}
-      <section id="istatistikler" className="max-w-6xl mx-auto px-4 -mt-10 relative z-10">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-md hover:border-orange-300 transition">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
-              <span>Aktif Etkinlik</span>
-              <span className="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[11px]">Güncel</span>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900">
-                {allUpcoming.length}
-              </span>
-              <span className="text-xs text-slate-500">Planlanan Program</span>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-md hover:border-orange-300 transition">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
-              <span>Gönüllü & Katılımcı</span>
-              <div className="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
-                <Users size={15} />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900">
-                {stats.volunteers + stats.registrations}
-              </span>
-              <span className="text-xs text-slate-500">Kayıtlı Genç</span>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-md hover:border-orange-300 transition">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
-              <span>Faaliyet Alanı</span>
-              <div className="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
-                <Layers size={15} />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900">4</span>
-              <span className="text-xs text-slate-500">Ana Keşif Rotası</span>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-md hover:border-orange-300 transition">
-            <div className="flex items-center justify-between text-slate-500 text-xs font-semibold">
-              <span>Tamamlanan Proje</span>
-              <div className="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
-                <BarChart3 size={15} />
-              </div>
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900">
-                {pastEvents.length}
-              </span>
-              <span className="text-xs text-slate-500">Arşivlenen Etkinlik</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3 Adımda Katılım Rehberi */}
-      <section id="nasil-calisir" className="max-w-6xl mx-auto pt-14 pb-4 px-4">
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-6 border-b border-slate-100">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
-                Nasıl Katılırım?
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">
-                3 Adımda Gençlik Atlası Ekosistemi
+              <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0D3B66] leading-tight">
+                Gençlerle Kültürel ve Sosyal{" "}
+                <span className="text-[#16A34A]">Yolculuğa Katıl!</span>
               </h2>
-            </div>
-            <a
-              href="#katil"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 hover:text-orange-700"
-            >
-              Gönüllü Formuna Git <ArrowRight size={14} />
-            </a>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6 pt-6">
-            {HOW_IT_WORKS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.step} className="flex items-start gap-4">
-                  <div className="w-11 h-11 rounded-2xl bg-slate-900 text-orange-400 font-extrabold text-sm flex items-center justify-center shrink-0">
-                    {item.step}
-                  </div>
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-1.5">
-                      <Icon size={15} className="text-orange-500" />
-                      <h3 className="font-bold text-sm text-slate-900">{item.title}</h3>
-                    </div>
-                    <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Yaklaşan Etkinlikler (Sol) + Kategoriler / Faaliyet Alanlarına Göre Keşfedin (Sağ) */}
-      <section id="etkinlikler" className="max-w-6xl mx-auto pt-14 pb-16 px-4">
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Sol Sütun: Yaklaşan Etkinlikler */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
-                  Etkinlik Takvimi
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-                  Yaklaşan Etkinlikler
-                </h2>
-                <p className="text-slate-500 text-sm mt-1">
-                  Kontenjan dolmadan yerini ayırt, rotamıza katıl.
-                </p>
-              </div>
-
-              {(selectedCategory !== "Tümü" || searchQuery) && (
+              <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
+                Gençlik Atlası Derneği; eğitim atölyelerinden doğa kamplarına, kültür-sanat buluşmalarından teknoloji ve STEM projelerine kadar gençlerin enerjisini toplumsal faydaya dönüştürür.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1">
                 <button
-                  onClick={() => {
-                    setSelectedCategory("Tümü");
-                    setSearchQuery("");
-                  }}
-                  className="inline-flex items-center gap-1.5 bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-700 px-3 py-1.5 rounded-xl text-xs font-semibold transition self-start sm:self-end"
+                  onClick={() => switchView("gonullu")}
+                  className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md transition"
                 >
-                  <X size={13} /> {selectedCategory !== "Tümü" ? selectedCategory : "Aramayı Temizle"}
+                  <Users size={17} /> Gönüllü Başvurusu Yap
                 </button>
-              )}
+                <button
+                  onClick={() => switchView("etkinlikler")}
+                  className="inline-flex items-center gap-2 bg-[#0D3B66] hover:bg-[#1D63B8] text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md transition"
+                >
+                  Yaklaşan Etkinlikler <ArrowRight size={16} />
+                </button>
+              </div>
             </div>
 
-            {upcomingEvents.length === 0 ? (
-              <div className="bg-white p-10 rounded-2xl border border-slate-200 text-center space-y-2.5">
-                <p className="font-semibold text-slate-800">
-                  Bu faaliyet alanında henüz planlanmış etkinlik bulunmuyor.
-                </p>
-                <p className="text-sm text-slate-500">
-                  Sağ taraftaki kategorilerden farklı bir faaliyet alanı seçebilir veya tüm etkinlikleri listeleyebilirsiniz.
-                </p>
-                {(selectedCategory !== "Tümü" || searchQuery) && (
-                  <button
-                    onClick={() => {
-                      setSelectedCategory("Tümü");
-                      setSearchQuery("");
-                    }}
-                    className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:underline"
-                  >
-                    Tüm Etkinlikleri Göster
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="grid sm:grid-cols-2 gap-5">
-                {upcomingEvents.map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="bg-white rounded-2xl border border-slate-200 hover:border-orange-300 hover:shadow-md transition-all overflow-hidden flex flex-col justify-between"
-                  >
-                    <div>
-                      {ev.cover_image_url ? (
-                        <img
-                          src={ev.cover_image_url}
-                          alt={ev.title}
-                          className="w-full h-40 object-cover border-b border-slate-100"
-                        />
-                      ) : (
-                        <div className="w-full h-2 bg-gradient-to-r from-slate-900 via-orange-500 to-amber-500" />
-                      )}
-                      <div className="p-5 space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700">
-                            {ev.route_category}
-                          </span>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                            <ShieldCheck size={11} /> Açık
-                          </span>
-                        </div>
-
-                        <h3 className="font-bold text-base text-slate-900 leading-snug">
-                          {ev.title}
-                        </h3>
-                        <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                          {ev.description}
-                        </p>
-
-                        <div className="space-y-1.5 text-xs text-slate-600 pt-2.5 border-t border-slate-100">
-                          <div className="flex items-center gap-2">
-                            <Calendar size={13} className="text-orange-500 shrink-0" />
-                            <span>{new Date(ev.event_date).toLocaleString("tr-TR")}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <MapPin size={13} className="text-orange-500 shrink-0" />
-                            <span>{ev.location}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Users size={13} className="text-orange-500 shrink-0" />
-                            <span>Kontenjan: {ev.quota} Kişi</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-5 pt-0">
-                      <button
-                        onClick={() => setSelectedEventForModal(ev)}
-                        className="w-full bg-slate-900 hover:bg-orange-500 text-white font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
-                      >
-                        Etkinliğe Kayıt Ol <ArrowRight size={14} />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Sağ Sütun: Kategoriler — Faaliyet Alanlarına Göre Keşfedin */}
-          <div id="alanlar" className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-5">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
-                    Kategoriler
-                  </span>
-                  <h2 className="text-xl font-bold text-slate-900 mt-0.5">
-                    Faaliyet Alanlarına Göre Keşfedin
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Derneğimizin 4 temel çalışma ekseninden birini seçerek sol takvimi filtreleyin.
+            <div className="lg:col-span-5">
+              <div className="relative rounded-3xl overflow-hidden shadow-xl border-4 border-white">
+                <img
+                  src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80"
+                  alt="Gençlik Atlası Gönüllüleri"
+                  className="w-full h-72 object-cover"
+                />
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#0D3B66]/95 via-[#0D3B66]/60 to-transparent p-5 text-white">
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+                    Birlikte Üretiyoruz
+                  </p>
+                  <p className="text-sm font-semibold mt-0.5">
+                    Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu
                   </p>
                 </div>
-                {selectedCategory !== "Tümü" && (
-                  <button
-                    onClick={() => setSelectedCategory("Tümü")}
-                    className="text-[11px] font-bold text-orange-600 hover:underline shrink-0"
-                  >
-                    Tümü
-                  </button>
-                )}
               </div>
-
-              <div className="space-y-3">
-                {ROUTES.map((route) => {
-                  const Icon = route.icon;
-                  const count = events.filter((e) => e.route_category === route.name).length;
-                  const isSelected = selectedCategory === route.name;
-                  return (
-                    <button
-                      key={route.name}
-                      onClick={() => setSelectedCategory(isSelected ? "Tümü" : route.name)}
-                      className={`w-full text-left p-4 rounded-2xl border transition-all flex items-start gap-3.5 ${
-                        isSelected
-                          ? "bg-orange-50/50 border-orange-500 ring-2 ring-orange-500/15 shadow-xs"
-                          : "bg-slate-50/60 border-slate-200/80 hover:bg-white hover:border-orange-400"
-                      }`}
-                    >
-                      <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${route.badge}`}>
-                        <Icon size={19} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-bold text-sm text-slate-900 truncate">
-                            {route.name}
-                          </h3>
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                              isSelected
-                                ? "bg-orange-500 text-white"
-                                : "bg-white border border-slate-200 text-slate-600"
-                            }`}
-                          >
-                            {isSelected ? "Seçili" : `${count} Program`}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
-                          {route.desc}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Galeri Bölümü */}
-      <section id="galeri" className="bg-white border-y border-slate-200 py-14 px-4">
-        <div className="max-w-6xl mx-auto space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-600">
-                <ImageIcon size={14} /> Görsel Hafıza
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-                Etkinlik & Saha Galerisi
-              </h2>
-              <p className="text-slate-500 text-sm mt-1">
-                Atölyelerimizden, eğitimlerimizden ve saha buluşmalarımızdan kareler.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {galleryItems.map((item, idx) => (
-              <div
-                key={idx}
-                onClick={() => setSelectedImageForLightbox(item)}
-                className="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[4/3] cursor-pointer shadow-sm"
-              >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 group-hover:opacity-80 transition duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent p-4 flex flex-col justify-between">
-                  <div className="flex justify-end">
-                    <span className="w-8 h-8 rounded-full bg-slate-900/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                      <Maximize2 size={14} />
-                    </span>
-                  </div>
-                  <div>
-                    <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-500 text-white mb-1.5">
-                      {item.category}
-                    </span>
-                    <h3 className="text-white font-bold text-sm leading-snug line-clamp-1">
-                      {item.title}
-                    </h3>
-                    <p className="text-slate-300 text-[11px]">{item.date}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Geçmiş Etkinlikler (Arşiv) */}
-      {pastEvents.length > 0 && (
-        <section id="arsiv" className="bg-slate-100 border-b border-slate-200 py-14 px-4">
-          <div className="max-w-6xl mx-auto space-y-6">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Kurumsal Hafıza
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-                Neler Yaptık? (Etkinlik Arşivi)
-              </h2>
-              <p className="text-slate-500 text-sm mt-1">
-                Bugüne kadar birlikte gerçekleştirdiğimiz projelerimiz.
-              </p>
-            </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              {pastEvents.map((ev) => (
-                <div
-                  key={ev.id}
-                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm"
-                >
-                  {ev.cover_image_url && (
-                    <img
-                      src={ev.cover_image_url}
-                      alt={ev.title}
-                      className="w-full h-40 object-cover"
-                    />
-                  )}
-                  <div className="p-5 space-y-2">
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700">
-                      {ev.route_category}
-                    </span>
-                    <h3 className="font-bold text-base text-slate-900">{ev.title}</h3>
-                    <p className="text-xs text-slate-600 line-clamp-2">{ev.description}</p>
-                    <p className="text-[11px] text-slate-400 pt-2">
-                      {new Date(ev.event_date).toLocaleDateString("tr-TR")} • {ev.location}
-                    </p>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* Platforma Katıl / Gönüllü Başvuru Formu */}
-      <section id="katil" className="max-w-5xl mx-auto py-16 px-4">
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden grid lg:grid-cols-5">
-          {/* Sol Bilgi Kartı */}
-          <div className="lg:col-span-2 bg-slate-900 text-white p-8 flex flex-col justify-between space-y-6">
-            <div className="space-y-4">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                <Sparkles size={14} /> Platforma Katılın
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-bold leading-tight">
-                Gençlik Atlası Gönüllü Ağına Dahil Olun
-              </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                İlgi duyduğunuz faaliyet alanlarını seçerek proje ekiplerimizde görev alabilir, etkinlik organizasyonlarına katkı sunabilirsiniz.
-              </p>
-            </div>
-
-            <div className="space-y-3 text-xs text-slate-300 border-t border-slate-800 pt-6">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-orange-400 shrink-0" />
-                <span>Ücretsiz eğitim ve mentorluk desteği</span>
+      {(activeView === "all" || activeView === "etkinlikler") && (
+        <section id="etkinlikler" className="max-w-6xl mx-auto pt-10 pb-6 px-4 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#0D3B66] text-white flex items-center justify-center shadow-xs">
+                <Calendar size={20} />
               </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-orange-400 shrink-0" />
-                <span>Sertifikalı proje ve saha deneyimi</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 size={16} className="text-orange-400 shrink-0" />
-                <span>Türkiye geneli gençlik ağına erişim</span>
+              <div>
+                <h2 className="text-2xl font-extrabold text-[#0D3B66]">Yaklaşan Etkinlikler</h2>
+                <p className="text-xs text-slate-500">Kontenjan dolmadan etkinliklerimize ücretsiz kayıt olun.</p>
               </div>
             </div>
           </div>
 
-          {/* Sağ Başvuru Formu */}
-          <div className="lg:col-span-3 p-8">
-            {volSuccess ? (
-              <div className="h-full flex flex-col items-center justify-center p-6 bg-emerald-50 border border-emerald-200 rounded-2xl text-center space-y-3">
-                <CheckCircle2 className="text-emerald-600" size={44} />
-                <h3 className="font-bold text-lg text-emerald-900">Gönüllü Başvurunuz Alındı!</h3>
-                <p className="text-sm text-emerald-700 max-w-md">
-                  Kaydınız yönetim panelimize ulaştı. Koordinasyon ekibimiz en kısa sürede sizinle iletişime geçecektir.
+          {upcomingEvents.length === 0 ? (
+            <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm shadow-2xs">
+              Şu an yayında yaklaşan etkinlik bulunmuyor. Yeni programlar çok yakında eklenecektir.
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-6">
+              {upcomingEvents.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="bg-white rounded-2xl border border-slate-200 hover:border-[#1D63B8] shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    {ev.cover_image_url ? (
+                      <img src={ev.cover_image_url} alt={ev.title} className="w-full h-44 object-cover" />
+                    ) : (
+                      <div className="h-2.5 bg-gradient-to-r from-[#0D3B66] via-[#1D63B8] to-[#16A34A]" />
+                    )}
+                    <div className="p-5 space-y-3">
+                      <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
+                        {ev.route_category}
+                      </span>
+                      <h3 className="font-bold text-lg text-slate-900">{ev.title}</h3>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{ev.description}</p>
+                      <div className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                        <div className="flex items-center gap-2">
+                          <Calendar size={14} className="text-[#16A34A]" />
+                          <span>{new Date(ev.event_date).toLocaleString("tr-TR")}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MapPin size={14} className="text-[#1D63B8]" />
+                          <span>{ev.location}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Users size={14} className="text-[#0D3B66]" />
+                          <span>Kontenjan: {ev.quota} Kişi</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-5 pt-0">
+                    <button
+                      onClick={() => setSelectedEventForModal(ev)}
+                      className="w-full bg-[#0D3B66] hover:bg-[#16A34A] text-white font-bold py-2.5 rounded-xl text-xs transition"
+                    >
+                      Etkinliğe Kayıt Ol
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {(activeView === "all" || activeView === "galeri") && (
+        <section id="galeri" className="max-w-6xl mx-auto py-8 px-4 space-y-6">
+          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="grid md:grid-cols-12 bg-gradient-to-r from-sky-50 via-white to-emerald-50 border-b border-slate-100">
+              <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-sky-100 text-[#1D63B8] flex items-center justify-center shrink-0">
+                    <Camera size={24} />
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">
+                    Fotoğraf ve Video Galerisi
+                  </h2>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
+                  Etkinliklerimizden, projelerimizden ve gençlik çalışmalarımızdan öne çıkan anlar...
                 </p>
               </div>
-            ) : (
-              <form onSubmit={handleVolunteerSubmit} className="space-y-4">
-                <div>
-                  <h3 className="font-bold text-lg text-slate-900">Gençlik Atlası’na Katıl</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Gönüllü ekibimizde yer almak için ilgilendiğin rotaları seç ve formu doldur.
-                  </p>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-3.5">
-                  <input
-                    required
-                    placeholder="Adın Soyadın"
-                    value={volName}
-                    onChange={(e) => setVolName(e.target.value)}
-                    className="border border-slate-300 focus:border-orange-500 focus:outline-none rounded-xl p-3 text-sm"
-                  />
-                  <input
-                    required
-                    type="tel"
-                    placeholder="Telefon Numaran (05XX...)"
-                    value={volPhone}
-                    onChange={(e) => setVolPhone(e.target.value)}
-                    className="border border-slate-300 focus:border-orange-500 focus:outline-none rounded-xl p-3 text-sm"
-                  />
-                </div>
-
-                <input
-                  required
-                  type="email"
-                  placeholder="E-posta Adresin"
-                  value={volEmail}
-                  onChange={(e) => setVolEmail(e.target.value)}
-                  className="w-full border border-slate-300 focus:border-orange-500 focus:outline-none rounded-xl p-3 text-sm"
+              <div className="md:col-span-5 h-44 md:h-auto">
+                <img
+                  src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"
+                  alt="Gençlik Çalışmaları"
+                  className="w-full h-full object-cover"
                 />
+              </div>
+            </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-2">
-                    Hangi Rotalarda Yer Almak İstersin?
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {ROUTES.map((route) => (
+            <div className="p-6 sm:p-8 space-y-6">
+              <div className="flex flex-wrap gap-2">
+                {GALLERY_FILTERS.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setGalleryFilter(cat)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold border transition ${
+                      galleryFilter === cat
+                        ? "bg-[#1D63B8] text-white border-[#1D63B8] shadow-xs"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50 hover:border-sky-300"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {filteredGallery.map((item, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => setSelectedImageForLightbox(item)}
+                    className="group relative rounded-2xl overflow-hidden border border-slate-200 aspect-[4/3] cursor-pointer shadow-xs bg-slate-900"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0D3B66]/90 via-transparent to-transparent p-3.5 flex flex-col justify-between">
+                      <div className="flex justify-end">
+                        <span className="w-7 h-7 rounded-full bg-white/90 text-[#0D3B66] flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                          <Maximize2 size={13} />
+                        </span>
+                      </div>
+                      <div>
+                        <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#16A34A] text-white mb-1">
+                          {item.category}
+                        </span>
+                        <h3 className="text-white font-bold text-xs line-clamp-1">{item.title}</h3>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(activeView === "all" || activeView === "gonullu") && (
+        <section id="gonullu" className="max-w-6xl mx-auto py-8 px-4">
+          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="grid md:grid-cols-12 bg-gradient-to-r from-emerald-50 via-white to-sky-50 border-b border-slate-100">
+              <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-[#16A34A] flex items-center justify-center shrink-0">
+                    <Users size={24} />
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16A34A]">Gönüllü Ol</h2>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
+                  Gençlik Atlası’nın bir parçası ol, projelerde, etkinliklerde ve toplumsal çalışmalarda aktif rol alarak gençlerle birlikte fark yarat!
+                </p>
+              </div>
+              <div className="md:col-span-5 h-44 md:h-auto">
+                <img
+                  src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80"
+                  alt="Gönüllü Ekibi"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            <div className="p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-stretch bg-[#F8FAFC]">
+              <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <h3 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <Star size={18} className="text-[#16A34A]" /> Neden Gönüllü Olmalısın?
+                </h3>
+                <ul className="space-y-3.5 text-xs sm:text-sm text-slate-700">
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
+                    <span>Ulusal ve uluslararası projelerde yer alma</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
+                    <span>Yeni beceriler kazanma ve deneyim edinme</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
+                    <span>Farklı kültürlerden gençlerle tanışma</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
+                    <span>Sosyal etki yaratma ve topluma katkı sağlama</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 size={16} className="text-[#16A34A] shrink-0 mt-0.5" />
+                    <span>Katılım ve gönüllülük belgesi alma</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <h3 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <HeartHandshake size={18} className="text-[#16A34A]" /> Gönüllülük Alanlarımız
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  İlgilendiğiniz alanlara tıklayarak başvuru formuna ekleyebilirsiniz:
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  {VOLUNTEER_AREAS.map((area) => {
+                    const Icon = area.icon;
+                    const active = volRoutes.includes(area.name);
+                    return (
                       <button
                         type="button"
-                        key={route.name}
-                        onClick={() => toggleRoute(route.name)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
-                          volRoutes.includes(route.name)
-                            ? "bg-orange-500 text-white border-orange-500"
-                            : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                        key={area.name}
+                        onClick={() => toggleRoute(area.name)}
+                        className={`p-3 rounded-xl border text-center transition flex flex-col items-center justify-center gap-2 ${
+                          active
+                            ? "border-[#16A34A] bg-emerald-50 ring-2 ring-[#16A34A]/20"
+                            : "border-slate-200 hover:border-sky-300 bg-slate-50/50"
                         }`}
                       >
-                        {route.name}
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${area.color}`}>
+                          <Icon size={20} />
+                        </div>
+                        <span className="text-xs font-bold text-slate-800 leading-tight">
+                          {area.name}
+                        </span>
                       </button>
-                    ))}
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col">
+                <div className="bg-[#1D63B8] text-white px-5 py-3.5 font-bold text-sm">
+                  Gönüllü Başvuru Formu
+                </div>
+
+                <div className="p-5 flex-1">
+                  {volSuccess ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+                      <CheckCircle2 size={36} className="text-[#16A34A]" />
+                      <h4 className="font-bold text-emerald-900 text-sm">Başvurunuz Alındı!</h4>
+                      <p className="text-xs text-emerald-700">
+                        Ekibimiz en kısa sürede sizinle iletişime geçecektir.
+                      </p>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleVolunteerSubmit} className="space-y-3">
+                      <input
+                        required
+                        placeholder="Ad Soyad *"
+                        value={volName}
+                        onChange={(e) => setVolName(e.target.value)}
+                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
+                      />
+                      <input
+                        required
+                        type="email"
+                        placeholder="E-posta *"
+                        value={volEmail}
+                        onChange={(e) => setVolEmail(e.target.value)}
+                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
+                      />
+                      <input
+                        required
+                        type="tel"
+                        placeholder="Telefon *"
+                        value={volPhone}
+                        onChange={(e) => setVolPhone(e.target.value)}
+                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
+                      />
+                      <input
+                        placeholder="İl / İlçe (Örn: Muş / Merkez)"
+                        value={volCity}
+                        onChange={(e) => setVolCity(e.target.value)}
+                        className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
+                      />
+
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600">
+                        <span className="font-bold text-[#0D3B66] block mb-1">
+                          İlgi Alanları ({volRoutes.length}):
+                        </span>
+                        {volRoutes.length > 0 ? (
+                          <span className="text-emerald-700 font-semibold">{volRoutes.join(", ")}</span>
+                        ) : (
+                          <span className="text-slate-400">Ortadaki kutulardan alan seçiniz</span>
+                        )}
+                      </div>
+
+                      <label className="flex items-start gap-2 text-[11px] text-slate-600">
+                        <input type="checkbox" required className="mt-0.5 accent-[#16A34A]" />
+                        <span>Kişisel verilerimin işlenmesini kabul ediyorum.</span>
+                      </label>
+
+                      <button
+                        type="submit"
+                        className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs transition"
+                      >
+                        <Send size={14} /> Başvurumu Gönder
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(activeView === "all" || activeView === "iletisim") && (
+        <section id="iletisim" className="max-w-6xl mx-auto py-8 pb-16 px-4">
+          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+            <div className="grid md:grid-cols-12 bg-gradient-to-r from-sky-50 via-white to-sky-100 border-b border-slate-100">
+              <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-sky-100 text-[#1D63B8] flex items-center justify-center shrink-0">
+                    <Mail size={24} />
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">İletişim</h2>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
+                  Bizimle iletişime geçin, projelerimiz, etkinliklerimiz, ortaklık fırsatları ve gönüllülük hakkında bilgi alın.
+                </p>
+              </div>
+              <div className="md:col-span-5 h-44 md:h-auto">
+                <img
+                  src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"
+                  alt="Muş Panorama"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            <div className="p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-stretch">
+              <div className="lg:col-span-4 space-y-4 flex flex-col justify-between">
+                <div className="space-y-4 text-sm">
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#16A34A] flex items-center justify-center shrink-0">
+                      <MapPin size={18} />
+                    </div>
+                    <div>
+                      <p className="font-bold text-[#0D3B66] text-xs">Adres</p>
+                      <p className="text-slate-700 font-medium text-xs mt-0.5">Muş, Türkiye</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#1D63B8] flex items-center justify-center shrink-0">
+                      <Phone size={18} />
+                    </div>
+                    <div>
+                      <p className="font-bold text-[#0D3B66] text-xs">Telefon</p>
+                      <a href="tel:+905464010592" className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">
+                        +90 546 401 05 92
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#1D63B8] flex items-center justify-center shrink-0">
+                      <Mail size={18} />
+                    </div>
+                    <div>
+                      <p className="font-bold text-[#0D3B66] text-xs">E-posta</p>
+                      <a href="mailto:veysiozzz@gmail.com" className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">
+                        veysiozzz@gmail.com
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#16A34A] flex items-center justify-center shrink-0">
+                      <Globe size={18} />
+                    </div>
+                    <div>
+                      <p className="font-bold text-[#0D3B66] text-xs">Web Sitesi</p>
+                      <p className="text-slate-500 text-xs mt-0.5">genclik-atlasi.vercel.app</p>
+                    </div>
                   </div>
                 </div>
 
-                <textarea
-                  rows={3}
-                  placeholder="Kısaca kendinden ve dernekte neler yapmak istediğinden bahseder misin?"
-                  value={volMotivation}
-                  onChange={(e) => setVolMotivation(e.target.value)}
-                  className="w-full border border-slate-300 focus:border-orange-500 focus:outline-none rounded-xl p-3 text-sm"
-                />
-
-                <label className="flex items-start gap-2 text-xs text-slate-600">
-                  <input type="checkbox" required className="mt-0.5 accent-orange-500" />
-                  <span>
-                    6698 sayılı KVKK kapsamında kişisel verilerimin dernek gönüllülük süreçleri için işlenmesini onaylıyorum.
-                  </span>
-                </label>
-
-                <button
-                  type="submit"
-                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-xl text-sm shadow-sm transition"
-                >
-                  Gönüllü Başvurusunu Gönder
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Sıkça Sorulan Sorular (SSS) */}
-      <section id="sss" className="max-w-3xl mx-auto pb-20 px-4 space-y-6">
-        <div className="text-center">
-          <span className="text-xs font-bold uppercase tracking-wider text-orange-600">
-            Merak Edilenler
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-            Sıkça Sorulan Sorular
-          </h2>
-        </div>
-
-        <div className="space-y-3">
-          {FAQS.map((item, idx) => (
-            <div
-              key={idx}
-              className="bg-white border border-slate-200 rounded-2xl overflow-hidden"
-            >
-              <button
-                onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className="w-full px-6 py-4 text-left flex justify-between items-center gap-4 font-semibold text-sm text-slate-900 hover:bg-slate-50 transition"
-              >
-                <span>{item.q}</span>
-                <ChevronDown
-                  size={18}
-                  className={`text-slate-400 shrink-0 transition-transform ${
-                    openFaq === idx ? "rotate-180 text-orange-500" : ""
-                  }`}
-                />
-              </button>
-              {openFaq === idx && (
-                <div className="px-6 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
-                  {item.a}
+                <div className="pt-4 border-t border-slate-100">
+                  <p className="text-xs font-bold text-[#0D3B66] mb-2">Bizi Takip Edin</p>
+                  <div className="flex items-center gap-2 text-xs font-bold text-white">
+                    <span className="px-2.5 py-1.5 rounded-lg bg-red-600">YouTube</span>
+                    <span className="px-2.5 py-1.5 rounded-lg bg-pink-600">Instagram</span>
+                    <span className="px-2.5 py-1.5 rounded-lg bg-sky-700">LinkedIn</span>
+                  </div>
                 </div>
-              )}
+              </div>
+
+              <div className="lg:col-span-4 bg-slate-50/70 rounded-2xl border border-slate-200 p-5">
+                <h3 className="font-extrabold text-base text-[#0D3B66] mb-3 flex items-center gap-2">
+                  <Send size={16} className="text-[#1D63B8]" /> Bize Mesaj Gönder
+                </h3>
+
+                {contactSent ? (
+                  <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-1.5">
+                    <CheckCircle2 size={32} className="mx-auto text-[#16A34A]" />
+                    <p className="font-bold text-sm text-emerald-900">Mesajınız Kaydedildi!</p>
+                    <p className="text-xs text-emerald-700">Yönetim ekibimiz en kısa sürede dönüş yapacaktır.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleContactSubmit} className="space-y-3">
+                    <input
+                      required
+                      placeholder="Ad Soyad *"
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
+                    />
+                    <input
+                      required
+                      type="email"
+                      placeholder="E-posta *"
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
+                    />
+                    <select
+                      value={contactSubject}
+                      onChange={(e) => setContactSubject(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
+                    >
+                      <option>Genel Bilgi & Proje Ortaklığı</option>
+                      <option>Gönüllülük Süreci</option>
+                      <option>Etkinlik & Eğitim Talebi</option>
+                    </select>
+                    <textarea
+                      required
+                      rows={3}
+                      placeholder="Mesajınız *"
+                      value={contactMessage}
+                      onChange={(e) => setContactMessage(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={contactSending}
+                      className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
+                    >
+                      <Send size={14} /> {contactSending ? "Gönderiliyor..." : "Gönder"}
+                    </button>
+                  </form>
+                )}
+              </div>
+
+              <div className="lg:col-span-4 flex flex-col gap-3">
+                <div className="relative rounded-2xl overflow-hidden border border-slate-200 flex-1 min-h-[160px]">
+                  <img
+                    src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"
+                    alt="Muş / Türkiye"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute bottom-3 left-3 bg-[#0D3B66]/90 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+                    <MapPin size={14} className="text-emerald-400" /> Muş / Türkiye
+                  </div>
+                </div>
+                <div className="rounded-2xl overflow-hidden border border-slate-200 h-36">
+                  <iframe
+                    title="Muş Konum Haritası"
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=41.45%2C38.71%2C41.55%2C38.77&layer=mapnik&marker=38.7433%2C41.4910"
+                    className="w-full h-full border-0"
+                  />
+                </div>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Koyu Lacivert Kurumsal Footer */}
-      <footer className="bg-slate-900 text-slate-400 pt-12 pb-8 px-4">
-        <div className="max-w-6xl mx-auto grid sm:grid-cols-2 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800 text-sm">
-          <div className="sm:col-span-2 space-y-3">
-            <div className="flex items-center gap-2 font-bold text-white text-base">
-              <Compass size={22} className="text-orange-500" />
-              <span>Gençlik Atlası Derneği</span>
-            </div>
-            <p className="text-xs text-slate-400 max-w-md leading-relaxed">
-              Gençlerin teknoloji, sosyal sorumluluk, kültür-sanat ve doğa-spor alanlarında bir araya gelerek toplumsal fayda ürettiği açık sivil toplum platformu.
-            </p>
           </div>
+        </section>
+      )}
 
-          <div className="space-y-2">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-white">Platform</h4>
-            <ul className="space-y-1.5 text-xs text-slate-400">
-              <li><a href="#anasayfa" className="hover:text-orange-400">Anasayfa</a></li>
-              <li><a href="#etkinlikler" className="hover:text-orange-400">Yaklaşan Etkinlikler</a></li>
-              <li><a href="#galeri" className="hover:text-orange-400">Galeri</a></li>
-              <li><a href="#katil" className="hover:text-orange-400">Gönüllü Başvurusu</a></li>
-            </ul>
+      <footer className="bg-[#0D3B66] text-slate-200 py-8 px-4 text-xs">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div className="flex items-center gap-2 font-bold text-white text-sm">
+            <Building2 size={18} className="text-emerald-400" />
+            <span>Gençlik Atlası Derneği — Gençlerle Kültürel Yolculuk</span>
           </div>
-
-          <div className="space-y-2">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-white">Kurumsal</h4>
-            <ul className="space-y-1.5 text-xs text-slate-400">
-              <li><a href="#istatistikler" className="hover:text-orange-400">Açık Veri İstatistikleri</a></li>
-              <li><a href="#sss" className="hover:text-orange-400">Sıkça Sorulan Sorular</a></li>
-              <li><a href="/login" className="hover:text-orange-400">Yönetim Girişi</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} Gençlik Atlası Derneği. Tüm hakları saklıdır.</p>
-          <p>KVKK Aydınlatma • Gizlilik Politikası • Kullanım Koşulları</p>
+          <p className="text-slate-300">
+            © {new Date().getFullYear()} Gençlik Atlası Derneği • Muş, Türkiye
+          </p>
         </div>
       </footer>
 
-      {/* Etkinlik Kayıt Modalı */}
       {selectedEventForModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 space-y-4 relative">
@@ -1108,7 +954,7 @@ export default function HomePage() {
               <X size={20} />
             </button>
             <div>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700">
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
                 {selectedEventForModal.route_category}
               </span>
               <h3 className="font-bold text-lg text-slate-900 mt-2">
@@ -1122,9 +968,8 @@ export default function HomePage() {
 
             {regSuccess ? (
               <div className="p-5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-medium text-center space-y-1">
-                <CheckCircle2 className="mx-auto text-emerald-600 mb-1" size={32} />
+                <CheckCircle2 className="mx-auto text-[#16A34A] mb-1" size={32} />
                 <p>Kaydınız başarıyla oluşturuldu!</p>
-                <p className="text-xs text-emerald-600">Etkinlikte görüşmek üzere.</p>
               </div>
             ) : (
               <form onSubmit={handleEventRegister} className="space-y-3">
@@ -1133,7 +978,7 @@ export default function HomePage() {
                   placeholder="Adınız Soyadınız"
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  className="w-full border border-slate-300 focus:border-orange-500 focus:outline-none rounded-xl p-2.5 text-sm"
+                  className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <input
                   required
@@ -1141,7 +986,7 @@ export default function HomePage() {
                   placeholder="E-posta Adresiniz"
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  className="w-full border border-slate-300 focus:border-orange-500 focus:outline-none rounded-xl p-2.5 text-sm"
+                  className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <input
                   required
@@ -1149,23 +994,21 @@ export default function HomePage() {
                   placeholder="Telefon Numaranız"
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
-                  className="w-full border border-slate-300 focus:border-orange-500 focus:outline-none rounded-xl p-2.5 text-sm"
+                  className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <input
                   placeholder="Okul / Bölüm veya Meslek (Opsiyonel)"
                   value={regSchool}
                   onChange={(e) => setRegSchool(e.target.value)}
-                  className="w-full border border-slate-300 focus:border-orange-500 focus:outline-none rounded-xl p-2.5 text-sm"
+                  className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <label className="flex items-start gap-2 text-xs text-slate-600">
-                  <input type="checkbox" required className="mt-0.5 accent-orange-500" />
-                  <span>
-                    KVKK Aydınlatma Metni kapsamında etkinlik kaydımın oluşturulmasını onaylıyorum.
-                  </span>
+                  <input type="checkbox" required className="mt-0.5 accent-[#16A34A]" />
+                  <span>KVKK kapsamında etkinlik kaydımın oluşturulmasını onaylıyorum.</span>
                 </label>
                 <button
                   type="submit"
-                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 rounded-xl text-sm transition"
+                  className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-sm transition"
                 >
                   Kaydı Tamamla
                 </button>
@@ -1175,7 +1018,6 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Galeri Büyük Görsel (Lightbox) Modalı */}
       {selectedImageForLightbox && (
         <div
           onClick={() => setSelectedImageForLightbox(null)}
@@ -1183,11 +1025,11 @@ export default function HomePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl relative"
+            className="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl relative"
           >
             <button
               onClick={() => setSelectedImageForLightbox(null)}
-              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-slate-950/70 text-white hover:bg-orange-500 flex items-center justify-center transition"
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#0D3B66] text-white flex items-center justify-center"
             >
               <X size={18} />
             </button>
@@ -1196,14 +1038,16 @@ export default function HomePage() {
               alt={selectedImageForLightbox.title}
               className="w-full max-h-[70vh] object-cover"
             />
-            <div className="p-4 flex items-center justify-between text-white">
+            <div className="p-4 flex items-center justify-between">
               <div>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-500 text-white">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#16A34A] text-white">
                   {selectedImageForLightbox.category}
                 </span>
-                <h3 className="font-bold text-base mt-1.5">{selectedImageForLightbox.title}</h3>
+                <h3 className="font-bold text-base text-[#0D3B66] mt-1">
+                  {selectedImageForLightbox.title}
+                </h3>
               </div>
-              <span className="text-xs text-slate-400">{selectedImageForLightbox.date}</span>
+              <span className="text-xs text-slate-500">{selectedImageForLightbox.date}</span>
             </div>
           </div>
         </div>
