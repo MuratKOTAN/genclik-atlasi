@@ -24,13 +24,23 @@ import {
   ShieldCheck,
   MapPin,
   Phone,
-  Globe
+  Globe,
+  Video,
+  Play
 } from "lucide-react";
+
+function getYoutubeEmbed(url: string) {
+  if (!url) return null;
+  const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+  const match = url.match(regExp);
+  return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+}
 
 export default function AdminPage() {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const bannerInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"dashboard" | "events" | "gallery" | "volunteers" | "registrations" | "messages" | "announcements" | "settings" | "account">("dashboard");
 
@@ -41,7 +51,7 @@ export default function AdminPage() {
   const [messages, setMessages] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
 
-  // Hesap & Giriş Bilgileri State'leri
+  // Hesap & Giriş Bilgileri
   const [currentUserEmail, setCurrentUserEmail] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -49,8 +59,11 @@ export default function AdminPage() {
   const [updatingEmail, setUpdatingEmail] = useState(false);
   const [updatingPassword, setUpdatingPassword] = useState(false);
 
-  // Site Ayarları, Logo & İletişim State'leri
+  // Site Ayarları, Logo, Kapak & İletişim
   const [siteLogo, setSiteLogo] = useState<string>("");
+  const [galleryBannerUrl, setGalleryBannerUrl] = useState<string>("");
+  const [bannerFile, setBannerFile] = useState<File | null>(null);
+  const [bannerPreview, setBannerPreview] = useState<string | null>(null);
   const [orgName, setOrgName] = useState("GENÇLİK ATLASI DERNEĞİ");
   const [orgSlogan, setOrgSlogan] = useState("Gençlerle Kültürel Yolculuk");
   const [contactAddress, setContactAddress] = useState("Muş, Türkiye");
@@ -74,11 +87,13 @@ export default function AdminPage() {
   const [coverImageUrl, setCoverImageUrl] = useState("");
   const [isPast, setIsPast] = useState(false);
 
-  // Galeri State'leri
+  // Galeri (Fotoğraf & Video) State'leri
+  const [galMediaType, setGalMediaType] = useState<"image" | "video">("image");
   const [galTitle, setGalTitle] = useState("");
   const [galCategory, setGalCategory] = useState("Teknoloji & İnovasyon");
   const [galDateLabel, setGalDateLabel] = useState("");
   const [galImageUrl, setGalImageUrl] = useState("");
+  const [galVideoUrl, setGalVideoUrl] = useState("");
   const [galFile, setGalFile] = useState<File | null>(null);
   const [galPreview, setGalPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -120,6 +135,7 @@ export default function AdminPage() {
     if (annData) setAnnouncements(annData);
     if (setData) {
       setSiteLogo(setData.logo_url || "");
+      setGalleryBannerUrl(setData.gallery_banner_url || "");
       setOrgName(setData.org_name || "GENÇLİK ATLASI DERNEĞİ");
       setOrgSlogan(setData.org_slogan || "Gençlerle Kültürel Yolculuk");
       setContactAddress(setData.contact_address || "Muş, Türkiye");
@@ -163,7 +179,7 @@ export default function AdminPage() {
     if (!error) {
       setNewPassword("");
       setConfirmPassword("");
-      alert("Yönetici şifreniz başarıyla güncellendi! Bir sonraki girişinizde yeni şifrenizi kullanabilirsiniz.");
+      alert("Yönetici şifreniz başarıyla güncellendi!");
     } else {
       alert("Şifre güncellenemedi: " + error.message);
     }
@@ -172,15 +188,20 @@ export default function AdminPage() {
   const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
     setLogoFile(file);
-    if (file) {
-      setLogoPreview(URL.createObjectURL(file));
-    }
+    if (file) setLogoPreview(URL.createObjectURL(file));
+  };
+
+  const handleBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setBannerFile(file);
+    if (file) setBannerPreview(URL.createObjectURL(file));
   };
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingSettings(true);
     let finalLogoUrl = siteLogo;
+    let finalBannerUrl = galleryBannerUrl;
 
     if (logoFile) {
       const ext = logoFile.name.split(".").pop() || "png";
@@ -193,14 +214,29 @@ export default function AdminPage() {
         setSavingSettings(false);
         return alert("Logo yükleme hatası: " + uploadError.message);
       }
-
       const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
       finalLogoUrl = publicData.publicUrl;
+    }
+
+    if (bannerFile) {
+      const ext = bannerFile.name.split(".").pop() || "jpg";
+      const fileName = `gallery-banner-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(fileName, bannerFile, { cacheControl: "3600", upsert: true });
+
+      if (uploadError) {
+        setSavingSettings(false);
+        return alert("Galeri kapak yükleme hatası: " + uploadError.message);
+      }
+      const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+      finalBannerUrl = publicData.publicUrl;
     }
 
     const { error } = await supabase.from("site_settings").upsert({
       id: 1,
       logo_url: finalLogoUrl,
+      gallery_banner_url: finalBannerUrl,
       org_name: orgName,
       org_slogan: orgSlogan,
       contact_address: contactAddress,
@@ -217,9 +253,12 @@ export default function AdminPage() {
 
     if (!error) {
       setSiteLogo(finalLogoUrl);
+      setGalleryBannerUrl(finalBannerUrl);
       setLogoFile(null);
       setLogoPreview(null);
-      alert("Logo, kurumsal bilgiler ve iletişim ayarları başarıyla güncellendi!");
+      setBannerFile(null);
+      setBannerPreview(null);
+      alert("Tüm site, logo ve iletişim ayarları başarıyla kaydedildi!");
     } else {
       alert("Kayıt hatası: " + error.message);
     }
@@ -267,26 +306,57 @@ export default function AdminPage() {
     e.preventDefault();
     setUploading(true);
     let finalImageUrl = galImageUrl.trim();
+    let finalVideoUrl = galVideoUrl.trim();
 
-    if (galFile) {
-      const ext = galFile.name.split(".").pop() || "jpg";
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
-      const { error: uploadError } = await supabase.storage
-        .from("gallery")
-        .upload(fileName, galFile, { cacheControl: "3600", upsert: false });
+    if (galMediaType === "image") {
+      if (galFile) {
+        const ext = galFile.name.split(".").pop() || "jpg";
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("gallery")
+          .upload(fileName, galFile, { cacheControl: "3600", upsert: false });
 
-      if (uploadError) {
-        setUploading(false);
-        return alert("Dosya yükleme hatası: " + uploadError.message);
+        if (uploadError) {
+          setUploading(false);
+          return alert("Fotoğraf yükleme hatası: " + uploadError.message);
+        }
+        const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+        finalImageUrl = publicData.publicUrl;
       }
 
-      const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
-      finalImageUrl = publicData.publicUrl;
-    }
+      if (!finalImageUrl) {
+        setUploading(false);
+        return alert("Lütfen bilgisayarınızdan bir fotoğraf seçin veya resim URL'si girin.");
+      }
+    } else {
+      // Video yükleme veya YouTube linki
+      if (galFile) {
+        const ext = galFile.name.split(".").pop() || "mp4";
+        const fileName = `video-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
+        const { error: uploadError } = await supabase.storage
+          .from("gallery")
+          .upload(fileName, galFile, { cacheControl: "3600", upsert: false });
 
-    if (!finalImageUrl) {
-      setUploading(false);
-      return alert("Lütfen bilgisayarınızdan bir fotoğraf seçin veya doğrudan görsel URL'si girin.");
+        if (uploadError) {
+          setUploading(false);
+          return alert("Video yükleme hatası: " + uploadError.message);
+        }
+        const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+        finalVideoUrl = publicData.publicUrl;
+      }
+
+      if (!finalVideoUrl) {
+        setUploading(false);
+        return alert("Lütfen YouTube video bağlantısı yapıştırın veya bilgisayarınızdan bir video (.mp4) seçin.");
+      }
+
+      // YouTube videosu ise otomatik küçük resim (thumbnail) oluştur
+      const ytMatch = finalVideoUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch && !finalImageUrl) {
+        finalImageUrl = `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`;
+      } else if (!finalImageUrl) {
+        finalImageUrl = "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=900&q=80";
+      }
     }
 
     const { error } = await supabase.from("gallery").insert([{
@@ -294,6 +364,8 @@ export default function AdminPage() {
       category: galCategory,
       date_label: galDateLabel || new Date().toLocaleDateString("tr-TR"),
       image_url: finalImageUrl,
+      media_type: galMediaType,
+      video_url: galMediaType === "video" ? finalVideoUrl : null
     }]);
 
     setUploading(false);
@@ -302,18 +374,19 @@ export default function AdminPage() {
       setGalTitle("");
       setGalDateLabel("");
       setGalImageUrl("");
+      setGalVideoUrl("");
       setGalFile(null);
       setGalPreview(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       fetchAllData();
-      alert("Fotoğraf galeriye başarıyla eklendi!");
+      alert(galMediaType === "video" ? "Video galeriye başarıyla eklendi!" : "Fotoğraf galeriye başarıyla eklendi!");
     } else {
       alert("Kayıt hatası: " + error.message);
     }
   };
 
   const handleDeleteGallery = async (id: string) => {
-    if (!confirm("Bu fotoğrafı galeriden kaldırmak istediğinize emin misiniz?")) return;
+    if (!confirm("Bu içeriği galeriden kaldırmak istediğinize emin misiniz?")) return;
     await supabase.from("gallery").delete().eq("id", id);
     fetchAllData();
   };
@@ -426,7 +499,7 @@ export default function AdminPage() {
                 activeTab === "gallery" ? "bg-[#1D63B8] text-white shadow-xs" : "text-sky-100 hover:bg-white/10"
               }`}
             >
-              <ImageIcon size={16} /> Galeri Yönetimi ({gallery.length})
+              <ImageIcon size={16} /> Fotoğraf & Video Galeri ({gallery.length})
             </button>
             <button
               onClick={() => setActiveTab("announcements")}
@@ -487,7 +560,7 @@ export default function AdminPage() {
             <span>
               {activeTab === "dashboard" && "Ana Panel"}
               {activeTab === "events" && "Etkinlik Yönetimi"}
-              {activeTab === "gallery" && "Galeri Yönetimi"}
+              {activeTab === "gallery" && "Fotoğraf & Video Galeri Yönetimi"}
               {activeTab === "volunteers" && "Gönüllü Başvuruları"}
               {activeTab === "registrations" && "Etkinlik Kayıtları"}
               {activeTab === "announcements" && "Duyurular"}
@@ -498,7 +571,6 @@ export default function AdminPage() {
           </div>
           <button
             onClick={() => setActiveTab("account")}
-            title="Giriş bilgilerini düzenle"
             className="flex items-center gap-2.5 bg-slate-100 hover:bg-slate-200/80 px-3.5 py-1.5 rounded-full border border-slate-200 transition"
           >
             <div className="w-7 h-7 rounded-full bg-[#0D3B66] text-white flex items-center justify-center text-xs font-bold">
@@ -512,7 +584,7 @@ export default function AdminPage() {
         </header>
 
         <main className="p-6 max-w-6xl w-full mx-auto space-y-6">
-          {/* Hesap & Giriş Ayarları Sekmesi */}
+          {/* Hesap & Giriş Ayarları */}
           {activeTab === "account" && (
             <div className="grid md:grid-cols-2 gap-6">
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
@@ -531,15 +603,11 @@ export default function AdminPage() {
                     <input
                       required
                       type="email"
-                      placeholder="ornek@genclikatlasi.org"
                       value={newEmail}
                       onChange={(e) => setNewEmail(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:border-[#1D63B8] focus:outline-none"
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                     />
                   </div>
-                  <p className="text-[11px] text-slate-500 bg-sky-50 border border-sky-100 rounded-xl p-2.5">
-                    Güvenlik gereği yeni e-posta adresinize gönderilecek doğrulama bağlantısına tıkladığınızda adresiniz güncellenir.
-                  </p>
                   <button
                     type="submit"
                     disabled={updatingEmail}
@@ -556,7 +624,7 @@ export default function AdminPage() {
                     <ShieldCheck size={18} className="text-[#16A34A]" /> Yönetici Şifresini Değiştir
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
-                    Yönetim paneli giriş şifrenizi buradan anında yenileyebilirsiniz.
+                    Yönetim paneli giriş şifrenizi yenileyin.
                   </p>
                 </div>
 
@@ -570,7 +638,7 @@ export default function AdminPage() {
                       placeholder="••••••••"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:border-[#16A34A] focus:outline-none"
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                     />
                   </div>
                   <div>
@@ -582,7 +650,7 @@ export default function AdminPage() {
                       placeholder="••••••••"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:border-[#16A34A] focus:outline-none"
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                     />
                   </div>
                   <button
@@ -600,103 +668,67 @@ export default function AdminPage() {
           {/* Logo, İletişim & Site Ayarları */}
           {activeTab === "settings" && (
             <form onSubmit={handleSaveSettings} className="grid lg:grid-cols-2 gap-6 items-start">
-              {/* Sol Kart: Logo & Kurumsal Kimlik */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
-                <div>
-                  <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
-                    <Settings size={18} className="text-[#16A34A]" /> Dernek Logosu & Kurumsal Başlık
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Logo, dernek adı ve sloganı güncelleyin.
-                  </p>
-                </div>
+                <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
+                  <Settings size={18} className="text-[#16A34A]" /> Dernek Logosu, Galeri Kapak Görseli & Başlık
+                </h2>
 
-                <div
-                  onClick={() => logoInputRef.current?.click()}
-                  className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] hover:bg-emerald-50/40 rounded-2xl p-5 text-center cursor-pointer transition bg-slate-50 space-y-2"
-                >
-                  <input
-                    ref={logoInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoFileChange}
-                    className="hidden"
-                  />
-                  {logoPreview || siteLogo ? (
-                    <div className="space-y-2">
-                      <img
-                        src={logoPreview || siteLogo}
-                        alt="Dernek Logosu"
-                        className="w-28 h-28 object-contain mx-auto rounded-2xl bg-white p-2 border shadow-xs"
-                      />
-                      <p className="text-xs font-bold text-[#1D63B8]">
-                        Logoyu değiştirmek için buraya tıklayın
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="w-11 h-11 rounded-full bg-sky-100 text-[#1D63B8] flex items-center justify-center mx-auto">
-                        <Upload size={20} />
-                      </div>
-                      <p className="text-xs font-bold text-slate-700">Bilgisayardan Dernek Logosunu Seç</p>
-                    </>
-                  )}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div
+                    onClick={() => logoInputRef.current?.click()}
+                    className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50 space-y-2"
+                  >
+                    <input ref={logoInputRef} type="file" accept="image/*" onChange={handleLogoFileChange} className="hidden" />
+                    {logoPreview || siteLogo ? (
+                      <img src={logoPreview || siteLogo} alt="Logo" className="w-20 h-20 object-contain mx-auto rounded-xl bg-white p-1 border" />
+                    ) : (
+                      <Upload size={20} className="mx-auto text-[#1D63B8]" />
+                    )}
+                    <p className="text-[11px] font-bold text-[#0D3B66]">Dernek Logosunu Değiştir</p>
+                  </div>
+
+                  <div
+                    onClick={() => bannerInputRef.current?.click()}
+                    className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] rounded-2xl p-4 text-center cursor-pointer transition bg-slate-50 space-y-2"
+                  >
+                    <input ref={bannerInputRef} type="file" accept="image/*" onChange={handleBannerFileChange} className="hidden" />
+                    {bannerPreview || galleryBannerUrl ? (
+                      <img src={bannerPreview || galleryBannerUrl} alt="Galeri Kapağı" className="w-full h-20 object-cover mx-auto rounded-xl border" />
+                    ) : (
+                      <Upload size={20} className="mx-auto text-[#1D63B8]" />
+                    )}
+                    <p className="text-[11px] font-bold text-[#0D3B66]">Galeri Kapak Görseli Seç</p>
+                  </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Dernek Adı</label>
-                  <input
-                    required
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
-                  />
+                  <input required value={orgName} onChange={(e) => setOrgName(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2.5 text-sm" />
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Slogan</label>
-                  <input
-                    required
-                    value={orgSlogan}
-                    onChange={(e) => setOrgSlogan(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
-                  />
+                  <input required value={orgSlogan} onChange={(e) => setOrgSlogan(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2.5 text-sm" />
                 </div>
               </div>
 
-              {/* Sağ Kart: İletişim & Sosyal Medya Bilgileri */}
               <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
-                <div>
-                  <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
-                    <Phone size={18} className="text-[#1D63B8]" /> İletişim & Sosyal Medya Bilgileri
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Ana sayfadaki İletişim bölümünde görünen bilgileri düzenleyin.
-                  </p>
-                </div>
+                <h2 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2">
+                  <Phone size={18} className="text-[#1D63B8]" /> İletişim & Sosyal Medya Bilgileri
+                </h2>
 
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
                       <MapPin size={13} className="text-[#16A34A]" /> Adres
                     </label>
-                    <input
-                      required
-                      value={contactAddress}
-                      onChange={(e) => setContactAddress(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
-                    />
+                    <input required value={contactAddress} onChange={(e) => setContactAddress(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2.5 text-sm" />
                   </div>
                   <div>
                     <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
                       <Phone size={13} className="text-[#1D63B8]" /> Telefon
                     </label>
-                    <input
-                      required
-                      value={contactPhone}
-                      onChange={(e) => setContactPhone(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
-                    />
+                    <input required value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2.5 text-sm" />
                   </div>
                 </div>
 
@@ -705,46 +737,21 @@ export default function AdminPage() {
                     <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
                       <Mail size={13} className="text-[#1D63B8]" /> İletişim E-postası
                     </label>
-                    <input
-                      required
-                      type="email"
-                      value={contactEmail}
-                      onChange={(e) => setContactEmail(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
-                    />
+                    <input required type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2.5 text-sm" />
                   </div>
                   <div>
                     <label className="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
                       <Globe size={13} className="text-[#16A34A]" /> Web Sitesi
                     </label>
-                    <input
-                      value={contactWebsite}
-                      onChange={(e) => setContactWebsite(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
-                    />
+                    <input value={contactWebsite} onChange={(e) => setContactWebsite(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2.5 text-sm" />
                   </div>
                 </div>
 
                 <div className="pt-2 border-t border-slate-100 space-y-2.5">
                   <p className="text-xs font-bold text-[#0D3B66]">Sosyal Medya Bağlantıları (Opsiyonel)</p>
-                  <input
-                    placeholder="YouTube Kanal URL (https://youtube.com/...)"
-                    value={youtubeUrl}
-                    onChange={(e) => setYoutubeUrl(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
-                  />
-                  <input
-                    placeholder="Instagram Profil URL (https://instagram.com/...)"
-                    value={instagramUrl}
-                    onChange={(e) => setInstagramUrl(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
-                  />
-                  <input
-                    placeholder="LinkedIn Sayfa URL (https://linkedin.com/...)"
-                    value={linkedinUrl}
-                    onChange={(e) => setLinkedinUrl(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
-                  />
+                  <input placeholder="YouTube Kanal URL (https://youtube.com/...)" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2 text-xs" />
+                  <input placeholder="Instagram Profil URL (https://instagram.com/...)" value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2 text-xs" />
+                  <input placeholder="LinkedIn Sayfa URL (https://linkedin.com/...)" value={linkedinUrl} onChange={(e) => setLinkedinUrl(e.target.value)} className="w-full border border-slate-300 rounded-xl p-2 text-xs" />
                 </div>
 
                 <button
@@ -756,6 +763,191 @@ export default function AdminPage() {
                 </button>
               </div>
             </form>
+          )}
+
+          {/* Galeri (Fotoğraf & Video) Yönetimi */}
+          {activeTab === "gallery" && (
+            <div className="grid md:grid-cols-3 gap-6">
+              <form onSubmit={handleAddGallery} className="bg-white p-6 rounded-2xl shadow-2xs border space-y-4">
+                <h2 className="font-bold text-base text-[#0D3B66] flex items-center gap-2">
+                  <Plus size={18} className="text-[#16A34A]" /> Galeriye İçerik Ekle
+                </h2>
+
+                {/* Tür Seçici: Fotoğraf veya Video */}
+                <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGalMediaType("image");
+                      setGalFile(null);
+                      setGalPreview(null);
+                    }}
+                    className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition ${
+                      galMediaType === "image" ? "bg-[#1D63B8] text-white shadow-2xs" : "text-slate-600"
+                    }`}
+                  >
+                    <ImageIcon size={15} /> Fotoğraf
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGalMediaType("video");
+                      setGalFile(null);
+                      setGalPreview(null);
+                    }}
+                    className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition ${
+                      galMediaType === "video" ? "bg-[#16A34A] text-white shadow-2xs" : "text-slate-600"
+                    }`}
+                  >
+                    <Video size={15} /> Video
+                  </button>
+                </div>
+
+                <input
+                  required
+                  placeholder={galMediaType === "video" ? "Video Başlığı" : "Fotoğraf Başlığı"}
+                  value={galTitle}
+                  onChange={(e) => setGalTitle(e.target.value)}
+                  className="w-full border rounded-xl p-2.5 text-sm"
+                />
+
+                <select
+                  value={galCategory}
+                  onChange={(e) => setGalCategory(e.target.value)}
+                  className="w-full border rounded-xl p-2.5 text-sm"
+                >
+                  <option>Teknoloji & İnovasyon</option>
+                  <option>Sosyal Sorumluluk</option>
+                  <option>Kültür & Sanat</option>
+                  <option>Doğa & Spor</option>
+                </select>
+
+                <input
+                  placeholder="Tarih veya Kısa Alt Bilgi (Opsiyonel)"
+                  value={galDateLabel}
+                  onChange={(e) => setGalDateLabel(e.target.value)}
+                  className="w-full border rounded-xl p-2.5 text-sm"
+                />
+
+                {galMediaType === "image" ? (
+                  <>
+                    <div
+                      onClick={() => fileInputRef.current?.click()}
+                      className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] hover:bg-emerald-50/40 rounded-2xl p-4 text-center cursor-pointer transition space-y-2 bg-slate-50"
+                    >
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                      {galPreview ? (
+                        <div className="space-y-2">
+                          <img src={galPreview} alt="Önizleme" className="w-full h-32 object-cover rounded-xl mx-auto" />
+                          <p className="text-xs font-bold text-[#16A34A] flex items-center justify-center gap-1">
+                            <CheckCircle2 size={14} /> {galFile?.name}
+                          </p>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="w-10 h-10 rounded-full bg-sky-100 text-[#1D63B8] flex items-center justify-center mx-auto">
+                            <Upload size={18} />
+                          </div>
+                          <p className="text-xs font-bold text-slate-700">Bilgisayardan Fotoğraf Seçmek İçin Tıkla</p>
+                          <p className="text-[11px] text-slate-400">JPG, PNG veya WEBP</p>
+                        </>
+                      )}
+                    </div>
+
+                    <input
+                      placeholder="veya Doğrudan Resim URL (.jpg / .png)"
+                      value={galImageUrl}
+                      onChange={(e) => setGalImageUrl(e.target.value)}
+                      className="w-full border rounded-xl p-2.5 text-sm"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">YouTube Video Bağlantısı</label>
+                      <input
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        value={galVideoUrl}
+                        onChange={(e) => setGalVideoUrl(e.target.value)}
+                        className="w-full border border-emerald-300 rounded-xl p-2.5 text-sm"
+                      />
+                    </div>
+
+                    <div
+                      onClick={() => fileInputRef.current?.click()}
+                      className="border-2 border-dashed border-emerald-300 hover:border-[#16A34A] hover:bg-emerald-50/40 rounded-2xl p-4 text-center cursor-pointer transition space-y-1.5 bg-slate-50"
+                    >
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="video/mp4,video/webm,video/*"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                      <div className="w-9 h-9 rounded-full bg-emerald-100 text-[#16A34A] flex items-center justify-center mx-auto">
+                        <Video size={18} />
+                      </div>
+                      <p className="text-xs font-bold text-slate-700">
+                        {galFile ? galFile.name : "veya Bilgisayardan MP4 Video Seç"}
+                      </p>
+                      <p className="text-[10px] text-slate-400">MP4 / WebM formatı (Maks. 50MB)</p>
+                    </div>
+
+                    <input
+                      placeholder="Video Kapak Görseli URL (Opsiyonel)"
+                      value={galImageUrl}
+                      onChange={(e) => setGalImageUrl(e.target.value)}
+                      className="w-full border rounded-xl p-2.5 text-xs"
+                    />
+                  </>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={uploading}
+                  className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition"
+                >
+                  {uploading ? "Yükleniyor..." : galMediaType === "video" ? "Videoyu Galeriye Ekle" : "Fotoğrafı Galeriye Ekle"}
+                </button>
+              </form>
+
+              {/* Galeri Listesi (Fotoğraf + Video Önizleme) */}
+              <div className="md:col-span-2 grid sm:grid-cols-2 gap-4">
+                {gallery.map((item) => (
+                  <div key={item.id} className="bg-white rounded-2xl border overflow-hidden shadow-2xs flex flex-col justify-between">
+                    <div className="relative">
+                      <img src={item.image_url} alt={item.title} className="w-full h-40 object-cover" />
+                      {item.media_type === "video" && (
+                        <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow">
+                          <Play size={11} fill="white" /> Video
+                        </span>
+                      )}
+                      <div className="p-3.5 space-y-1">
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#0D3B66]">
+                          {item.category}
+                        </span>
+                        <h3 className="font-bold text-sm text-slate-900 mt-1">{item.title}</h3>
+                        <p className="text-xs text-slate-500">{item.date_label}</p>
+                      </div>
+                    </div>
+                    <div className="px-3.5 pb-3 flex justify-end">
+                      <button
+                        onClick={() => handleDeleteGallery(item.id)}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-xl"
+                      >
+                        <Trash2 size={14} /> Kaldır
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Ana Panel Özeti */}
@@ -803,71 +995,19 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="grid lg:grid-cols-2 gap-6">
-                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
-                  <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                    <h3 className="font-bold text-sm text-[#0D3B66] flex items-center gap-2">
-                      <Calendar size={16} className="text-[#16A34A]" /> Yaklaşan Etkinlikler
-                    </h3>
-                    <button onClick={() => setActiveTab("events")} className="text-xs font-bold text-[#1D63B8] hover:underline">
-                      Tümü
-                    </button>
-                  </div>
-                  <div className="space-y-2.5">
-                    {events.slice(0, 4).map((ev) => (
-                      <div key={ev.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <div className="flex items-center gap-3">
-                          <div className="bg-[#16A34A] text-white rounded-xl px-2.5 py-1.5 text-center leading-tight shrink-0">
-                            <span className="block text-xs font-extrabold">
-                              {new Date(ev.event_date).getDate()}
-                            </span>
-                            <span className="text-[10px] uppercase">
-                              {new Date(ev.event_date).toLocaleString("tr-TR", { month: "short" })}
-                            </span>
-                          </div>
-                          <div>
-                            <p className="font-bold text-xs text-slate-900">{ev.title}</p>
-                            <p className="text-[11px] text-slate-500">{ev.location}</p>
-                          </div>
-                        </div>
-                        <span className="text-xs font-bold text-slate-600">{ev.quota} Kişi</span>
-                      </div>
-                    ))}
-                    {events.length === 0 && <p className="text-xs text-slate-400">Henüz etkinlik yok.</p>}
-                  </div>
-                </div>
-
-                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
-                  <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                    <h3 className="font-bold text-sm text-[#0D3B66] flex items-center gap-2">
-                      <Users size={16} className="text-[#1D63B8]" /> Son Başvurular
-                    </h3>
-                    <button onClick={() => setActiveTab("volunteers")} className="text-xs font-bold text-[#1D63B8] hover:underline">
-                      Tümü
-                    </button>
-                  </div>
-                  <div className="space-y-2.5">
-                    {volunteers.slice(0, 4).map((v) => (
-                      <div key={v.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <div>
-                          <p className="font-bold text-xs text-slate-900">{v.full_name} — Gönüllü</p>
-                          <p className="text-[11px] text-slate-500">
-                            {Array.isArray(v.selected_routes) ? v.selected_routes.join(", ") : v.selected_routes}
-                          </p>
-                        </div>
-                        <span className="text-[11px] text-slate-400">
-                          {new Date(v.created_at).toLocaleDateString("tr-TR")}
-                        </span>
-                      </div>
-                    ))}
-                    {volunteers.length === 0 && <p className="text-xs text-slate-400">Henüz başvuru yok.</p>}
-                  </div>
-                </div>
-              </div>
-
               <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
                 <h3 className="font-bold text-sm text-[#0D3B66]">Hızlı İşlemler</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <button
+                    onClick={() => setActiveTab("gallery")}
+                    className="p-3.5 rounded-2xl border border-sky-200 bg-sky-50/40 hover:border-[#1D63B8] flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-sky-100 text-[#1D63B8] flex items-center justify-center">
+                      <Video size={20} />
+                    </div>
+                    Fotoğraf & Video Ekle
+                  </button>
+
                   <button
                     onClick={() => setActiveTab("settings")}
                     className="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/40 hover:border-[#16A34A] flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
@@ -880,7 +1020,7 @@ export default function AdminPage() {
 
                   <button
                     onClick={() => setActiveTab("events")}
-                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#16A34A] hover:bg-emerald-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#16A34A] flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
                     <div className="w-10 h-10 rounded-xl bg-emerald-100 text-[#16A34A] flex items-center justify-center">
                       <Plus size={20} />
@@ -890,7 +1030,7 @@ export default function AdminPage() {
 
                   <button
                     onClick={() => setActiveTab("volunteers")}
-                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#1D63B8] hover:bg-sky-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#1D63B8] flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
                     <div className="w-10 h-10 rounded-xl bg-sky-100 text-[#1D63B8] flex items-center justify-center">
                       <Users size={20} />
@@ -899,18 +1039,8 @@ export default function AdminPage() {
                   </button>
 
                   <button
-                    onClick={() => setActiveTab("gallery")}
-                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#1D63B8] hover:bg-sky-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-sky-100 text-[#1D63B8] flex items-center justify-center">
-                      <ImageIcon size={20} />
-                    </div>
-                    Galeriye Yükle
-                  </button>
-
-                  <button
                     onClick={() => setActiveTab("announcements")}
-                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
+                    className="p-3.5 rounded-2xl border border-slate-200 hover:border-amber-400 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
                     <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
                       <Megaphone size={20} />
@@ -982,109 +1112,6 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* Galeri Yönetimi */}
-          {activeTab === "gallery" && (
-            <div className="grid md:grid-cols-3 gap-6">
-              <form onSubmit={handleAddGallery} className="bg-white p-6 rounded-2xl shadow-2xs border space-y-4">
-                <h2 className="font-bold text-base text-[#0D3B66] flex items-center gap-2">
-                  <Plus size={18} className="text-[#16A34A]" /> Galeriye Fotoğraf Ekle
-                </h2>
-                <input
-                  required
-                  placeholder="Fotoğraf Başlığı"
-                  value={galTitle}
-                  onChange={(e) => setGalTitle(e.target.value)}
-                  className="w-full border rounded-xl p-2.5 text-sm"
-                />
-                <select
-                  value={galCategory}
-                  onChange={(e) => setGalCategory(e.target.value)}
-                  className="w-full border rounded-xl p-2.5 text-sm"
-                >
-                  <option>Teknoloji & İnovasyon</option>
-                  <option>Sosyal Sorumluluk</option>
-                  <option>Kültür & Sanat</option>
-                  <option>Doğa & Spor</option>
-                </select>
-                <input
-                  placeholder="Tarih veya Kısa Alt Bilgi (Opsiyonel)"
-                  value={galDateLabel}
-                  onChange={(e) => setGalDateLabel(e.target.value)}
-                  className="w-full border rounded-xl p-2.5 text-sm"
-                />
-
-                <div
-                  onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-sky-300 hover:border-[#16A34A] hover:bg-emerald-50/40 rounded-2xl p-4 text-center cursor-pointer transition space-y-2 bg-slate-50"
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
-                  {galPreview ? (
-                    <div className="space-y-2">
-                      <img src={galPreview} alt="Önizleme" className="w-full h-32 object-cover rounded-xl mx-auto" />
-                      <p className="text-xs font-bold text-[#16A34A] flex items-center justify-center gap-1">
-                        <CheckCircle2 size={14} /> {galFile?.name}
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="w-10 h-10 rounded-full bg-sky-100 text-[#1D63B8] flex items-center justify-center mx-auto">
-                        <Upload size={18} />
-                      </div>
-                      <p className="text-xs font-bold text-slate-700">Bilgisayardan Fotoğraf Seçmek İçin Tıkla</p>
-                      <p className="text-[11px] text-slate-400">JPG, PNG veya WEBP</p>
-                    </>
-                  )}
-                </div>
-
-                <input
-                  placeholder="veya Doğrudan Resim URL (.jpg / .png)"
-                  value={galImageUrl}
-                  onChange={(e) => setGalImageUrl(e.target.value)}
-                  className="w-full border rounded-xl p-2.5 text-sm"
-                />
-
-                <button
-                  type="submit"
-                  disabled={uploading}
-                  className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition"
-                >
-                  {uploading ? "Yükleniyor..." : "Galeriye Ekle"}
-                </button>
-              </form>
-
-              <div className="md:col-span-2 grid sm:grid-cols-2 gap-4">
-                {gallery.map((item) => (
-                  <div key={item.id} className="bg-white rounded-2xl border overflow-hidden shadow-2xs flex flex-col justify-between">
-                    <div>
-                      <img src={item.image_url} alt={item.title} className="w-full h-40 object-cover" />
-                      <div className="p-3.5 space-y-1">
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-100 text-[#0D3B66]">
-                          {item.category}
-                        </span>
-                        <h3 className="font-bold text-sm text-slate-900 mt-1">{item.title}</h3>
-                        <p className="text-xs text-slate-500">{item.date_label}</p>
-                      </div>
-                    </div>
-                    <div className="px-3.5 pb-3 flex justify-end">
-                      <button
-                        onClick={() => handleDeleteGallery(item.id)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-xl"
-                      >
-                        <Trash2 size={14} /> Kaldır
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Duyurular Yönetimi */}
           {activeTab === "announcements" && (
             <div className="grid md:grid-cols-3 gap-6">
@@ -1092,21 +1119,8 @@ export default function AdminPage() {
                 <h2 className="font-bold text-base text-[#0D3B66] flex items-center gap-2">
                   <Megaphone size={18} className="text-[#16A34A]" /> Yeni Duyuru Yayınla
                 </h2>
-                <input
-                  required
-                  placeholder="Duyuru Başlığı"
-                  value={annTitle}
-                  onChange={(e) => setAnnTitle(e.target.value)}
-                  className="w-full border rounded-xl p-2.5 text-sm"
-                />
-                <textarea
-                  required
-                  rows={3}
-                  placeholder="Duyuru Metni"
-                  value={annContent}
-                  onChange={(e) => setAnnContent(e.target.value)}
-                  className="w-full border rounded-xl p-2.5 text-sm"
-                />
+                <input required placeholder="Duyuru Başlığı" value={annTitle} onChange={(e) => setAnnTitle(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" />
+                <textarea required rows={3} placeholder="Duyuru Metni" value={annContent} onChange={(e) => setAnnContent(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" />
                 <button type="submit" className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-sm">
                   Duyuruyu Yayınla
                 </button>

@@ -25,7 +25,8 @@ import {
   Building2,
   Sparkles,
   ChevronRight,
-  Megaphone
+  Megaphone,
+  Play
 } from "lucide-react";
 
 const VOLUNTEER_AREAS = [
@@ -50,27 +51,42 @@ const DEFAULT_GALLERY = [
     title: "Tarihi Miras ve Kültür Gezisi",
     category: "Kültür & Sanat",
     date: "Muş & Bölge Gezileri",
-    image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=80"
+    image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?auto=format&fit=crop&w=900&q=80",
+    media_type: "image",
+    video_url: null
   },
   {
     title: "Teknoloji ve Robotik Kodlama Atölyesi",
     category: "Teknoloji & İnovasyon",
     date: "Gençlik Atölyesi",
-    image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80"
+    image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80",
+    media_type: "image",
+    video_url: null
   },
   {
     title: "Doğa ve Kamp Buluşmaları",
     category: "Doğa & Spor",
     date: "Gençlik Kampı",
-    image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80"
+    image: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80",
+    media_type: "image",
+    video_url: null
   },
   {
     title: "Kültür, Müzik ve Sanat Günleri",
     category: "Kültür & Sanat",
     date: "Sahne & Sanat",
-    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80"
+    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80",
+    media_type: "image",
+    video_url: null
   }
 ];
+
+function getYoutubeEmbedUrl(url?: string | null) {
+  if (!url) return null;
+  const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+  const match = url.match(regExp);
+  return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=1` : null;
+}
 
 type SectionView = "all" | "galeri" | "gonullu" | "iletisim" | "etkinlikler";
 
@@ -81,6 +97,7 @@ export default function HomePage() {
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [siteSettings, setSiteSettings] = useState<any>({
     logo_url: "",
+    gallery_banner_url: "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80",
     org_name: "GENÇLİK ATLASI DERNEĞİ",
     org_slogan: "Gençlerle Kültürel Yolculuk",
     contact_address: "Muş, Türkiye",
@@ -154,7 +171,9 @@ export default function HomePage() {
     title: g.title,
     category: g.category,
     date: g.date_label || new Date(g.created_at).toLocaleDateString("tr-TR"),
-    image: g.image_url
+    image: g.image_url,
+    media_type: g.media_type || "image",
+    video_url: g.video_url || null
   }));
 
   const rawGallery = adminGalleryItems.length > 0 ? adminGalleryItems : DEFAULT_GALLERY;
@@ -251,6 +270,9 @@ export default function HomePage() {
   };
 
   const phoneHref = `tel:${String(siteSettings.contact_phone || "+905464010592").replace(/\s+/g, "")}`;
+  const embedVideoUrl = selectedImageForLightbox?.media_type === "video"
+    ? getYoutubeEmbedUrl(selectedImageForLightbox.video_url)
+    : null;
 
   return (
     <div id="anasayfa" className="min-h-screen bg-[#F3F6FA] text-slate-800 font-sans">
@@ -554,7 +576,7 @@ export default function HomePage() {
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
                 <img
-                  src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"
+                  src={siteSettings.gallery_banner_url || "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80"}
                   alt="Gençlik Çalışmaları"
                   className="w-full h-full object-cover"
                 />
@@ -592,9 +614,15 @@ export default function HomePage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0D3B66]/90 via-transparent to-transparent p-3.5 flex flex-col justify-between">
                       <div className="flex justify-end">
-                        <span className="w-7 h-7 rounded-full bg-white/90 text-[#0D3B66] flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                          <Maximize2 size={13} />
-                        </span>
+                        {item.media_type === "video" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-bold shadow">
+                            <Play size={11} fill="white" /> Video İzle
+                          </span>
+                        ) : (
+                          <span className="w-7 h-7 rounded-full bg-white/90 text-[#0D3B66] flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <Maximize2 size={13} />
+                          </span>
+                        )}
                       </div>
                       <div>
                         <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#16A34A] text-white mb-1">
@@ -1051,6 +1079,7 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Fotoğraf & Video Lightbox Modal */}
       {selectedImageForLightbox && (
         <div
           onClick={() => setSelectedImageForLightbox(null)}
@@ -1062,15 +1091,38 @@ export default function HomePage() {
           >
             <button
               onClick={() => setSelectedImageForLightbox(null)}
-              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#0D3B66] text-white flex items-center justify-center"
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#0D3B66] text-white flex items-center justify-center shadow"
             >
               <X size={18} />
             </button>
-            <img
-              src={selectedImageForLightbox.image}
-              alt={selectedImageForLightbox.title}
-              className="w-full max-h-[70vh] object-cover"
-            />
+
+            {selectedImageForLightbox.media_type === "video" && selectedImageForLightbox.video_url ? (
+              embedVideoUrl ? (
+                <div className="aspect-video w-full bg-black">
+                  <iframe
+                    src={embedVideoUrl}
+                    title={selectedImageForLightbox.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full border-0"
+                  />
+                </div>
+              ) : (
+                <video
+                  src={selectedImageForLightbox.video_url}
+                  controls
+                  autoPlay
+                  className="w-full max-h-[70vh] bg-black"
+                />
+              )
+            ) : (
+              <img
+                src={selectedImageForLightbox.image}
+                alt={selectedImageForLightbox.title}
+                className="w-full max-h-[70vh] object-cover"
+              />
+            )}
+
             <div className="p-4 flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#16A34A] text-white">
