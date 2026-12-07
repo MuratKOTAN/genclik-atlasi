@@ -1108,12 +1108,25 @@ export default function HomePage() {
                   />
                 </div>
               ) : (
-                <video
-                  src={selectedImageForLightbox.video_url}
-                  controls
-                  autoPlay
-                  className="w-full max-h-[70vh] bg-black"
-                />
+                <div className="bg-black flex flex-col items-center">
+                  <video
+                    src={selectedImageForLightbox.video_url}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full max-h-[65vh] bg-black"
+                  >
+                    <source src={selectedImageForLightbox.video_url} type="video/mp4" />
+                  </video>
+                  <a
+                    href={selectedImageForLightbox.video_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[11px] text-sky-300 hover:underline py-2"
+                  >
+                    Video tarayıcıda oynamıyorsa doğrudan açmak / indirmek için tıklayın
+                  </a>
+                </div>
               )
             ) : (
               <img
@@ -1140,3 +1153,4 @@ export default function HomePage() {
     </div>
   );
 }
+

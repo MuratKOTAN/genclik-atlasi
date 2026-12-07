@@ -314,7 +314,7 @@ export default function AdminPage() {
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
         const { error: uploadError } = await supabase.storage
           .from("gallery")
-          .upload(fileName, galFile, { cacheControl: "3600", upsert: false });
+          .upload(fileName, galFile, { cacheControl: "3600", contentType: galFile.type || "video/mp4", upsert: false });
 
         if (uploadError) {
           setUploading(false);
@@ -335,7 +335,7 @@ export default function AdminPage() {
         const fileName = `video-${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${ext}`;
         const { error: uploadError } = await supabase.storage
           .from("gallery")
-          .upload(fileName, galFile, { cacheControl: "3600", upsert: false });
+          .upload(fileName, galFile, { cacheControl: "3600", contentType: galFile.type || "video/mp4", upsert: false });
 
         if (uploadError) {
           setUploading(false);
@@ -1243,3 +1243,4 @@ export default function AdminPage() {
     </div>
   );
 }
+
