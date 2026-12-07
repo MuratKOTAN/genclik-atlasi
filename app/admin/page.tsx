@@ -237,9 +237,7 @@ export default function AdminPage() {
       <aside className="w-full md:w-64 bg-[#0D3B66] text-white flex flex-col justify-between shrink-0">
         <div>
           <div className="p-5 border-b border-white/10 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center border border-emerald-400/50">
-              <Compass size={22} className="text-emerald-300" />
-            </div>
+            <img src="/logo.png" alt="Gençlik Atlası" className="w-11 h-11 object-contain rounded-xl bg-white p-0.5 shrink-0" />
             <div>
               <h1 className="font-extrabold text-sm leading-tight">Gençlik Atlası Derneği</h1>
               <p className="text-[11px] text-sky-200">Yönetim Paneli</p>
@@ -823,3 +821,4 @@ export default function AdminPage() {
     </div>
   );
 }
+

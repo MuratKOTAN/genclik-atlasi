@@ -278,9 +278,7 @@ export default function HomePage() {
         />
         <div className="relative max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-4">
           <button onClick={() => switchView("all")} className="flex items-center gap-3 text-left">
-            <div className="w-12 h-12 rounded-2xl bg-[#0D3B66] text-white flex items-center justify-center shadow-md border-2 border-emerald-400">
-              <Compass size={28} className="text-emerald-300" />
-            </div>
+            <img src="/logo.png" alt="Gençlik Atlası Derneği" className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-xl bg-white p-1 shadow-sm border border-slate-200" />
             <div>
               <h1 className="font-extrabold text-lg sm:text-xl tracking-tight text-[#0D3B66] leading-tight">
                 GENÇLİK ATLASI DERNEĞİ
@@ -1055,3 +1053,4 @@ export default function HomePage() {
     </div>
   );
 }
+
