@@ -450,7 +450,7 @@ export default function HomePage() {
                               setOpenMenu(null);
                               switchView("faaliyetler");
                               setTimeout(() => {
-                                document.getElementById("faaliyetler")?.scrollIntoView({ behavior: "smooth" });
+                                const el = document.getElementById(`activity-${item.id}`) || document.getElementById("faaliyet-alanlari"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("ring-2", "ring-[#16A34A]", "ring-offset-2"); setTimeout(() => el.classList.remove("ring-2", "ring-[#16A34A]", "ring-offset-2"), 2000); }
                               }, 60);
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A] transition truncate"
@@ -777,7 +777,7 @@ export default function HomePage() {
             {corporateItems.filter((c) => c.group_type === "activity").map((act) => {
               const ytId = act.video_url ? getYoutubeId(act.video_url) : null;
               return (
-                <div key={act.id} className="bg-white rounded-2xl border border-slate-200 hover:border-[#16A34A] shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+                <div id={`activity-${act.id}`} key={act.id} className="bg-white rounded-2xl border border-slate-200 scroll-mt-24 hover:border-[#16A34A] shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between">
                   <div>
                     {act.video_url ? (
                       ytId ? (
@@ -1491,6 +1491,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
