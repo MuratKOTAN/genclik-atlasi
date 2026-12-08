@@ -91,6 +91,7 @@ type SectionView = "all" | "dernegimiz" | "faaliyetler" | "galeri" | "gonullu" |
 
 export default function HomePage() {
   const [activeView, setActiveView] = useState<SectionView>("all");
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [dbGallery, setDbGallery] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
@@ -328,7 +329,7 @@ export default function HomePage() {
         </div>
       )}
 
-      <header className="relative bg-gradient-to-r from-sky-100 via-white to-sky-100 border-b border-slate-200 overflow-hidden">
+      <header className="relative bg-gradient-to-r from-sky-100 via-white to-sky-100 border-b border-slate-200 ">
         <div
           className="absolute inset-0 opacity-20 bg-cover bg-center pointer-events-none"
           style={{
@@ -383,16 +384,23 @@ export default function HomePage() {
               >
                 Anasayfa
               </button>
-                            <div className="relative group">
+                            <div
+                className="relative"
+                onMouseEnter={() => setOpenMenu("dernegimiz")}
+                onMouseLeave={() => setOpenMenu(null)}
+              >
                 <button
-                  onClick={() => switchView("dernegimiz")}
+                  onClick={() => {
+                    setOpenMenu(openMenu === "dernegimiz" ? null : "dernegimiz");
+                    switchView("dernegimiz");
+                  }}
                   className={`px-3.5 py-2 rounded-lg transition flex items-center gap-1 ${activeView === "dernegimiz" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"}`}
                 >
-                  Derneğimiz <ChevronDown size={14} className="opacity-80 group-hover:rotate-180 transition-transform" />
+                  Derneğimiz <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "dernegimiz" ? "rotate-180" : ""}`} />
                 </button>
-                {corporateItems.filter((item) => item.group_type === "about").length > 0 && (
-                  <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full pt-2 z-50 w-[460px]">
-                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
+                {openMenu === "dernegimiz" && corporateItems.filter((item) => item.group_type === "about").length > 0 && (
+                  <div className="absolute left-0 top-full pt-1.5 z-50 w-[460px]">
+                    <div className="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
                       {corporateItems
                         .filter((item) => item.group_type === "about")
                         .map((item, idx) => (
@@ -400,6 +408,7 @@ export default function HomePage() {
                             key={item.id}
                             onClick={() => {
                               setActiveAboutIdx(idx);
+                              setOpenMenu(null);
                               switchView("dernegimiz");
                               setTimeout(() => {
                                 document.getElementById("dernegimiz")?.scrollIntoView({ behavior: "smooth" });
@@ -415,22 +424,30 @@ export default function HomePage() {
                 )}
               </div>
 
-              <div className="relative group">
+              <div
+                className="relative"
+                onMouseEnter={() => setOpenMenu("faaliyetler")}
+                onMouseLeave={() => setOpenMenu(null)}
+              >
                 <button
-                  onClick={() => switchView("faaliyetler")}
+                  onClick={() => {
+                    setOpenMenu(openMenu === "faaliyetler" ? null : "faaliyetler");
+                    switchView("faaliyetler");
+                  }}
                   className={`px-3.5 py-2 rounded-lg transition flex items-center gap-1 ${activeView === "faaliyetler" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"}`}
                 >
-                  Faaliyet Alanları <ChevronDown size={14} className="opacity-80 group-hover:rotate-180 transition-transform" />
+                  Faaliyet Alanları <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "faaliyetler" ? "rotate-180" : ""}`} />
                 </button>
-                {corporateItems.filter((item) => item.group_type === "activity").length > 0 && (
-                  <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full pt-2 z-50 w-[520px]">
-                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
+                {openMenu === "faaliyetler" && corporateItems.filter((item) => item.group_type === "activity").length > 0 && (
+                  <div className="absolute left-0 top-full pt-1.5 z-50 w-[520px]">
+                    <div className="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
                       {corporateItems
                         .filter((item) => item.group_type === "activity")
                         .map((item) => (
                           <button
                             key={item.id}
                             onClick={() => {
+                              setOpenMenu(null);
                               switchView("faaliyetler");
                               setTimeout(() => {
                                 document.getElementById("faaliyetler")?.scrollIntoView({ behavior: "smooth" });
