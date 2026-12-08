@@ -607,7 +607,7 @@ export default function AdminPage() {
 
     if (corpImgFile) {
       const ext = corpImgFile.name.split(".").pop() || "jpg";
-      const fileName = corp-img-.;
+      const fileName = `corp-img-${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("gallery").upload(fileName, corpImgFile, { cacheControl: "3600", upsert: true });
       if (upErr) {
         setSavingCorp(false);
@@ -618,7 +618,7 @@ export default function AdminPage() {
 
     if (corpVidFile) {
       const ext = corpVidFile.name.split(".").pop() || "mp4";
-      const fileName = corp-vid-.;
+      const fileName = `corp-vid-${Date.now()}.${ext}`;
       const { error: upErr } = await supabase.storage.from("gallery").upload(fileName, corpVidFile, { cacheControl: "3600", upsert: true });
       if (upErr) {
         setSavingCorp(false);
@@ -2361,6 +2361,7 @@ export default function AdminPage() {
     </div>
   );
 }
+
 
 
 
