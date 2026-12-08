@@ -27,7 +27,10 @@ import {
   ChevronRight,
   ChevronLeft,
   Megaphone,
-  PlayCircle
+  PlayCircle,
+  BookOpen,
+  ExternalLink,
+  Video
 } from "lucide-react";
 
 const AREA_ICONS = [
@@ -83,7 +86,7 @@ function getYoutubeId(url: string) {
   return match ? match[1] : null;
 }
 
-type SectionView = "all" | "galeri" | "gonullu" | "iletisim" | "etkinlikler";
+type SectionView = "all" | "dernegimiz" | "faaliyetler" | "galeri" | "gonullu" | "iletisim" | "etkinlikler";
 
 export default function HomePage() {
   const [activeView, setActiveView] = useState<SectionView>("all");
@@ -91,6 +94,8 @@ export default function HomePage() {
   const [dbGallery, setDbGallery] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [heroSlides, setHeroSlides] = useState<any[]>([]);
+  const [corporateItems, setCorporateItems] = useState<any[]>([]);
+  const [activeAboutIdx, setActiveAboutIdx] = useState<number>(0);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [siteSettings, setSiteSettings] = useState<any>({
     logo_url: "",
@@ -179,6 +184,12 @@ export default function HomePage() {
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
     if (slideData) setHeroSlides(slideData);
+    const { data: corpData } = await supabase
+      .from("corporate_sections")
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (corpData) setCorporateItems(corpData);
 
     const { data: setData } = await supabase
       .from("site_settings")
@@ -372,21 +383,13 @@ export default function HomePage() {
                 Anasayfa
               </button>
               <button
-                onClick={() => {
-                  setActiveView("all");
-                  setTimeout(() => document.getElementById("hakkimizda")?.scrollIntoView({ behavior: "smooth" }), 50);
-                }}
+                onClick={() => switchView("dernegimiz")}
                 className="px-3.5 py-2 rounded-lg hover:bg-white/10 transition"
               >
                 Derneğimiz
               </button>
               <button
-                onClick={() => switchView("gonullu")}
-                className={`px-3.5 py-2 rounded-lg transition ${
-                  activeView === "gonullu" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
-                }`}
-              >
-                Faaliyet Alanları
+                onClick={() => switchView("faaliyetler")} className={`px-3.5 py-2 rounded-lg transition ${activeView === "faaliyetler" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"}`}>Faaliyet Alanları
               </button>
               <button
                 onClick={() => switchView("etkinlikler")}
@@ -451,7 +454,7 @@ export default function HomePage() {
               </button>
               <ChevronRight size={14} />
               <span className="text-slate-800">
-                {activeView === "galeri" && "Galeri"}
+                {activeView === "dernegimiz" && "Derneğimiz (Hakkımızda, Misyon & Vizyon)"}`n                {activeView === "faaliyetler" && "Faaliyet Alanlarımız"}`n                {activeView === "galeri" && "Galeri"}
                 {activeView === "gonullu" && (siteSettings.vol_title || "Gönüllü Ol")}
                 {activeView === "iletisim" && "İletişim"}
                 {activeView === "etkinlikler" && "Etkinlikler"}
@@ -589,6 +592,160 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+      )}
+
+            {/* DERNEĞİMİZ (Hakkımızda, Misyon, Vizyon, Değerlerimiz) */}
+      {(activeView === "all" || activeView === "dernegimiz") && corporateItems.filter((c) => c.group_type === "about").length > 0 && (() => {
+        const aboutList = corporateItems.filter((c) => c.group_type === "about");
+        const currentItem = aboutList[activeAboutIdx] || aboutList[0];
+        const ytId = currentItem?.video_url ? getYoutubeId(currentItem.video_url) : null;
+
+        return (
+          <section id="dernegimiz" className="max-w-6xl mx-auto pt-10 pb-4 px-4 space-y-6">
+            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+              <div className="p-6 sm:p-8 bg-gradient-to-r from-sky-50 via-white to-emerald-50 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#0D3B66] text-white flex items-center justify-center shrink-0">
+                    <BookOpen size={22} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">Kurumsal & Derneğimiz</h2>
+                    <p className="text-xs sm:text-sm text-slate-600">Gençlik Atlası Derneği vizyonu, misyonu, hedefleri ve temel değerleri</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-6 pt-5 flex flex-wrap gap-2 border-b border-slate-100 pb-4 bg-slate-50/60">
+                {aboutList.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveAboutIdx(idx)}
+                    className={px-4 py-2 rounded-xl text-xs font-bold transition }
+                  >
+                    {item.title}
+                  </button>
+                ))}
+              </div>
+
+              {currentItem && (
+                <div className="p-6 sm:p-8 grid lg:grid-cols-12 gap-8 items-start">
+                  <div className={${(currentItem.image_url || currentItem.video_url) ? "lg:col-span-7" : "lg:col-span-12"} space-y-4}>
+                    {currentItem.subtitle && (
+                      <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                        {currentItem.subtitle}
+                      </span>
+                    )}
+                    <h3 className="text-2xl font-extrabold text-[#0D3B66]">{currentItem.title}</h3>
+                    <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line space-y-3">
+                      {currentItem.content}
+                    </div>
+                    {currentItem.external_link && (
+                      <div className="pt-2">
+                        <a
+                          href={currentItem.external_link}
+                          target={currentItem.external_link.startsWith("http") ? "_blank" : undefined}
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-xs transition"
+                        >
+                          {currentItem.link_text || "Detayları İncele"} <ExternalLink size={14} />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  {(currentItem.image_url || currentItem.video_url) && (
+                    <div className="lg:col-span-5 space-y-4">
+                      {currentItem.video_url && (
+                        <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-black">
+                          {ytId ? (
+                            <div className="aspect-video w-full">
+                              <iframe
+                                src={https://www.youtube.com/embed/}
+                                title={currentItem.title}
+                                className="w-full h-full border-0"
+                                allowFullScreen
+                              />
+                            </div>
+                          ) : (
+                            <video src={currentItem.video_url} controls className="w-full max-h-72 object-cover" />
+                          )}
+                        </div>
+                      )}
+                      {currentItem.image_url && (
+                        <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+                          <img src={currentItem.image_url} alt={currentItem.title} className="w-full h-64 object-cover" />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* 12 FAALİYET ALANIMIZ */}
+      {(activeView === "all" || activeView === "faaliyetler") && corporateItems.filter((c) => c.group_type === "activity").length > 0 && (
+        <section id="faaliyet-alanlari" className="max-w-6xl mx-auto py-8 px-4 space-y-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#16A34A] text-white flex items-center justify-center shadow-xs">
+              <Compass size={20} />
+            </div>
+            <div>
+              <h2 className="text-2xl font-extrabold text-[#0D3B66]">Faaliyet Alanlarımız</h2>
+              <p className="text-xs text-slate-500">Gençlik Atlası Derneği olarak 12 ana başlıkta yürüttüğümüz çalışmalar</p>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {corporateItems.filter((c) => c.group_type === "activity").map((act) => {
+              const ytId = act.video_url ? getYoutubeId(act.video_url) : null;
+              return (
+                <div key={act.id} className="bg-white rounded-2xl border border-slate-200 hover:border-[#16A34A] shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+                  <div>
+                    {act.video_url ? (
+                      ytId ? (
+                        <div className="aspect-video w-full bg-black">
+                          <iframe src={https://www.youtube.com/embed/} title={act.title} className="w-full h-full border-0" allowFullScreen />
+                        </div>
+                      ) : (
+                        <video src={act.video_url} controls className="w-full h-44 object-cover bg-black" />
+                      )
+                    ) : act.image_url ? (
+                      <img src={act.image_url} alt={act.title} className="w-full h-44 object-cover" />
+                    ) : (
+                      <div className="h-2 bg-gradient-to-r from-[#0D3B66] to-[#16A34A]" />
+                    )}
+
+                    <div className="p-5 space-y-2.5">
+                      {act.subtitle && (
+                        <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16A34A]">
+                          {act.subtitle}
+                        </span>
+                      )}
+                      <h3 className="font-extrabold text-base text-[#0D3B66]">{act.title}</h3>
+                      <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{act.content}</p>
+                    </div>
+                  </div>
+
+                  {act.external_link && (
+                    <div className="px-5 pb-5 pt-1">
+                      <a
+                        href={act.external_link}
+                        target={act.external_link.startsWith("http") ? "_blank" : undefined}
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D63B8] hover:text-[#16A34A] transition"
+                      >
+                        {act.link_text || "Detayları İncele"} <ExternalLink size={13} />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
@@ -1261,6 +1418,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 

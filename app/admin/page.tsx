@@ -28,7 +28,9 @@ import {
   Video,
   PlayCircle,
   HeartHandshake,
-  Sparkles
+  Sparkles,
+  BookOpen,
+  Link2
 } from "lucide-react";
 
 function getYoutubeThumbnail(url: string) {
@@ -46,7 +48,7 @@ export default function AdminPage() {
   const contactBannerInputRef = useRef<HTMLInputElement | null>(null);
   const contactCardInputRef = useRef<HTMLInputElement | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "hero_settings" | "events" | "gallery" | "volunteers" | "vol_settings" | "registrations" | "messages" | "announcements" | "settings" | "account">("dashboard");
+  const [activeTab, setActiveTab] = useState<"dashboard" | "hero_settings" | "corporate" | "events" | "gallery" | "volunteers" | "vol_settings" | "registrations" | "messages" | "announcements" | "settings" | "account">("dashboard");
 
   const [events, setEvents] = useState<any[]>([]);
   const [volunteers, setVolunteers] = useState<any[]>([]);
@@ -142,6 +144,24 @@ export default function AdminPage() {
   const [galPreview, setGalPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
+    // Kurumsal & Faaliyet Alanları State'leri
+  const [corporateItems, setCorporateItems] = useState<any[]>([]);
+  const [editingCorpId, setEditingCorpId] = useState<string | null>(null);
+  const [corpGroupType, setCorpGroupType] = useState<"about" | "activity">("activity");
+  const [corpTitle, setCorpTitle] = useState("");
+  const [corpSubtitle, setCorpSubtitle] = useState("");
+  const [corpContent, setCorpContent] = useState("");
+  const [corpImageUrl, setCorpImageUrl] = useState("");
+  const [corpVideoUrl, setCorpVideoUrl] = useState("");
+  const [corpExternalLink, setCorpExternalLink] = useState("");
+  const [corpLinkText, setCorpLinkText] = useState("Detayları İncele");
+  const [corpSortOrder, setCorpSortOrder] = useState<number>(1);
+  const [corpImgFile, setCorpImgFile] = useState<File | null>(null);
+  const [corpVidFile, setCorpVidFile] = useState<File | null>(null);
+  const [savingCorp, setSavingCorp] = useState(false);
+  const corpImgInputRef = useRef<HTMLInputElement | null>(null);
+  const corpVidInputRef = useRef<HTMLInputElement | null>(null);
+
   // Duyuru State'leri
   const [annTitle, setAnnTitle] = useState("");
   const [annContent, setAnnContent] = useState("");
@@ -171,6 +191,8 @@ export default function AdminPage() {
     const { data: annData } = await supabase.from("announcements").select("*").order("created_at", { ascending: false });
     const { data: slideData } = await supabase.from("hero_slides").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: false });
     if (slideData) setHeroSlides(slideData);
+    const { data: corpData } = await supabase.from("corporate_sections").select("*").order("sort_order", { ascending: true }).order("created_at", { ascending: true });
+    if (corpData) setCorporateItems(corpData);
     const { data: setData } = await supabase.from("site_settings").select("*").eq("id", 1).single();
 
     if (evData) setEvents(evData);
@@ -546,6 +568,98 @@ export default function AdminPage() {
     }
   };
 
+    const resetCorpForm = () => {
+    setEditingCorpId(null);
+    setCorpGroupType("activity");
+    setCorpTitle("");
+    setCorpSubtitle("");
+    setCorpContent("");
+    setCorpImageUrl("");
+    setCorpVideoUrl("");
+    setCorpExternalLink("");
+    setCorpLinkText("Detayları İncele");
+    setCorpSortOrder(corporateItems.length + 1);
+    setCorpImgFile(null);
+    setCorpVidFile(null);
+  };
+
+  const handleEditCorp = (item: any) => {
+    setEditingCorpId(item.id);
+    setCorpGroupType(item.group_type || "activity");
+    setCorpTitle(item.title || "");
+    setCorpSubtitle(item.subtitle || "");
+    setCorpContent(item.content || "");
+    setCorpImageUrl(item.image_url || "");
+    setCorpVideoUrl(item.video_url || "");
+    setCorpExternalLink(item.external_link || "");
+    setCorpLinkText(item.link_text || "Detayları İncele");
+    setCorpSortOrder(item.sort_order || 1);
+    setCorpImgFile(null);
+    setCorpVidFile(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSaveCorp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingCorp(true);
+    let finalImg = corpImageUrl.trim();
+    let finalVid = corpVideoUrl.trim();
+
+    if (corpImgFile) {
+      const ext = corpImgFile.name.split(".").pop() || "jpg";
+      const fileName = corp-img-.;
+      const { error: upErr } = await supabase.storage.from("gallery").upload(fileName, corpImgFile, { cacheControl: "3600", upsert: true });
+      if (upErr) {
+        setSavingCorp(false);
+        return alert("Resim yükleme hatası: " + upErr.message);
+      }
+      finalImg = supabase.storage.from("gallery").getPublicUrl(fileName).data.publicUrl;
+    }
+
+    if (corpVidFile) {
+      const ext = corpVidFile.name.split(".").pop() || "mp4";
+      const fileName = corp-vid-.;
+      const { error: upErr } = await supabase.storage.from("gallery").upload(fileName, corpVidFile, { cacheControl: "3600", upsert: true });
+      if (upErr) {
+        setSavingCorp(false);
+        return alert("Video yükleme hatası: " + upErr.message);
+      }
+      finalVid = supabase.storage.from("gallery").getPublicUrl(fileName).data.publicUrl;
+    }
+
+    const payload = {
+      group_type: corpGroupType,
+      title: corpTitle,
+      subtitle: corpSubtitle || null,
+      content: corpContent,
+      image_url: finalImg || null,
+      video_url: finalVid || null,
+      external_link: corpExternalLink || null,
+      link_text: corpLinkText || "Detayları İncele",
+      sort_order: Number(corpSortOrder) || 0
+    };
+
+    const { error } = editingCorpId
+      ? await supabase.from("corporate_sections").update(payload).eq("id", editingCorpId)
+      : await supabase.from("corporate_sections").insert([payload]);
+
+    setSavingCorp(false);
+    if (!error) {
+      resetCorpForm();
+      fetchAllData();
+      alert(editingCorpId ? "Bölüm başarıyla güncellendi!" : "Yeni bölüm başarıyla eklendi!");
+    } else {
+      alert("Kayıt hatası: " + error.message);
+    }
+  };
+
+  const handleDeleteCorp = async (id: string) => {
+    if (!confirm("Bu içeriği silmek istediğinize emin misiniz?")) return;
+    await supabase.from("corporate_sections").delete().eq("id", id);
+    if (editingCorpId === id) resetCorpForm();
+    fetchAllData();
+  };
+
   const handleAddEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     const { error } = await supabase.from("events").insert([{
@@ -730,6 +844,12 @@ export default function AdminPage() {
             >
               <Sparkles size={16} /> Ana Sayfa Vitrin
             </button>
+                        <button
+              onClick={() => setActiveTab("corporate")}
+              className={w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition }
+            >
+              <BookOpen size={16} /> Kurumsal & Faaliyetler ({corporateItems.length})
+            </button>
             <button
               onClick={() => setActiveTab("events")}
               className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${
@@ -828,7 +948,7 @@ export default function AdminPage() {
             <BarChart3 size={20} className="text-[#1D63B8]" />
             <span>
               {activeTab === "dashboard" && "Ana Panel"}
-              {activeTab === "hero_settings" && "Ana Sayfa Vitrin & Karşılama Alanı"}
+              {activeTab === "hero_settings" && "Ana Sayfa Vitrin & Karşılama Alanı"}`n              {activeTab === "corporate" && "Kurumsal İçerikler & Faaliyet Alanları (Resim, Video, Link)"}
               {activeTab === "events" && "Etkinlik Yönetimi"}
               {activeTab === "gallery" && "Fotoğraf & Video Galerisi Yönetimi"}
               {activeTab === "volunteers" && "Gönüllü Başvuruları"}
@@ -856,6 +976,183 @@ export default function AdminPage() {
         </header>
 
         <main className="p-6 max-w-6xl w-full mx-auto space-y-6">
+                    {/* Kurumsal & Faaliyet Alanları Sekmesi */}
+          {activeTab === "corporate" && (
+            <div className="grid lg:grid-cols-12 gap-6 items-start">
+              <form onSubmit={handleSaveCorp} className="lg:col-span-5 bg-white p-6 rounded-2xl shadow-2xs border border-slate-200 space-y-3.5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-extrabold text-sm text-[#0D3B66] flex items-center gap-2">
+                    <BookOpen size={16} className="text-[#16A34A]" />
+                    {editingCorpId ? "İçeriği Düzenle" : "Yeni Kurumsal / Faaliyet Ekle"}
+                  </h2>
+                  {editingCorpId && (
+                    <button type="button" onClick={resetCorpForm} className="text-xs text-red-600 font-bold hover:underline">
+                      İptal Et
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">Bölüm Grubu</label>
+                    <select
+                      value={corpGroupType}
+                      onChange={(e) => setCorpGroupType(e.target.value as "about" | "activity")}
+                      className="w-full border border-slate-300 rounded-xl p-2 text-xs font-semibold"
+                    >
+                      <option value="about">Derneğimiz (Hakkımızda/Misyon/Vizyon)</option>
+                      <option value="activity">Faaliyet Alanları (12 Kart)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-600 mb-1">Sıra No</label>
+                    <input
+                      type="number"
+                      value={corpSortOrder}
+                      onChange={(e) => setCorpSortOrder(Number(e.target.value))}
+                      className="w-full border border-slate-300 rounded-xl p-2 text-xs"
+                    />
+                  </div>
+                </div>
+
+                <input
+                  required
+                  placeholder="Başlık (Örn: Hakkımızda veya 3. Bilim, Teknoloji ve STEM)"
+                  value={corpTitle}
+                  onChange={(e) => setCorpTitle(e.target.value)}
+                  className="w-full border border-slate-300 rounded-xl p-2.5 text-xs font-bold"
+                />
+
+                <input
+                  placeholder="Alt Başlık / Slogan (Opsiyonel)"
+                  value={corpSubtitle}
+                  onChange={(e) => setCorpSubtitle(e.target.value)}
+                  className="w-full border border-slate-300 rounded-xl p-2.5 text-xs"
+                />
+
+                <textarea
+                  required
+                  rows={5}
+                  placeholder="Açıklama Metni..."
+                  value={corpContent}
+                  onChange={(e) => setCorpContent(e.target.value)}
+                  className="w-full border border-slate-300 rounded-xl p-2.5 text-xs leading-relaxed"
+                />
+
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <p className="text-[11px] font-bold text-[#0D3B66] flex items-center gap-1.5">
+                    <ImageIcon size={13} className="text-[#1D63B8]" /> Görsel / Fotoğraf (Opsiyonel)
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      placeholder="Resim URL'si yapıştırın veya sağdan seçin"
+                      value={corpImageUrl}
+                      onChange={(e) => setCorpImageUrl(e.target.value)}
+                      className="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
+                    />
+                    <input ref={corpImgInputRef} type="file" accept="image/*" onChange={(e) => setCorpImgFile(e.target.files?.[0] || null)} className="hidden" />
+                    <button
+                      type="button"
+                      onClick={() => corpImgInputRef.current?.click()}
+                      className="bg-[#1D63B8] text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0"
+                    >
+                      {corpImgFile ? "Seçildi ✓" : "Dosya Seç"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <p className="text-[11px] font-bold text-[#0D3B66] flex items-center gap-1.5">
+                    <Video size={13} className="text-red-600" /> Video Linki veya Dosyası (Opsiyonel)
+                  </p>
+                  <div className="flex gap-2">
+                    <input
+                      placeholder="YouTube linki (https://youtube.com/...) veya MP4 URL"
+                      value={corpVideoUrl}
+                      onChange={(e) => setCorpVideoUrl(e.target.value)}
+                      className="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
+                    />
+                    <input ref={corpVidInputRef} type="file" accept="video/mp4,video/*" onChange={(e) => setCorpVidFile(e.target.files?.[0] || null)} className="hidden" />
+                    <button
+                      type="button"
+                      onClick={() => corpVidInputRef.current?.click()}
+                      className="bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0"
+                    >
+                      {corpVidFile ? "Seçildi ✓" : "Video Seç"}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <p className="text-[11px] font-bold text-[#0D3B66] flex items-center gap-1.5">
+                    <Link2 size={13} className="text-[#16A34A]" /> Harici Bağlantı / Buton Linki (Opsiyonel)
+                  </p>
+                  <input
+                    placeholder="Bağlantı URL'si (Örn: https://... veya #gonullu)"
+                    value={corpExternalLink}
+                    onChange={(e) => setCorpExternalLink(e.target.value)}
+                    className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
+                  />
+                  <input
+                    placeholder="Buton Yazısı (Örn: Projeyi İncele, Başvuru Yap)"
+                    value={corpLinkText}
+                    onChange={(e) => setCorpLinkText(e.target.value)}
+                    className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingCorp}
+                  className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-xs transition"
+                >
+                  {savingCorp ? "Kaydediliyor..." : editingCorpId ? "Değişiklikleri Kaydet" : "Bölümü Yayınla"}
+                </button>
+              </form>
+
+              <div className="lg:col-span-7 space-y-3">
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between">
+                  <h3 className="font-extrabold text-sm text-[#0D3B66]">
+                    Kayıtlı Kurumsal Bölümler & Faaliyet Alanları ({corporateItems.length})
+                  </h3>
+                  <span className="text-[11px] text-slate-500">Düzenle butonuna basarak resim/video/link ekleyebilirsiniz</span>
+                </div>
+
+                {corporateItems.map((item) => (
+                  <div key={item.id} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex justify-between items-start gap-4">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={	ext-[10px] font-bold px-2 py-0.5 rounded-full }>
+                          {item.group_type === "about" ? "Derneğimiz" : "Faaliyet Alanı"}
+                        </span>
+                        <span className="text-[10px] text-slate-400 font-bold">Sıra: {item.sort_order}</span>
+                        {item.image_url && <span className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-semibold">📷 Resim Var</span>}
+                        {item.video_url && <span className="text-[10px] bg-red-50 text-red-700 px-2 py-0.5 rounded font-semibold">🎬 Video Var</span>}
+                        {item.external_link && <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-semibold">🔗 Link Var</span>}
+                      </div>
+                      <h4 className="font-bold text-sm text-slate-900">{item.title}</h4>
+                      <p className="text-xs text-slate-500 line-clamp-2">{item.content}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => handleEditCorp(item)}
+                        className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0D3B66] font-bold text-xs transition"
+                      >
+                        Düzenle
+                      </button>
+                      <button
+                        onClick={() => handleDeleteCorp(item.id)}
+                        className="p-1.5 rounded-xl text-red-500 hover:bg-red-50 transition"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Ana Sayfa Vitrin (Hero) Düzenleme Sekmesi */}
           {activeTab === "hero_settings" && (
             <div className="space-y-8">
@@ -1517,7 +1814,13 @@ export default function AdminPage() {
                     <h3 className="font-bold text-sm text-[#0D3B66] flex items-center gap-2">
                       <Calendar size={16} className="text-[#16A34A]" /> Yaklaşan Etkinlikler
                     </h3>
-                    <button onClick={() => setActiveTab("events")} className="text-xs font-bold text-[#1D63B8] hover:underline">
+                                <button
+              onClick={() => setActiveTab("corporate")}
+              className={w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition }
+            >
+              <BookOpen size={16} /> Kurumsal & Faaliyetler ({corporateItems.length})
+            </button>
+            <button onClick={() => setActiveTab("events")} className="text-xs font-bold text-[#1D63B8] hover:underline">
                       Tümü
                     </button>
                   </div>
@@ -1606,7 +1909,13 @@ export default function AdminPage() {
                     Gönüllü Ol Sayfasını Düzenle
                   </button>
 
-                  <button
+                              <button
+              onClick={() => setActiveTab("corporate")}
+              className={w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition }
+            >
+              <BookOpen size={16} /> Kurumsal & Faaliyetler ({corporateItems.length})
+            </button>
+            <button
                     onClick={() => setActiveTab("events")}
                     className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#16A34A] hover:bg-emerald-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >
@@ -2052,6 +2361,7 @@ export default function AdminPage() {
     </div>
   );
 }
+
 
 
 
