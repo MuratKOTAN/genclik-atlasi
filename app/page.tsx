@@ -25,6 +25,7 @@ import {
   Building2,
   Sparkles,
   ChevronRight,
+  ChevronDown,
   ChevronLeft,
   Megaphone,
   PlayCircle,
@@ -382,15 +383,68 @@ export default function HomePage() {
               >
                 Anasayfa
               </button>
-              <button
-                onClick={() => switchView("dernegimiz")}
-                className="px-3.5 py-2 rounded-lg hover:bg-white/10 transition"
-              >
-                Derneğimiz
-              </button>
-              <button
-                onClick={() => switchView("faaliyetler")} className={`px-3.5 py-2 rounded-lg transition ${activeView === "faaliyetler" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"}`}>Faaliyet Alanları
-              </button>
+                            <div className="relative group">
+                <button
+                  onClick={() => switchView("dernegimiz")}
+                  className={`px-3.5 py-2 rounded-lg transition flex items-center gap-1 ${activeView === "dernegimiz" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"}`}
+                >
+                  Derneğimiz <ChevronDown size={14} className="opacity-80 group-hover:rotate-180 transition-transform" />
+                </button>
+                {corporateItems.filter((item) => item.group_type === "about").length > 0 && (
+                  <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full pt-2 z-50 w-[460px]">
+                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
+                      {corporateItems
+                        .filter((item) => item.group_type === "about")
+                        .map((item, idx) => (
+                          <button
+                            key={item.id}
+                            onClick={() => {
+                              setActiveAboutIdx(idx);
+                              switchView("dernegimiz");
+                              setTimeout(() => {
+                                document.getElementById("dernegimiz")?.scrollIntoView({ behavior: "smooth" });
+                              }, 60);
+                            }}
+                            className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-[#0D3B66] transition truncate"
+                          >
+                            {item.title}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="relative group">
+                <button
+                  onClick={() => switchView("faaliyetler")}
+                  className={`px-3.5 py-2 rounded-lg transition flex items-center gap-1 ${activeView === "faaliyetler" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"}`}
+                >
+                  Faaliyet Alanları <ChevronDown size={14} className="opacity-80 group-hover:rotate-180 transition-transform" />
+                </button>
+                {corporateItems.filter((item) => item.group_type === "activity").length > 0 && (
+                  <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-150 absolute left-0 top-full pt-2 z-50 w-[520px]">
+                    <div className="bg-white text-slate-800 rounded-2xl shadow-xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
+                      {corporateItems
+                        .filter((item) => item.group_type === "activity")
+                        .map((item) => (
+                          <button
+                            key={item.id}
+                            onClick={() => {
+                              switchView("faaliyetler");
+                              setTimeout(() => {
+                                document.getElementById("faaliyetler")?.scrollIntoView({ behavior: "smooth" });
+                              }, 60);
+                            }}
+                            className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A] transition truncate"
+                          >
+                            {item.title}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
               <button
                 onClick={() => switchView("etkinlikler")}
                 className={`px-3.5 py-2 rounded-lg transition ${
@@ -1418,6 +1472,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
