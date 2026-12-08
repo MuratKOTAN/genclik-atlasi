@@ -622,7 +622,7 @@ export default function HomePage() {
                   <button
                     key={item.id}
                     onClick={() => setActiveAboutIdx(idx)}
-                    className={px-4 py-2 rounded-xl text-xs font-bold transition }
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition ${idx === activeAboutIdx ? "bg-[#0D3B66] text-white shadow-xs" : "bg-white text-slate-700 border border-slate-200 hover:border-[#1D63B8]"}`}
                   >
                     {item.title}
                   </button>
@@ -631,7 +631,7 @@ export default function HomePage() {
 
               {currentItem && (
                 <div className="p-6 sm:p-8 grid lg:grid-cols-12 gap-8 items-start">
-                  <div className={${(currentItem.image_url || currentItem.video_url) ? "lg:col-span-7" : "lg:col-span-12"} space-y-4}>
+                  <div className={`${(currentItem.image_url || currentItem.video_url) ? "lg:col-span-7" : "lg:col-span-12"} space-y-4`}>
                     {currentItem.subtitle && (
                       <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
                         {currentItem.subtitle}
@@ -662,7 +662,7 @@ export default function HomePage() {
                           {ytId ? (
                             <div className="aspect-video w-full">
                               <iframe
-                                src={https://www.youtube.com/embed/}
+                                src={`https://www.youtube.com/embed/${ytId}`}
                                 title={currentItem.title}
                                 className="w-full h-full border-0"
                                 allowFullScreen
@@ -709,7 +709,7 @@ export default function HomePage() {
                     {act.video_url ? (
                       ytId ? (
                         <div className="aspect-video w-full bg-black">
-                          <iframe src={https://www.youtube.com/embed/} title={act.title} className="w-full h-full border-0" allowFullScreen />
+                          <iframe src={`https://www.youtube.com/embed/${ytId}`} title={act.title} className="w-full h-full border-0" allowFullScreen />
                         </div>
                       ) : (
                         <video src={act.video_url} controls className="w-full h-44 object-cover bg-black" />
@@ -1418,6 +1418,8 @@ export default function HomePage() {
     </div>
   );
 }
+
+
 
 
 

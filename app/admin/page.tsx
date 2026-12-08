@@ -846,7 +846,7 @@ export default function AdminPage() {
             </button>
                         <button
               onClick={() => setActiveTab("corporate")}
-              className={w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition }
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${activeTab === "corporate" ? "bg-[#16A34A] text-white shadow-xs" : "text-emerald-200 hover:bg-white/10"}`}
             >
               <BookOpen size={16} /> Kurumsal & Faaliyetler ({corporateItems.length})
             </button>
@@ -1122,7 +1122,7 @@ export default function AdminPage() {
                   <div key={item.id} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs flex justify-between items-start gap-4">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={	ext-[10px] font-bold px-2 py-0.5 rounded-full }>
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${item.group_type === "about" ? "bg-sky-100 text-[#0D3B66]" : "bg-emerald-100 text-[#16A34A]"}`}>
                           {item.group_type === "about" ? "Derneğimiz" : "Faaliyet Alanı"}
                         </span>
                         <span className="text-[10px] text-slate-400 font-bold">Sıra: {item.sort_order}</span>
@@ -1816,7 +1816,7 @@ export default function AdminPage() {
                     </h3>
                                 <button
               onClick={() => setActiveTab("corporate")}
-              className={w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition }
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${activeTab === "corporate" ? "bg-[#16A34A] text-white shadow-xs" : "text-emerald-200 hover:bg-white/10"}`}
             >
               <BookOpen size={16} /> Kurumsal & Faaliyetler ({corporateItems.length})
             </button>
@@ -1911,7 +1911,7 @@ export default function AdminPage() {
 
                               <button
               onClick={() => setActiveTab("corporate")}
-              className={w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition }
+              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${activeTab === "corporate" ? "bg-[#16A34A] text-white shadow-xs" : "text-emerald-200 hover:bg-white/10"}`}
             >
               <BookOpen size={16} /> Kurumsal & Faaliyetler ({corporateItems.length})
             </button>
@@ -2361,6 +2361,8 @@ export default function AdminPage() {
     </div>
   );
 }
+
+
 
 
 
