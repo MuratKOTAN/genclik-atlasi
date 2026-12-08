@@ -508,7 +508,9 @@ export default function HomePage() {
               </button>
               <ChevronRight size={14} />
               <span className="text-slate-800">
-                {activeView === "dernegimiz" && "Derneğimiz (Hakkımızda, Misyon & Vizyon)"}`n                {activeView === "faaliyetler" && "Faaliyet Alanlarımız"}`n                {activeView === "galeri" && "Galeri"}
+                {activeView === "dernegimiz" && "Derneğimiz (Hakkımızda, Misyon & Vizyon)"}
+                {activeView === "faaliyetler" && "Faaliyet Alanlarımız"}
+                {activeView === "galeri" && "Galeri"}
                 {activeView === "gonullu" && (siteSettings.vol_title || "Gönüllü Ol")}
                 {activeView === "iletisim" && "İletişim"}
                 {activeView === "etkinlikler" && "Etkinlikler"}
@@ -1472,6 +1474,7 @@ export default function HomePage() {
     </div>
   );
 }
+
 
 
 
