@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import {
   Compass,
+  Search,
   Calendar,
   MapPin,
   Users,
@@ -127,6 +128,9 @@ export default function HomePage() {
   const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
   const [selectedImageForLightbox, setSelectedImageForLightbox] = useState<any | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [mobileSubMenu, setMobileSubMenu] = useState<string | null>(null);
 
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
@@ -412,7 +416,7 @@ export default function HomePage() {
                               switchView("dernegimiz");
                               setTimeout(() => {
                                 document.getElementById("dernegimiz")?.scrollIntoView({ behavior: "smooth" });
-                              }, 60);
+                              }, 250);
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-[#0D3B66] transition truncate"
                           >
@@ -451,7 +455,7 @@ export default function HomePage() {
                               switchView("faaliyetler");
                               setTimeout(() => {
                                 const el = document.getElementById(`activity-${item.id}`) || document.getElementById("faaliyet-alanlari"); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("ring-2", "ring-[#16A34A]", "ring-offset-2"); setTimeout(() => el.classList.remove("ring-2", "ring-[#16A34A]", "ring-offset-2"), 2000); }
-                              }, 60);
+                              }, 250);
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A] transition truncate"
                           >
