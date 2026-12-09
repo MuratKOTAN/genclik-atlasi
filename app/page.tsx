@@ -492,7 +492,8 @@ export default function HomePage() {
               </button>
             </div>
 
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="flex items-center gap-2 ml-auto relative">
+<button onClick={() => { setSearchOpen(!searchOpen); setOpenMenu(null); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white/10 hover:bg-white/20 text-white border-white/15"><Search size={14} /><span className="hidden sm:inline">Ara</span></button>
               <button
                 onClick={() => switchView("gonullu")}
                 className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow-sm transition"
@@ -508,16 +509,45 @@ export default function HomePage() {
             </div>
           </div>
 
-          {mobileMenuOpen && (
-            <div className="md:hidden bg-[#092B4C] px-4 py-3 space-y-1.5 text-sm border-t border-white/10">
-              <button onClick={() => switchView("all")} className="block w-full text-left py-1.5">Anasayfa</button>
-              <button onClick={() => switchView("etkinlikler")} className="block w-full text-left py-1.5">Etkinlikler</button>
-              <button onClick={() => switchView("galeri")} className="block w-full text-left py-1.5 text-emerald-300 font-semibold">Galeri</button>
-              <button onClick={() => switchView("gonullu")} className="block w-full text-left py-1.5">{siteSettings.vol_title || "Gönüllü Ol"}</button>
-              <button onClick={() => switchView("iletisim")} className="block w-full text-left py-1.5">İletişim</button>
-            </div>
-          )}
-        </nav>
+          {searchOpen && (
+  <div className="fixed inset-x-3 top-28 sm:absolute sm:inset-x-auto sm:right-6 sm:top-32 sm:w-96 bg-white text-slate-800 rounded-2xl shadow-2xl border p-3 z-50">
+    <div className="flex items-center gap-2 border rounded-xl px-3 py-2 bg-slate-50">
+      <Search size={15} />
+      <input autoFocus value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Site ici arama..." className="w-full bg-transparent text-xs outline-none" />
+      {searchQuery && <button onClick={() => setSearchQuery("")}><X size={14} /></button>}
+    </div>
+    {searchQuery.trim() && (
+      <div className="mt-2 max-h-64 overflow-y-auto divide-y text-xs">
+        {corporateItems.filter(x => x.title.toLowerCase().includes(searchQuery.toLowerCase())).map(x => (
+          <button key={x.id} onClick={() => { setSearchOpen(false); switchView(x.group_type === "about" ? "dernegimiz" : "faaliyetler"); setTimeout(() => { const el = document.getElementById("activity-" + x.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }} className="w-full text-left py-2 px-2 hover:bg-slate-50 flex justify-between">
+            <span className="font-bold">{x.title}</span>
+            <span className="text-[10px] text-slate-400">{x.group_type === "about" ? "Dernegimiz" : "Faaliyet"}</span>
+          </button>
+        ))}
+        {events.filter(x => x.title.toLowerCase().includes(searchQuery.toLowerCase())).map(x => (
+          <button key={x.id} onClick={() => { setSearchOpen(false); switchView("etkinlikler"); }} className="w-full text-left py-2 px-2 hover:bg-slate-50 flex justify-between">
+            <span className="font-bold">{x.title}</span>
+            <span className="text-[10px] text-amber-700">Etkinlik</span>
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+)}
+{mobileMenuOpen && (
+  <div className="md:hidden bg-[#092B4C] px-4 py-3 space-y-2 text-sm border-t border-white/10">
+    <button onClick={() => { switchView("all"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">Anasayfa</button>
+    <button onClick={() => setMobileSubMenu(mobileSubMenu === "d" ? null : "d")} className="w-full flex justify-between py-1.5 font-semibold"><span>Derneğimiz</span><ChevronDown size={15} /></button>
+    {mobileSubMenu === "d" && <div className="pl-3 space-y-1">{corporateItems.filter(x => x.group_type === "about").map((x, i) => (<button key={x.id} onClick={() => { setActiveAboutIdx(i); setMobileMenuOpen(false); switchView("dernegimiz"); }} className="block w-full text-left text-xs text-sky-200 py-1">- {x.title}</button>))}</div>}
+    <button onClick={() => setMobileSubMenu(mobileSubMenu === "f" ? null : "f")} className="w-full flex justify-between py-1.5 font-semibold"><span>Faaliyet Alanları</span><ChevronDown size={15} /></button>
+    {mobileSubMenu === "f" && <div className="pl-3 space-y-1">{corporateItems.filter(x => x.group_type === "activity").map(x => (<button key={x.id} onClick={() => { setMobileMenuOpen(false); switchView("faaliyetler"); setTimeout(() => { const el = document.getElementById("activity-" + x.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }} className="block w-full text-left text-xs text-emerald-200 py-1">- {x.title}</button>))}</div>}
+    <button onClick={() => { switchView("etkinlikler"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">Etkinlikler</button>
+    <button onClick={() => { switchView("galeri"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5 text-emerald-300">Galeri</button>
+    <button onClick={() => { switchView("gonullu"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">Gönüllü Ol</button>
+    <button onClick={() => { switchView("iletisim"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">İletişim</button>
+  </div>
+)}
+</nav>
       </header>
 
       {activeView !== "all" && (
