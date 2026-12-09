@@ -403,7 +403,7 @@ export default function HomePage() {
                   Derneğimiz <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "dernegimiz" ? "rotate-180" : ""}`} />
                 </button>
                 {openMenu === "dernegimiz" && corporateItems.filter((item) => item.group_type === "about").length > 0 && (
-                  <div className="absolute left-0 top-full pt-1.5 z-50 w-[460px]">
+                  <div className="absolute left-0 top-full pt-1.5 z-50 w-[92vw] max-w-[460px]">
                     <div className="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
                       {corporateItems
                         .filter((item) => item.group_type === "about")
@@ -443,7 +443,7 @@ export default function HomePage() {
                   Faaliyet Alanları <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "faaliyetler" ? "rotate-180" : ""}`} />
                 </button>
                 {openMenu === "faaliyetler" && corporateItems.filter((item) => item.group_type === "activity").length > 0 && (
-                  <div className="absolute left-0 top-full pt-1.5 z-50 w-[520px]">
+                  <div className="absolute left-0 top-full pt-1.5 z-50 w-[92vw] max-w-[520px]">
                     <div className="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
                       {corporateItems
                         .filter((item) => item.group_type === "activity")
@@ -1147,7 +1147,7 @@ export default function HomePage() {
                 <p className="text-[11px] text-slate-500">
                   İlgilendiğiniz alanlara tıklayarak başvuru formuna ekleyebilirsiniz:
                 </p>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {parsedAreas.map((areaName, index) => {
                     const styleObj = AREA_ICONS[index % AREA_ICONS.length];
                     const Icon = styleObj.icon;
