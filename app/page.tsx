@@ -547,6 +547,70 @@ export default function HomePage() {
     <button onClick={() => { switchView("iletisim"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">İletişim</button>
   </div>
 )}
+{searchOpen && (
+  <div className="bg-white text-slate-800 p-3.5 border-t border-slate-200 shadow-xl">
+    <div className="max-w-2xl mx-auto">
+      <div className="flex items-center gap-2 border-2 border-[#1D63B8] rounded-xl px-3 py-2 bg-slate-50">
+        <Search size={16} className="text-[#1D63B8]" />
+        <input
+          autoFocus
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Derneğimiz, faaliyet alanları veya etkinliklerde ara..."
+          className="w-full bg-transparent text-sm outline-none"
+        />
+        <button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(""); }} className="text-slate-500 hover:text-slate-800">
+          <X size={16} />
+        </button>
+      </div>
+      {searchQuery.trim().length > 0 && (
+        <div className="mt-2 max-h-64 overflow-y-auto divide-y divide-slate-100 text-xs bg-white rounded-xl border border-slate-200">
+          {corporateItems
+            .filter((x) => [x.title, x.subtitle, x.description].join(" ").toLocaleLowerCase("tr-TR").includes(searchQuery.trim().toLocaleLowerCase("tr-TR")))
+            .map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  if (x.group_type === "about") {
+                    const idx = corporateItems.filter((a) => a.group_type === "about").findIndex((a) => a.id === x.id);
+                    if (idx !== -1) setActiveAboutIdx(idx);
+                    switchView("dernegimiz");
+                  } else {
+                    switchView("faaliyetler");
+                    setTimeout(() => {
+                      const el = document.getElementById("activity-" + x.id);
+                      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }, 250);
+                  }
+                }}
+                className="w-full text-left py-2.5 px-3 hover:bg-slate-50 flex items-center justify-between gap-2"
+              >
+                <span className="font-bold text-slate-800">{x.title}</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
+                  {x.group_type === "about" ? "Derneğimiz" : "Faaliyet Alanı"}
+                </span>
+              </button>
+            ))}
+          {events
+            .filter((ev) => [ev.title, ev.description].join(" ").toLocaleLowerCase("tr-TR").includes(searchQuery.trim().toLocaleLowerCase("tr-TR")))
+            .map((ev) => (
+              <button
+                key={ev.id}
+                type="button"
+                onClick={() => { setSearchOpen(false); switchView("etkinlikler"); }}
+                className="w-full text-left py-2.5 px-3 hover:bg-amber-50 flex items-center justify-between gap-2"
+              >
+                <span className="font-bold text-slate-800">{ev.title}</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Etkinlik</span>
+              </button>
+            ))}
+        </div>
+      )}
+    </div>
+  </div>
+)}
 </nav>
       </header>
 
