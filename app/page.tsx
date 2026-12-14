@@ -359,7 +359,7 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 font-semibold text-center">
             <Megaphone size={14} className="shrink-0" />
             <span>
-              {isEn ? "Announcement: Welcome to Gençlik Atlası Association! Explore our upcoming youth projects and events." : `${announcements[0].title}: ${announcements[0].content}`}
+              {isEn ? "Announcement: Welcome to Gençlik Atlası Association! Explore our upcoming youth projects and events." : `${isEn ? `${trText(announcements[0].title)}: ${trText(announcements[0].content) === announcements[0].content ? "Welcome to Gençlik Atlası Association! Explore our upcoming youth projects and events." : trText(announcements[0].content)}` : `${announcements[0].title}: ${announcements[0].content}`}`}
             </span>
           </div>
         </div>
