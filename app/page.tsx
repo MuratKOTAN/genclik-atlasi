@@ -109,7 +109,21 @@ export default function HomePage() {
     if (EN_TEXT_MAP[s]) return EN_TEXT_MAP[s];
     const lower = s.toLocaleLowerCase("tr-TR");
     const foundKey = Object.keys(EN_TEXT_MAP).find((k) => k.toLocaleLowerCase("tr-TR") === lower);
-    return foundKey ? EN_TEXT_MAP[foundKey] : s;
+    if (foundKey) return EN_TEXT_MAP[foundKey];
+    const wordMap: Record<string, string> = {
+      "kültür": "Culture", "sanat": "Arts", "doğa": "Nature", "spor": "Sports",
+      "teknoloji": "Technology", "teknolji": "Technology", "inovasyon": "Innovation",
+      "gençlik": "Youth", "ulusal": "National", "uluslararası": "International",
+      "eğitim": "Education", "gelişim": "Development", "sosyal": "Social",
+      "sorumluluk": "Responsibility", "kamp": "Camp", "atölye": "Workshop",
+      "etkinlik": "Event", "etkinliği": "Event", "yarışma": "Competition",
+      "proje": "Project", "projesi": "Project", "gezi": "Trip", "ve": "&"
+    };
+    const words = lower.split(/\s+/);
+    if (words.some((w) => wordMap[w])) {
+      return words.map((w) => wordMap[w] || (w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+    }
+    return s;
   };
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [events, setEvents] = useState<any[]>([]);
