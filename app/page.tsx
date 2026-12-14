@@ -362,7 +362,7 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 font-semibold text-center">
             <Megaphone size={14} className="shrink-0" />
             <span>
-              {isEn ? "Announcement: Welcome to Gençlik Atlası Association! Explore our upcoming youth projects and events." : `${isEn ? `${trText(announcements[0].title)}: ${trText(announcements[0].content) === announcements[0].content ? "Welcome to Gençlik Atlası Association! Explore our upcoming youth projects and events." : trText(announcements[0].content)}` : `${announcements[0].title}: ${announcements[0].content}`}`}
+              {isEn ? "Announcement: Welcome to Gençlik Atlası Association! Explore our upcoming youth projects and events." : `${isEn ? `${announcements[0].title_en || trText(announcements[0].title)}: ${announcements[0].content_en || trText(announcements[0].content)}` : `${announcements[0].title}: ${announcements[0].content}`}`}
             </span>
           </div>
         </div>
@@ -457,7 +457,7 @@ export default function HomePage() {
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-[#0D3B66] transition truncate"
                           >
-                            {trText(item.title)}
+                            {isEn && item.title_en ? item.title_en : trText(item.title)}
                           </button>
                         ))}
                     </div>
@@ -496,7 +496,7 @@ export default function HomePage() {
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A] transition truncate"
                           >
-                            {trText(item.title)}
+                            {isEn && item.title_en ? item.title_en : trText(item.title)}
                           </button>
                         ))}
                     </div>
@@ -639,7 +639,7 @@ export default function HomePage() {
                 onClick={() => { setSearchOpen(false); switchView("etkinlikler"); }}
                 className="w-full text-left py-2.5 px-3 hover:bg-amber-50 flex items-center justify-between gap-2"
               >
-                <span className="font-bold text-slate-800">{trText(ev.title)}</span>
+                <span className="font-bold text-slate-800">{isEn && ev.title_en ? ev.title_en : trText(ev.title)}</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">{isEn ? "Event" : "Etkinlik"}</span>
               </button>
             ))}
@@ -690,18 +690,18 @@ export default function HomePage() {
               >
                 <img
                   src={slide.image_url}
-                  alt={trText(slide.title)}
+                  alt={isEn && slide.title_en ? slide.title_en : trText(slide.title)}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-end pb-12 sm:pb-14 px-6 text-center">
                   {slide.title && (
                     <h2 className="text-white font-extrabold text-xl sm:text-3xl lg:text-4xl tracking-wider uppercase drop-shadow-md max-w-4xl">
-                      {trText(slide.title)}
+                      {isEn && slide.title_en ? slide.title_en : trText(slide.title)}
                     </h2>
                   )}
                   {slide.subtitle && (
                     <p className="text-slate-100 text-xs sm:text-base mt-2 max-w-2xl drop-shadow">
-                      {trText(slide.subtitle)}
+                      {isEn && slide.subtitle_en ? slide.subtitle_en : trText(slide.subtitle)}
                     </p>
                   )}
                   {slide.link_url && (
@@ -841,7 +841,7 @@ export default function HomePage() {
                     onClick={() => setActiveAboutIdx(idx)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold transition ${idx === activeAboutIdx ? "bg-[#0D3B66] text-white shadow-xs" : "bg-white text-slate-700 border border-slate-200 hover:border-[#1D63B8]"}`}
                   >
-                    {trText(item.title)}
+                    {isEn && item.title_en ? item.title_en : trText(item.title)}
                   </button>
                 ))}
               </div>
@@ -994,7 +994,7 @@ export default function HomePage() {
                 >
                   <div>
                     {ev.cover_image_url ? (
-                      <img src={ev.cover_image_url} alt={trText(ev.title)} className="w-full h-44 object-cover" />
+                      <img src={ev.cover_image_url} alt={isEn && ev.title_en ? ev.title_en : trText(ev.title)} className="w-full h-44 object-cover" />
                     ) : (
                       <div className="h-2.5 bg-gradient-to-r from-[#0D3B66] via-[#1D63B8] to-[#16A34A]" />
                     )}
@@ -1002,8 +1002,8 @@ export default function HomePage() {
                       <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
                         {trText(ev.route_category)}
                       </span>
-                      <h3 className="font-bold text-lg text-slate-900">{trText(ev.title)}</h3>
-                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{trText(ev.description)}</p>
+                      <h3 className="font-bold text-lg text-slate-900">{isEn && ev.title_en ? ev.title_en : trText(ev.title)}</h3>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{isEn && ev.description_en ? ev.description_en : trText(ev.description)}</p>
                       <div className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
                         <div className="flex items-center gap-2">
                           <Calendar size={14} className="text-[#16A34A]" />
@@ -1011,7 +1011,7 @@ export default function HomePage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <MapPin size={14} className="text-[#1D63B8]" />
-                          <span>{trText(ev.location)}</span>
+                          <span>{isEn && ev.location_en ? ev.location_en : trText(ev.location)}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Users size={14} className="text-[#0D3B66]" />
@@ -1103,7 +1103,7 @@ export default function HomePage() {
                       ) : (
                         <img
                           src={thumbSrc}
-                          alt={trText(item.title)}
+                          alt={isEn && item.title_en ? item.title_en : trText(item.title)}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                         />
                       )}
@@ -1133,7 +1133,7 @@ export default function HomePage() {
                           <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#16A34A] text-white mb-1">
                             {trText(item.category)}
                           </span>
-                          <h3 className="text-white font-bold text-xs line-clamp-1">{trText(item.title)}</h3>
+                          <h3 className="text-white font-bold text-xs line-clamp-1">{isEn && item.title_en ? item.title_en : trText(item.title)}</h3>
                         </div>
                       </div>
                     </div>
@@ -1159,7 +1159,7 @@ export default function HomePage() {
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                  {trText(siteSettings.vol_subtitle)}
+                  {isEn && siteSettings.vol_subtitle_en ? siteSettings.vol_subtitle_en : trText(siteSettings.vol_subtitle)}
                 </p>
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">

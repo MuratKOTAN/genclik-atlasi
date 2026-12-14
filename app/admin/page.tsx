@@ -184,6 +184,20 @@ export default function AdminPage() {
     setLoading(false);
   };
 
+  const autoTranslateTrToEn = async (texts: Record<string, string>) => {
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texts }),
+      });
+      const json = await res.json();
+      return json?.translations || {};
+    } catch {
+      return {};
+    }
+  };
+
   const fetchAllData = async () => {
     const { data: evData } = await supabase.from("events").select("*").order("event_date", { ascending: false });
     const { data: volData } = await supabase.from("volunteer_applications").select("*").order("created_at", { ascending: false });
@@ -260,9 +274,12 @@ export default function AdminPage() {
 
     const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
 
+    const trSlide = await autoTranslateTrToEn({ title: slideTitle, subtitle: slideSubtitle });
     const { error } = await supabase.from("hero_slides").insert([{
       title: slideTitle,
+      title_en: trSlide.title || slideTitle,
       subtitle: slideSubtitle,
+      subtitle_en: trSlide.subtitle || slideSubtitle,
       image_url: publicData.publicUrl,
       link_url: slideLink,
       sort_order: heroSlides.length + 1
@@ -319,15 +336,29 @@ export default function AdminPage() {
       finalHeroImage = publicData.publicUrl;
     }
 
-    const { error } = await supabase.from("site_settings").upsert({
-      id: 1,
+    const trHero = await autoTranslateTrToEn({
       hero_badge: heroBadge,
       hero_title_1: heroTitle1,
       hero_title_highlight: heroTitleHighlight,
       hero_description: heroDescription,
-      hero_image_url: finalHeroImage,
       hero_image_badge: heroImageBadge,
       hero_image_caption: heroImageCaption,
+    });
+    const { error } = await supabase.from("site_settings").upsert({
+      id: 1,
+      hero_badge: heroBadge,
+      hero_badge_en: trHero.hero_badge || heroBadge,
+      hero_title_1: heroTitle1,
+      hero_title_1_en: trHero.hero_title_1 || heroTitle1,
+      hero_title_highlight: heroTitleHighlight,
+      hero_title_highlight_en: trHero.hero_title_highlight || heroTitleHighlight,
+      hero_description: heroDescription,
+      hero_description_en: trHero.hero_description || heroDescription,
+      hero_image_url: finalHeroImage,
+      hero_image_badge: heroImageBadge,
+      hero_image_badge_en: trHero.hero_image_badge || heroImageBadge,
+      hero_image_caption: heroImageCaption,
+      hero_image_caption_en: trHero.hero_image_caption || heroImageCaption,
       updated_at: new Date().toISOString()
     });
 
@@ -417,10 +448,13 @@ export default function AdminPage() {
       finalBannerImage = publicData.publicUrl;
     }
 
+    const trGalBanner = await autoTranslateTrToEn({ gal_title: galBannerTitle, gal_subtitle: galBannerSubtitle });
     const { error } = await supabase.from("site_settings").upsert({
       id: 1,
       gal_title: galBannerTitle,
+      gal_title_en: trGalBanner.gal_title || galBannerTitle,
       gal_subtitle: galBannerSubtitle,
+      gal_subtitle_en: trGalBanner.gal_subtitle || galBannerSubtitle,
       gal_image_url: finalBannerImage,
       updated_at: new Date().toISOString()
     });
@@ -466,10 +500,13 @@ export default function AdminPage() {
       finalVolImage = publicData.publicUrl;
     }
 
+    const trVol = await autoTranslateTrToEn({ vol_title: volTitle, vol_subtitle: volSubtitle });
     const { error } = await supabase.from("site_settings").upsert({
       id: 1,
       vol_title: volTitle,
+      vol_title_en: trVol.vol_title || volTitle,
       vol_subtitle: volSubtitle,
+      vol_subtitle_en: trVol.vol_subtitle || volSubtitle,
       vol_image_url: finalVolImage,
       vol_reasons: volReasons,
       vol_areas: volAreas,
@@ -537,11 +574,14 @@ export default function AdminPage() {
       finalCardUrl = publicData.publicUrl;
     }
 
+    const trOrg = await autoTranslateTrToEn({ org_name: orgName, org_slogan: orgSlogan });
     const { error } = await supabase.from("site_settings").upsert({
       id: 1,
       logo_url: finalLogoUrl,
       org_name: orgName,
+      org_name_en: trOrg.org_name || orgName,
       org_slogan: orgSlogan,
+      org_slogan_en: trOrg.org_slogan || orgSlogan,
       contact_address: contactAddress,
       contact_phone: contactPhone,
       contact_email: contactEmail,
@@ -633,11 +673,19 @@ export default function AdminPage() {
       finalVid = supabase.storage.from("gallery").getPublicUrl(fileName).data.publicUrl;
     }
 
+    const trCorp = await autoTranslateTrToEn({
+      title: corpTitle,
+      subtitle: corpSubtitle || "",
+      content: corpContent,
+    });
     const payload = {
       group_type: corpGroupType,
       title: corpTitle,
+      title_en: trCorp.title || corpTitle,
       subtitle: corpSubtitle || null,
+      subtitle_en: corpSubtitle ? (trCorp.subtitle || corpSubtitle) : null,
       content: corpContent,
+      content_en: trCorp.content || corpContent,
       image_url: finalImg || null,
       video_url: finalVid || null,
       external_link: corpExternalLink || null,
@@ -668,12 +716,16 @@ export default function AdminPage() {
 
   const handleAddEvent = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trEv = await autoTranslateTrToEn({ title, description, location });
     const { error } = await supabase.from("events").insert([{
       title,
+      title_en: trEv.title || title,
       description,
+      description_en: trEv.description || description,
       route_category: routeCategory,
       event_date: new Date(eventDate).toISOString(),
       location,
+      location_en: trEv.location || location,
       quota,
       cover_image_url: coverImageUrl || null,
       is_past: isPast,
@@ -734,10 +786,13 @@ export default function AdminPage() {
       );
     }
 
+    const trGal = await autoTranslateTrToEn({ title: galTitle, date_label: galDateLabel || "" });
     const { error } = await supabase.from("gallery").insert([{
       title: galTitle,
+      title_en: trGal.title || galTitle,
       category: galCategory,
       date_label: galDateLabel || new Date().toLocaleDateString("tr-TR"),
+      date_label_en: galDateLabel ? (trGal.date_label || galDateLabel) : new Date().toLocaleDateString("en-US"),
       image_url: finalMediaUrl,
       media_type: galMediaType
     }]);
@@ -766,9 +821,12 @@ export default function AdminPage() {
 
   const handleAddAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trAnn = await autoTranslateTrToEn({ title: annTitle, content: annContent });
     const { error } = await supabase.from("announcements").insert([{
       title: annTitle,
+      title_en: trAnn.title || annTitle,
       content: annContent,
+      content_en: trAnn.content || annContent,
       is_active: true
     }]);
     if (!error) {
