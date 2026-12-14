@@ -161,7 +161,11 @@ export const EN_TEXT_MAP: Record<string, string> = {
   "teknoloji etkinliği": "Technology Event",
   "doğa ve spor": "Nature & Sports Program",
   "muş": "Muş, Türkiye",
-  "Detayları İncele": "Explore Details"
+  "Detayları İncele": "Explore Details",
+  "gençlik": "Youth",
+  "Gençlik": "Youth",
+  "ulusal": "National",
+  "Ulusal": "National"
 };
 
 export const EN_VOL_REASONS = [

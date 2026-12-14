@@ -670,7 +670,7 @@ export default function HomePage() {
               >
                 <img
                   src={slide.image_url}
-                  alt={slide.title}
+                  alt={trText(slide.title)}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-end pb-12 sm:pb-14 px-6 text-center">
@@ -681,7 +681,7 @@ export default function HomePage() {
                   )}
                   {slide.subtitle && (
                     <p className="text-slate-100 text-xs sm:text-base mt-2 max-w-2xl drop-shadow">
-                      {slide.subtitle}
+                      {trText(slide.subtitle)}
                     </p>
                   )}
                   {slide.link_url && (
@@ -689,7 +689,7 @@ export default function HomePage() {
                       href={slide.link_url}
                       className="mt-3 inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition"
                     >
-                      Detayları İncele <ArrowRight size={14} />
+                      {isEn ? "Explore Details" : "Detayları İncele"} <ArrowRight size={14} />
                     </a>
                   )}
                 </div>
