@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { EN_CORP_BY_ID, EN_TEXT_MAP, EN_VOL_REASONS, EN_VOL_AREAS } from "@/lib/translations";
 import {
   Compass,
   Search,
@@ -102,12 +103,22 @@ export default function HomePage() {
     if (typeof window !== "undefined") localStorage.setItem("ga_lang", l);
   };
   const isEn = lang === "en";
+  const trText = (val: any) => {
+    const s = String(val || "").trim();
+    if (!isEn) return s;
+    return EN_TEXT_MAP[s] || s;
+  };
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [dbGallery, setDbGallery] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [heroSlides, setHeroSlides] = useState<any[]>([]);
   const [corporateItems, setCorporateItems] = useState<any[]>([]);
+  const localizedCorp = corporateItems.map((item) => {
+    if (!isEn) return item;
+    const tr = EN_CORP_BY_ID[item.id];
+    return tr ? { ...item, ...tr } : item;
+  });
   const [activeAboutIdx, setActiveAboutIdx] = useState<number>(0);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [siteSettings, setSiteSettings] = useState<any>({
@@ -217,27 +228,21 @@ export default function HomePage() {
 
   const upcomingEvents = events.filter((e) => !e.is_past);
 
-  const parsedReasons = String(siteSettings.vol_reasons || "")
-    .split("\n")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const parsedReasons = isEn ? EN_VOL_REASONS : String(siteSettings.vol_reasons || "").split("\n").map((s) => s.trim()).filter(Boolean);
 
-  const parsedAreas = String(siteSettings.vol_areas || "")
-    .split("\n")
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const parsedAreas = isEn ? EN_VOL_AREAS : String(siteSettings.vol_areas || "").split("\n").map((s) => s.trim()).filter(Boolean);
 
   const adminGalleryItems = dbGallery.map((g) => ({
     title: g.title,
     category: g.category,
-    date: g.date_label || new Date(g.created_at).toLocaleDateString("tr-TR"),
+    date: g.date_label || new Date(g.created_at).toLocaleDateString(isEn ? "en-US" : "tr-TR"),
     image: g.image_url,
     mediaType: g.media_type || "image"
   }));
 
   const rawGallery = adminGalleryItems.length > 0 ? adminGalleryItems : DEFAULT_GALLERY;
   const filteredGallery =
-    galleryFilter === "Tümü"
+    (galleryFilter === "Tümü" || galleryFilter === "All")
       ? rawGallery
       : rawGallery.filter((item) => item.category === galleryFilter);
 
@@ -356,7 +361,7 @@ export default function HomePage() {
             {siteSettings.logo_url ? (
               <img
                 src={siteSettings.logo_url}
-                alt={siteSettings.org_name}
+                alt={trText(siteSettings.org_name)}
                 className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-xl bg-white p-1 shadow-sm border border-slate-200"
               />
             ) : (
@@ -366,10 +371,10 @@ export default function HomePage() {
             )}
             <div>
               <h1 className="font-extrabold text-lg sm:text-xl tracking-tight text-[#0D3B66] leading-tight">
-                {siteSettings.org_name}
+                {trText(siteSettings.org_name)}
               </h1>
               <p className="text-xs sm:text-sm font-semibold italic text-emerald-700">
-                {siteSettings.org_slogan}
+                {trText(siteSettings.org_slogan)}
               </p>
             </div>
           </button>
@@ -414,7 +419,7 @@ export default function HomePage() {
                 >
                   {isEn ? "About Us" : "Derneğimiz"} <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "dernegimiz" ? "rotate-180" : ""}`} />
                 </button>
-                {openMenu === "dernegimiz" && corporateItems.filter((item) => item.group_type === "about").length > 0 && (
+                {openMenu === "dernegimiz" && localizedCorp.filter((item) => item.group_type === "about").length > 0 && (
                   <div className="absolute left-0 top-full pt-1.5 z-50 w-[92vw] max-w-[460px]">
                     <div className="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
                       {corporateItems
@@ -432,7 +437,7 @@ export default function HomePage() {
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-[#0D3B66] transition truncate"
                           >
-                            {item.title}
+                            {trText(item.title)}
                           </button>
                         ))}
                     </div>
@@ -454,7 +459,7 @@ export default function HomePage() {
                 >
                   {isEn ? "Activity Areas" : "Faaliyet Alanları"} <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "faaliyetler" ? "rotate-180" : ""}`} />
                 </button>
-                {openMenu === "faaliyetler" && corporateItems.filter((item) => item.group_type === "activity").length > 0 && (
+                {openMenu === "faaliyetler" && localizedCorp.filter((item) => item.group_type === "activity").length > 0 && (
                   <div className="absolute left-0 top-full pt-1.5 z-50 w-[92vw] max-w-[520px]">
                     <div className="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
                       {corporateItems
@@ -471,7 +476,7 @@ export default function HomePage() {
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A] transition truncate"
                           >
-                            {item.title}
+                            {trText(item.title)}
                           </button>
                         ))}
                     </div>
@@ -530,7 +535,7 @@ export default function HomePage() {
     </div>
     {searchQuery.trim() && (
       <div className="mt-2 max-h-64 overflow-y-auto divide-y text-xs">
-        {corporateItems.filter(x => x.title.toLowerCase().includes(searchQuery.toLowerCase())).map(x => (
+        {localizedCorp.filter(x => x.title.toLowerCase().includes(searchQuery.toLowerCase())).map(x => (
           <button key={x.id} onClick={() => { setSearchOpen(false); switchView(x.group_type === "about" ? "dernegimiz" : "faaliyetler"); setTimeout(() => { const el = document.getElementById("activity-" + x.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }} className="w-full text-left py-2 px-2 hover:bg-slate-50 flex justify-between">
             <span className="font-bold">{x.title}</span>
             <span className="text-[10px] text-slate-400">{x.group_type === "about" ? "Dernegimiz" : "Faaliyet"}</span>
@@ -550,9 +555,9 @@ export default function HomePage() {
   <div className="md:hidden bg-[#092B4C] px-4 py-3 space-y-2 text-sm border-t border-white/10">
     <button onClick={() => { switchView("all"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Home" : "Anasayfa"}</button>
     <button onClick={() => setMobileSubMenu(mobileSubMenu === "d" ? null : "d")} className="w-full flex justify-between py-1.5 font-semibold"><span>Derneğimiz</span><ChevronDown size={15} /></button>
-    {mobileSubMenu === "d" && <div className="pl-3 space-y-1">{corporateItems.filter(x => x.group_type === "about").map((x, i) => (<button key={x.id} onClick={() => { setActiveAboutIdx(i); setMobileMenuOpen(false); switchView("dernegimiz"); }} className="block w-full text-left text-xs text-sky-200 py-1">- {x.title}</button>))}</div>}
+    {mobileSubMenu === "d" && <div className="pl-3 space-y-1">{localizedCorp.filter(x => x.group_type === "about").map((x, i) => (<button key={x.id} onClick={() => { setActiveAboutIdx(i); setMobileMenuOpen(false); switchView("dernegimiz"); }} className="block w-full text-left text-xs text-sky-200 py-1">- {x.title}</button>))}</div>}
     <button onClick={() => setMobileSubMenu(mobileSubMenu === "f" ? null : "f")} className="w-full flex justify-between py-1.5 font-semibold"><span>Faaliyet Alanları</span><ChevronDown size={15} /></button>
-    {mobileSubMenu === "f" && <div className="pl-3 space-y-1">{corporateItems.filter(x => x.group_type === "activity").map(x => (<button key={x.id} onClick={() => { setMobileMenuOpen(false); switchView("faaliyetler"); setTimeout(() => { const el = document.getElementById("activity-" + x.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }} className="block w-full text-left text-xs text-emerald-200 py-1">- {x.title}</button>))}</div>}
+    {mobileSubMenu === "f" && <div className="pl-3 space-y-1">{localizedCorp.filter(x => x.group_type === "activity").map(x => (<button key={x.id} onClick={() => { setMobileMenuOpen(false); switchView("faaliyetler"); setTimeout(() => { const el = document.getElementById("activity-" + x.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }} className="block w-full text-left text-xs text-emerald-200 py-1">- {x.title}</button>))}</div>}
     <button onClick={() => { switchView("etkinlikler"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Events" : "Etkinlikler"}</button>
     <button onClick={() => { switchView("galeri"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5 text-emerald-300">{isEn ? "Gallery" : "Galeri"}</button>
     <button onClick={() => { switchView("gonullu"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">Gönüllü Ol</button>
@@ -568,7 +573,7 @@ export default function HomePage() {
           autoFocus
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Derneğimiz, faaliyet alanları veya etkinliklerde ara..."
+          placeholder={isEn ? "Search about us, activity areas, or events..." : "Derneğimiz, faaliyet alanları veya etkinliklerde ara..."}
           className="w-full bg-transparent text-sm outline-none"
         />
         <button type="button" onClick={() => { setSearchOpen(false); setSearchQuery(""); }} className="text-slate-500 hover:text-slate-800">
@@ -586,7 +591,7 @@ export default function HomePage() {
                 onClick={() => {
                   setSearchOpen(false);
                   if (x.group_type === "about") {
-                    const idx = corporateItems.filter((a) => a.group_type === "about").findIndex((a) => a.id === x.id);
+                    const idx = localizedCorp.filter((a) => a.group_type === "about").findIndex((a) => a.id === x.id);
                     if (idx !== -1) setActiveAboutIdx(idx);
                     switchView("dernegimiz");
                   } else {
@@ -614,7 +619,7 @@ export default function HomePage() {
                 onClick={() => { setSearchOpen(false); switchView("etkinlikler"); }}
                 className="w-full text-left py-2.5 px-3 hover:bg-amber-50 flex items-center justify-between gap-2"
               >
-                <span className="font-bold text-slate-800">{ev.title}</span>
+                <span className="font-bold text-slate-800">{trText(ev.title)}</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Etkinlik</span>
               </button>
             ))}
@@ -767,10 +772,10 @@ export default function HomePage() {
                 />
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#0D3B66]/95 via-[#0D3B66]/60 to-transparent p-5 text-white">
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                    {siteSettings.hero_image_badge || "BİRLİKTE ÜRETİYORUZ"}
+                    {trText(siteSettings.hero_image_badge || "BİRLİKTE ÜRETİYORUZ")}
                   </p>
                   <p className="text-sm font-semibold mt-0.5">
-                    {siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu"}
+                    {trText(siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu")}
                   </p>
                 </div>
               </div>
@@ -780,8 +785,8 @@ export default function HomePage() {
       )}
 
             {/* DERNEĞİMİZ (Hakkımızda, Misyon, Vizyon, Değerlerimiz) */}
-      {(activeView === "all" || activeView === "dernegimiz") && corporateItems.filter((c) => c.group_type === "about").length > 0 && (() => {
-        const aboutList = corporateItems.filter((c) => c.group_type === "about");
+      {(activeView === "all" || activeView === "dernegimiz") && localizedCorp.filter((c) => c.group_type === "about").length > 0 && (() => {
+        const aboutList = localizedCorp.filter((c) => c.group_type === "about");
         const currentItem = aboutList[activeAboutIdx] || aboutList[0];
         const ytId = currentItem?.video_url ? getYoutubeId(currentItem.video_url) : null;
 
@@ -807,7 +812,7 @@ export default function HomePage() {
                     onClick={() => setActiveAboutIdx(idx)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold transition ${idx === activeAboutIdx ? "bg-[#0D3B66] text-white shadow-xs" : "bg-white text-slate-700 border border-slate-200 hover:border-[#1D63B8]"}`}
                   >
-                    {item.title}
+                    {trText(item.title)}
                   </button>
                 ))}
               </div>
@@ -832,7 +837,7 @@ export default function HomePage() {
                           rel="noreferrer"
                           className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-xs transition"
                         >
-                          {currentItem.link_text || "Detayları İncele"} <ExternalLink size={14} />
+                          {trText(currentItem.link_text || "Detayları İncele")} <ExternalLink size={14} />
                         </a>
                       </div>
                     )}
@@ -871,7 +876,7 @@ export default function HomePage() {
       })()}
 
       {/* 12 FAALİYET ALANIMIZ */}
-      {(activeView === "all" || activeView === "faaliyetler") && corporateItems.filter((c) => c.group_type === "activity").length > 0 && (
+      {(activeView === "all" || activeView === "faaliyetler") && localizedCorp.filter((c) => c.group_type === "activity").length > 0 && (
         <section id="faaliyet-alanlari" className="max-w-6xl mx-auto py-8 px-4 space-y-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#16A34A] text-white flex items-center justify-center shadow-xs">
@@ -884,7 +889,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {corporateItems.filter((c) => c.group_type === "activity").map((act) => {
+            {localizedCorp.filter((c) => c.group_type === "activity").map((act) => {
               const ytId = act.video_url ? getYoutubeId(act.video_url) : null;
               return (
                 <div id={`activity-${act.id}`} key={act.id} className="bg-white rounded-2xl border border-slate-200 scroll-mt-24 hover:border-[#16A34A] shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between">
@@ -922,7 +927,7 @@ export default function HomePage() {
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D63B8] hover:text-[#16A34A] transition"
                       >
-                        {act.link_text || "Detayları İncele"} <ExternalLink size={13} />
+                        {trText(act.link_text || "Detayları İncele")} <ExternalLink size={13} />
                       </a>
                     </div>
                   )}
@@ -960,28 +965,28 @@ export default function HomePage() {
                 >
                   <div>
                     {ev.cover_image_url ? (
-                      <img src={ev.cover_image_url} alt={ev.title} className="w-full h-44 object-cover" />
+                      <img src={ev.cover_image_url} alt={trText(ev.title)} className="w-full h-44 object-cover" />
                     ) : (
                       <div className="h-2.5 bg-gradient-to-r from-[#0D3B66] via-[#1D63B8] to-[#16A34A]" />
                     )}
                     <div className="p-5 space-y-3">
                       <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
-                        {ev.route_category}
+                        {trText(ev.route_category)}
                       </span>
-                      <h3 className="font-bold text-lg text-slate-900">{ev.title}</h3>
-                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{ev.description}</p>
+                      <h3 className="font-bold text-lg text-slate-900">{trText(ev.title)}</h3>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{trText(ev.description)}</p>
                       <div className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
                         <div className="flex items-center gap-2">
                           <Calendar size={14} className="text-[#16A34A]" />
-                          <span>{new Date(ev.event_date).toLocaleString("tr-TR")}</span>
+                          <span>{new Date(ev.event_date).toLocaleString(isEn ? "en-US" : "tr-TR")}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <MapPin size={14} className="text-[#1D63B8]" />
-                          <span>{ev.location}</span>
+                          <span>{trText(ev.location)}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Users size={14} className="text-[#0D3B66]" />
-                          <span>Kontenjan: {ev.quota} Kişi</span>
+                          <span>{isEn ? `Quota: ${ev.quota} Participants` : `Kontenjan: ${ev.quota} Kişi`}</span>
                         </div>
                       </div>
                     </div>
@@ -1015,7 +1020,7 @@ export default function HomePage() {
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                  {siteSettings.gal_subtitle || "Etkinliklerimizden, projelerimizden ve gençlik çalışmalarımızdan öne çıkan anlar..."}
+                  {trText(siteSettings.gal_subtitle || "Etkinliklerimizden, projelerimizden ve gençlik çalışmalarımızdan öne çıkan anlar...")}
                 </p>
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
@@ -1039,7 +1044,7 @@ export default function HomePage() {
                         : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50 hover:border-sky-300"
                     }`}
                   >
-                    {cat}
+                    {cat === "Tümü" ? (isEn ? "All" : "Tümü") : trText(cat)}
                   </button>
                 ))}
               </div>
@@ -1069,7 +1074,7 @@ export default function HomePage() {
                       ) : (
                         <img
                           src={thumbSrc}
-                          alt={item.title}
+                          alt={trText(item.title)}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                         />
                       )}
@@ -1097,9 +1102,9 @@ export default function HomePage() {
                         </div>
                         <div>
                           <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#16A34A] text-white mb-1">
-                            {item.category}
+                            {trText(item.category)}
                           </span>
-                          <h3 className="text-white font-bold text-xs line-clamp-1">{item.title}</h3>
+                          <h3 className="text-white font-bold text-xs line-clamp-1">{trText(item.title)}</h3>
                         </div>
                       </div>
                     </div>
@@ -1125,7 +1130,7 @@ export default function HomePage() {
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                  {siteSettings.vol_subtitle}
+                  {trText(siteSettings.vol_subtitle)}
                 </p>
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
@@ -1196,16 +1201,16 @@ export default function HomePage() {
                   {volSuccess ? (
                     <div className="h-full flex flex-col items-center justify-center text-center p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
                       <CheckCircle2 size={36} className="text-[#16A34A]" />
-                      <h4 className="font-bold text-emerald-900 text-sm">Başvurunuz Alındı!</h4>
+                      <h4 className="font-bold text-emerald-900 text-sm">{isEn ? "Application Received!" : "Başvurunuz Alındı!"}</h4>
                       <p className="text-xs text-emerald-700">
-                        Ekibimiz en kısa sürede sizinle iletişime geçecektir.
+                        {isEn ? "Our team will contact you as soon as possible." : "Ekibimiz en kısa sürede sizinle iletişime geçecektir."}
                       </p>
                     </div>
                   ) : (
                     <form onSubmit={handleVolunteerSubmit} className="space-y-3">
                       <input
                         required
-                        placeholder="Ad Soyad *"
+                        placeholder={isEn ? "Full Name *" : "Ad Soyad *"}
                         value={volName}
                         onChange={(e) => setVolName(e.target.value)}
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
@@ -1213,7 +1218,7 @@ export default function HomePage() {
                       <input
                         required
                         type="email"
-                        placeholder="E-posta *"
+                        placeholder={isEn ? "E-mail *" : "E-posta *"}
                         value={volEmail}
                         onChange={(e) => setVolEmail(e.target.value)}
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
@@ -1221,7 +1226,7 @@ export default function HomePage() {
                       <input
                         required
                         type="tel"
-                        placeholder="Telefon *"
+                        placeholder={isEn ? "Phone *" : "Telefon *"}
                         value={volPhone}
                         onChange={(e) => setVolPhone(e.target.value)}
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
@@ -1235,18 +1240,18 @@ export default function HomePage() {
 
                       <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600">
                         <span className="font-bold text-[#0D3B66] block mb-1">
-                          İlgi Alanları ({volRoutes.length}):
+                          {isEn ? `Selected Areas (${volRoutes.length}):` : `İlgi Alanları (${volRoutes.length}):`}
                         </span>
                         {volRoutes.length > 0 ? (
                           <span className="text-emerald-700 font-semibold">{volRoutes.join(", ")}</span>
                         ) : (
-                          <span className="text-slate-400">Ortadaki kutulardan alan seçiniz</span>
+                          <span className="text-slate-400">{isEn ? "Select areas from the middle boxes" : "Ortadaki kutulardan alan seçiniz"}</span>
                         )}
                       </div>
 
                       <label className="flex items-start gap-2 text-[11px] text-slate-600">
                         <input type="checkbox" required className="mt-0.5 accent-[#16A34A]" />
-                        <span>Kişisel verilerimin işlenmesini kabul ediyorum.</span>
+                        <span>{isEn ? "I consent to the processing of my personal data." : "Kişisel verilerimin işlenmesini kabul ediyorum."}</span>
                       </label>
 
                       <button
@@ -1382,14 +1387,14 @@ export default function HomePage() {
                 {contactSent ? (
                   <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-1.5">
                     <CheckCircle2 size={32} className="mx-auto text-[#16A34A]" />
-                    <p className="font-bold text-sm text-emerald-900">Mesajınız Kaydedildi!</p>
-                    <p className="text-xs text-emerald-700">Yönetim ekibimiz en kısa sürede dönüş yapacaktır.</p>
+                    <p className="font-bold text-sm text-emerald-900">{isEn ? "Message Sent!" : "Mesajınız Kaydedildi!"}</p>
+                    <p className="text-xs text-emerald-700">{isEn ? "Our management team will get back to you shortly." : "Yönetim ekibimiz en kısa sürede dönüş yapacaktır."}</p>
                   </div>
                 ) : (
                   <form onSubmit={handleContactSubmit} className="space-y-3">
                     <input
                       required
-                      placeholder="Ad Soyad *"
+                      placeholder={isEn ? "Full Name *" : "Ad Soyad *"}
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
                       className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
@@ -1397,7 +1402,7 @@ export default function HomePage() {
                     <input
                       required
                       type="email"
-                      placeholder="E-posta *"
+                      placeholder={isEn ? "E-mail *" : "E-posta *"}
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                       className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
@@ -1458,10 +1463,10 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
           <div className="flex items-center gap-2 font-bold text-white text-sm">
             <Building2 size={18} className="text-emerald-400" />
-            <span>{siteSettings.org_name} — {siteSettings.org_slogan}</span>
+            <span>{trText(siteSettings.org_name)} — {trText(siteSettings.org_slogan)}</span>
           </div>
           <p className="text-slate-300">
-            © {new Date().getFullYear()} {siteSettings.org_name} • {siteSettings.contact_address || "Muş, Türkiye"}
+            © {new Date().getFullYear()} {trText(siteSettings.org_name)} • {siteSettings.contact_address || "Muş, Türkiye"}
           </p>
         </div>
       </footer>
@@ -1483,7 +1488,7 @@ export default function HomePage() {
                 {selectedEventForModal.title}
               </h3>
               <p className="text-xs text-slate-500 mt-1">
-                {new Date(selectedEventForModal.event_date).toLocaleString("tr-TR")} •{" "}
+                {new Date(selectedEventForModal.event_date).toLocaleString(isEn ? "en-US" : "tr-TR")} •{" "}
                 {selectedEventForModal.location}
               </p>
             </div>
@@ -1497,7 +1502,7 @@ export default function HomePage() {
               <form onSubmit={handleEventRegister} className="space-y-3">
                 <input
                   required
-                  placeholder="Adınız Soyadınız"
+                  placeholder={isEn ? "Your Full Name" : "Adınız Soyadınız"}
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
@@ -1505,7 +1510,7 @@ export default function HomePage() {
                 <input
                   required
                   type="email"
-                  placeholder="E-posta Adresiniz"
+                  placeholder={isEn ? "Your E-mail Address" : "E-posta Adresiniz"}
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
@@ -1513,20 +1518,20 @@ export default function HomePage() {
                 <input
                   required
                   type="tel"
-                  placeholder="Telefon Numaranız"
+                  placeholder={isEn ? "Your Phone Number" : "Telefon Numaranız"}
                   value={regPhone}
                   onChange={(e) => setRegPhone(e.target.value)}
                   className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <input
-                  placeholder="Okul / Bölüm veya Meslek (Opsiyonel)"
+                  placeholder={isEn ? "School / Department or Profession (Optional)" : "Okul / Bölüm veya Meslek (Opsiyonel)"}
                   value={regSchool}
                   onChange={(e) => setRegSchool(e.target.value)}
                   className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <label className="flex items-start gap-2 text-xs text-slate-600">
                   <input type="checkbox" required className="mt-0.5 accent-[#16A34A]" />
-                  <span>KVKK kapsamında etkinlik kaydımın oluşturulmasını onaylıyorum.</span>
+                  <span>{isEn ? "I approve my event registration under data protection terms." : "KVKK kapsamında etkinlik kaydımın oluşturulmasını onaylıyorum."}</span>
                 </label>
                 <button
                   type="submit"
