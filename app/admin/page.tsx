@@ -95,6 +95,8 @@ export default function AdminPage() {
   const [contactWebsite, setContactWebsite] = useState("genclik-atlasi.vercel.app");
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [instagramUrl, setInstagramUrl] = useState("");
+  const [twitterUrl, setTwitterUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -211,6 +213,8 @@ export default function AdminPage() {
       setContactWebsite(setData.contact_website || "genclik-atlasi.vercel.app");
       setYoutubeUrl(setData.youtube_url || "");
       setInstagramUrl(setData.instagram_url || "");
+      setTwitterUrl(setData.twitter_url || "");
+      setFacebookUrl(setData.facebook_url || "");
       setLinkedinUrl(setData.linkedin_url || "");
       if (setData.contact_banner_url) setContactBannerUrl(setData.contact_banner_url);
       if (setData.contact_card_url) setContactCardUrl(setData.contact_card_url);
@@ -544,6 +548,8 @@ export default function AdminPage() {
       contact_website: contactWebsite,
       youtube_url: youtubeUrl,
       instagram_url: instagramUrl,
+      twitter_url: twitterUrl,
+      facebook_url: facebookUrl,
       linkedin_url: linkedinUrl,
       contact_banner_url: finalBannerUrl,
       contact_card_url: finalCardUrl,
@@ -1691,6 +1697,18 @@ export default function AdminPage() {
                     placeholder="Instagram Profil URL (https://instagram.com/...)"
                     value={instagramUrl}
                     onChange={(e) => setInstagramUrl(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
+                  />
+                  <input
+                    placeholder="Twitter / X Profil URL (https://x.com/...)"
+                    value={twitterUrl}
+                    onChange={(e) => setTwitterUrl(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2 text-xs"
+                  />
+                  <input
+                    placeholder="Facebook Sayfa URL (https://facebook.com/...)"
+                    value={facebookUrl}
+                    onChange={(e) => setFacebookUrl(e.target.value)}
                     className="w-full border border-slate-300 rounded-xl p-2 text-xs"
                   />
                   <input
