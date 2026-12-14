@@ -1457,9 +1457,9 @@ export default function HomePage() {
                       onChange={(e) => setContactSubject(e.target.value)}
                       className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
                     >
-                      <option>Genel Bilgi & Proje Ortaklığı</option>
-                      <option>Gönüllülük Süreci</option>
-                      <option>Etkinlik & Eğitim Talebi</option>
+                      <option value="Genel Bilgi & Proje Ortaklığı">{isEn ? "General Information & Project Partnership" : "Genel Bilgi & Proje Ortaklığı"}</option>
+                      <option value="Gönüllülük Süreci">{isEn ? "Volunteering Process" : "Gönüllülük Süreci"}</option>
+                      <option value="Etkinlik & Eğitim Talebi">{isEn ? "Event & Training Request" : "Etkinlik & Eğitim Talebi"}</option>
                     </select>
                     <textarea
                       required
