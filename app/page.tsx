@@ -148,6 +148,8 @@ export default function HomePage() {
     contact_website: "genclik-atlasi.vercel.app",
     youtube_url: "",
     instagram_url: "",
+    twitter_url: "",
+    facebook_url: "",
     linkedin_url: "",
     hero_badge: "Muş Merkezli Gençlik & Kültür Hareketi",
     hero_title_1: "Gençlerle Kültürel ve Sosyal",
@@ -1367,12 +1369,12 @@ export default function HomePage() {
 
                 <div className="pt-4 border-t border-slate-100">
                   <p className="text-xs font-bold text-[#0D3B66] mb-2">{isEn ? "Follow Us" : "Bizi Takip Edin"}</p>
-                  <div className="flex items-center gap-2 text-xs font-bold text-white">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-white">
                     <a
                       href={siteSettings.youtube_url || "#iletisim"}
                       target={siteSettings.youtube_url ? "_blank" : undefined}
                       rel="noreferrer"
-                      className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:opacity-90"
+                      className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:opacity-90 transition"
                     >
                       YouTube
                     </a>
@@ -1380,15 +1382,31 @@ export default function HomePage() {
                       href={siteSettings.instagram_url || "#iletisim"}
                       target={siteSettings.instagram_url ? "_blank" : undefined}
                       rel="noreferrer"
-                      className="px-2.5 py-1.5 rounded-lg bg-pink-600 hover:opacity-90"
+                      className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-pink-600 to-purple-600 hover:opacity-90 transition"
                     >
                       Instagram
+                    </a>
+                    <a
+                      href={siteSettings.twitter_url || "#iletisim"}
+                      target={siteSettings.twitter_url ? "_blank" : undefined}
+                      rel="noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:opacity-90 transition"
+                    >
+                      Twitter
+                    </a>
+                    <a
+                      href={siteSettings.facebook_url || "#iletisim"}
+                      target={siteSettings.facebook_url ? "_blank" : undefined}
+                      rel="noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#1877F2] hover:opacity-90 transition"
+                    >
+                      Facebook
                     </a>
                     <a
                       href={siteSettings.linkedin_url || "#iletisim"}
                       target={siteSettings.linkedin_url ? "_blank" : undefined}
                       rel="noreferrer"
-                      className="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:opacity-90"
+                      className="px-2.5 py-1.5 rounded-lg bg-[#0A66C2] hover:opacity-90 transition"
                     >
                       LinkedIn
                     </a>
