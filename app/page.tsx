@@ -92,6 +92,16 @@ type SectionView = "all" | "dernegimiz" | "faaliyetler" | "galeri" | "gonullu" |
 
 export default function HomePage() {
   const [activeView, setActiveView] = useState<SectionView>("all");
+  const [lang, setLang] = useState<"tr" | "en">("tr");
+  useEffect(() => {
+    const saved = typeof window !== "undefined" ? localStorage.getItem("ga_lang") : null;
+    if (saved === "en" || saved === "tr") setLang(saved);
+  }, []);
+  const changeLang = (l: "tr" | "en") => {
+    setLang(l);
+    if (typeof window !== "undefined") localStorage.setItem("ga_lang", l);
+  };
+  const isEn = lang === "en";
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [dbGallery, setDbGallery] = useState<any[]>([]);
@@ -365,14 +375,16 @@ export default function HomePage() {
           </button>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden sm:inline-block text-xs font-bold text-[#0D3B66] bg-white/85 px-2.5 py-1.5 rounded-lg border border-slate-200">
-              TR <span className="text-slate-400">|</span> <span className="text-slate-400">EN</span>
-            </span>
+            <div className="inline-flex items-center gap-1 text-xs font-bold bg-white/90 px-2 py-1 rounded-lg border border-slate-200 shadow-2xs">
+              <button type="button" onClick={() => changeLang("tr")} className={`px-1.5 py-0.5 rounded transition ${!isEn ? "bg-[#0D3B66] text-white" : "text-slate-500 hover:text-[#0D3B66]"}`}>TR</button>
+              <span className="text-slate-300">|</span>
+              <button type="button" onClick={() => changeLang("en")} className={`px-1.5 py-0.5 rounded transition ${isEn ? "bg-[#0D3B66] text-white" : "text-slate-500 hover:text-[#0D3B66]"}`}>EN</button>
+            </div>
             <a
               href="/login"
               className="text-xs font-bold text-[#0D3B66] bg-white/95 hover:bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-2xs transition"
             >
-              Yönetim Paneli
+              {isEn ? "Admin Panel" : "Yönetim Paneli"}
             </a>
           </div>
         </div>
@@ -400,7 +412,7 @@ export default function HomePage() {
                   }}
                   className={`px-3.5 py-2 rounded-lg transition flex items-center gap-1 ${activeView === "dernegimiz" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"}`}
                 >
-                  Derneğimiz <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "dernegimiz" ? "rotate-180" : ""}`} />
+                  {isEn ? "About Us" : "Derneğimiz"} <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "dernegimiz" ? "rotate-180" : ""}`} />
                 </button>
                 {openMenu === "dernegimiz" && corporateItems.filter((item) => item.group_type === "about").length > 0 && (
                   <div className="absolute left-0 top-full pt-1.5 z-50 w-[92vw] max-w-[460px]">
@@ -440,7 +452,7 @@ export default function HomePage() {
                   }}
                   className={`px-3.5 py-2 rounded-lg transition flex items-center gap-1 ${activeView === "faaliyetler" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"}`}
                 >
-                  Faaliyet Alanları <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "faaliyetler" ? "rotate-180" : ""}`} />
+                  {isEn ? "Activity Areas" : "Faaliyet Alanları"} <ChevronDown size={14} className={`opacity-80 transition-transform ${openMenu === "faaliyetler" ? "rotate-180" : ""}`} />
                 </button>
                 {openMenu === "faaliyetler" && corporateItems.filter((item) => item.group_type === "activity").length > 0 && (
                   <div className="absolute left-0 top-full pt-1.5 z-50 w-[92vw] max-w-[520px]">
@@ -498,7 +510,7 @@ export default function HomePage() {
                 onClick={() => switchView("gonullu")}
                 className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow-sm transition"
               >
-                <Users size={14} /> {siteSettings.vol_title || "Gönüllü Ol"}
+                <Users size={14} /> {isEn ? "Volunteer" : (siteSettings.vol_title || "Gönüllü Ol")}
               </button>
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -536,15 +548,15 @@ export default function HomePage() {
 )}
 {mobileMenuOpen && (
   <div className="md:hidden bg-[#092B4C] px-4 py-3 space-y-2 text-sm border-t border-white/10">
-    <button onClick={() => { switchView("all"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">Anasayfa</button>
+    <button onClick={() => { switchView("all"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Home" : "Anasayfa"}</button>
     <button onClick={() => setMobileSubMenu(mobileSubMenu === "d" ? null : "d")} className="w-full flex justify-between py-1.5 font-semibold"><span>Derneğimiz</span><ChevronDown size={15} /></button>
     {mobileSubMenu === "d" && <div className="pl-3 space-y-1">{corporateItems.filter(x => x.group_type === "about").map((x, i) => (<button key={x.id} onClick={() => { setActiveAboutIdx(i); setMobileMenuOpen(false); switchView("dernegimiz"); }} className="block w-full text-left text-xs text-sky-200 py-1">- {x.title}</button>))}</div>}
     <button onClick={() => setMobileSubMenu(mobileSubMenu === "f" ? null : "f")} className="w-full flex justify-between py-1.5 font-semibold"><span>Faaliyet Alanları</span><ChevronDown size={15} /></button>
     {mobileSubMenu === "f" && <div className="pl-3 space-y-1">{corporateItems.filter(x => x.group_type === "activity").map(x => (<button key={x.id} onClick={() => { setMobileMenuOpen(false); switchView("faaliyetler"); setTimeout(() => { const el = document.getElementById("activity-" + x.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }} className="block w-full text-left text-xs text-emerald-200 py-1">- {x.title}</button>))}</div>}
-    <button onClick={() => { switchView("etkinlikler"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">Etkinlikler</button>
-    <button onClick={() => { switchView("galeri"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5 text-emerald-300">Galeri</button>
+    <button onClick={() => { switchView("etkinlikler"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Events" : "Etkinlikler"}</button>
+    <button onClick={() => { switchView("galeri"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5 text-emerald-300">{isEn ? "Gallery" : "Galeri"}</button>
     <button onClick={() => { switchView("gonullu"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">Gönüllü Ol</button>
-    <button onClick={() => { switchView("iletisim"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">İletişim</button>
+    <button onClick={() => { switchView("iletisim"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Contact" : "İletişim"}</button>
   </div>
 )}
 {searchOpen && (
@@ -635,7 +647,7 @@ export default function HomePage() {
               onClick={() => switchView("all")}
               className="text-xs font-bold text-[#0D3B66] hover:text-[#16A34A]"
             >
-              Tüm Bölümleri Göster
+              {isEn ? "Show All Sections" : "Tüm Bölümleri Göster"}
             </button>
           </div>
         </div>
@@ -721,27 +733,27 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold border border-emerald-200">
-                <Sparkles size={14} /> {siteSettings.hero_badge || "Muş Merkezli Gençlik & Kültür Hareketi"}
+                <Sparkles size={14} /> {isEn ? "Muş-Based Youth & Culture Movement" : (siteSettings.hero_badge || "Muş Merkezli Gençlik & Kültür Hareketi")}
               </div>
               <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0D3B66] leading-tight">
-                {siteSettings.hero_title_1 || "Gençlerle Kültürel ve Sosyal"}{" "}
-                <span className="text-[#16A34A]">{siteSettings.hero_title_highlight || "Yolculuğa Katıl!"}</span>
+                {isEn ? "Join the Cultural and Social" : (siteSettings.hero_title_1 || "Gençlerle Kültürel ve Sosyal")}{" "}
+                <span className="text-[#16A34A]">{isEn ? "Journey with Youth!" : (siteSettings.hero_title_highlight || "Yolculuğa Katıl!")}</span>
               </h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
-                {siteSettings.hero_description}
+                {isEn ? "Gençlik Atlası Association transforms the energy of young people into social benefit through educational workshops, nature camps, culture-arts gatherings, and technology & STEM projects." : siteSettings.hero_description}
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
                   onClick={() => switchView("gonullu")}
                   className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md transition"
                 >
-                  <Users size={17} /> Gönüllü Başvurusu Yap
+                  <Users size={17} /> {isEn ? "Apply as Volunteer" : "Gönüllü Başvurusu Yap"}
                 </button>
                 <button
                   onClick={() => switchView("etkinlikler")}
                   className="inline-flex items-center gap-2 bg-[#0D3B66] hover:bg-[#1D63B8] text-white font-bold px-6 py-3 rounded-xl text-sm shadow-md transition"
                 >
-                  Yaklaşan Etkinlikler <ArrowRight size={16} />
+                  {isEn ? "Upcoming Events" : "Yaklaşan Etkinlikler"} <ArrowRight size={16} />
                 </button>
               </div>
             </div>
@@ -782,8 +794,8 @@ export default function HomePage() {
                     <BookOpen size={22} />
                   </div>
                   <div>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">Kurumsal & Derneğimiz</h2>
-                    <p className="text-xs sm:text-sm text-slate-600">Gençlik Atlası Derneği vizyonu, misyonu, hedefleri ve temel değerleri</p>
+                    <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">{isEn ? "Corporate & About Us" : "Kurumsal & Derneğimiz"}</h2>
+                    <p className="text-xs sm:text-sm text-slate-600">{isEn ? "Vision, mission, goals and core values of Gençlik Atlası Association" : "Gençlik Atlası Derneği vizyonu, misyonu, hedefleri ve temel değerleri"}</p>
                   </div>
                 </div>
               </div>
@@ -866,8 +878,8 @@ export default function HomePage() {
               <Compass size={20} />
             </div>
             <div>
-              <h2 className="text-2xl font-extrabold text-[#0D3B66]">Faaliyet Alanlarımız</h2>
-              <p className="text-xs text-slate-500">Gençlik Atlası Derneği olarak 12 ana başlıkta yürüttüğümüz çalışmalar</p>
+              <h2 className="text-2xl font-extrabold text-[#0D3B66]">{isEn ? "Our Activity Areas" : "Faaliyet Alanlarımız"}</h2>
+              <p className="text-xs text-slate-500">{isEn ? "Our work carried out under 12 main areas as Gençlik Atlası Association" : "Gençlik Atlası Derneği olarak 12 ana başlıkta yürüttüğümüz çalışmalar"}</p>
             </div>
           </div>
 
@@ -929,15 +941,15 @@ export default function HomePage() {
                 <Calendar size={20} />
               </div>
               <div>
-                <h2 className="text-2xl font-extrabold text-[#0D3B66]">Yaklaşan Etkinlikler</h2>
-                <p className="text-xs text-slate-500">Kontenjan dolmadan etkinliklerimize ücretsiz kayıt olun.</p>
+                <h2 className="text-2xl font-extrabold text-[#0D3B66]">{isEn ? "Upcoming Events" : "Yaklaşan Etkinlikler"}</h2>
+                <p className="text-xs text-slate-500">{isEn ? "Register for our events for free before spots fill up." : "Kontenjan dolmadan etkinliklerimize ücretsiz kayıt olun."}</p>
               </div>
             </div>
           </div>
 
           {upcomingEvents.length === 0 ? (
             <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm shadow-2xs">
-              Şu an yayında yaklaşan etkinlik bulunmuyor. Yeni programlar çok yakında eklenecektir.
+              {isEn ? "There are currently no upcoming events. New programs will be added soon." : "Şu an yayında yaklaşan etkinlik bulunmuyor. Yeni programlar çok yakında eklenecektir."}
             </div>
           ) : (
             <div className="grid md:grid-cols-3 gap-6">
@@ -979,7 +991,7 @@ export default function HomePage() {
                       onClick={() => setSelectedEventForModal(ev)}
                       className="w-full bg-[#0D3B66] hover:bg-[#16A34A] text-white font-bold py-2.5 rounded-xl text-xs transition"
                     >
-                      Etkinliğe Kayıt Ol
+                      {isEn ? "Register for Event" : "Etkinliğe Kayıt Ol"}
                     </button>
                   </div>
                 </div>
@@ -999,7 +1011,7 @@ export default function HomePage() {
                     <Camera size={24} />
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">
-                    {siteSettings.gal_title || "Fotoğraf ve Video Galerisi"}
+                    {isEn ? "Photo & Video Gallery" : (siteSettings.gal_title || "Fotoğraf ve Video Galerisi")}
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
@@ -1109,7 +1121,7 @@ export default function HomePage() {
                     <Users size={24} />
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16A34A]">
-                    {siteSettings.vol_title || "Gönüllü Ol"}
+                    {isEn ? "Volunteer" : (siteSettings.vol_title || "Gönüllü Ol")}
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
@@ -1128,7 +1140,7 @@ export default function HomePage() {
             <div className="p-6 sm:p-8 grid lg:grid-cols-12 gap-6 items-stretch bg-[#F8FAFC]">
               <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                 <h3 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2 border-b border-slate-100 pb-3">
-                  <Star size={18} className="text-[#16A34A]" /> Neden Gönüllü Olmalısın?
+                  <Star size={18} className="text-[#16A34A]" /> {isEn ? "Why Volunteer?" : "Neden Gönüllü Olmalısın?"}
                 </h3>
                 <ul className="space-y-3.5 text-xs sm:text-sm text-slate-700">
                   {parsedReasons.map((reason, index) => (
@@ -1142,10 +1154,10 @@ export default function HomePage() {
 
               <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                 <h3 className="font-extrabold text-base text-[#0D3B66] flex items-center gap-2 border-b border-slate-100 pb-3">
-                  <HeartHandshake size={18} className="text-[#16A34A]" /> Gönüllülük Alanlarımız
+                  <HeartHandshake size={18} className="text-[#16A34A]" /> {isEn ? "Volunteering Areas" : "Gönüllülük Alanlarımız"}
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  İlgilendiğiniz alanlara tıklayarak başvuru formuna ekleyebilirsiniz:
+                  {isEn ? "Click on the areas you are interested in to add them to the application form:" : "İlgilendiğiniz alanlara tıklayarak başvuru formuna ekleyebilirsiniz:"}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {parsedAreas.map((areaName, index) => {
@@ -1177,7 +1189,7 @@ export default function HomePage() {
 
               <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col">
                 <div className="bg-[#1D63B8] text-white px-5 py-3.5 font-bold text-sm">
-                  Gönüllü Başvuru Formu
+                  {isEn ? "Volunteer Application Form" : "Gönüllü Başvuru Formu"}
                 </div>
 
                 <div className="p-5 flex-1">
@@ -1241,7 +1253,7 @@ export default function HomePage() {
                         type="submit"
                         className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-xs transition"
                       >
-                        <Send size={14} /> Başvurumu Gönder
+                        <Send size={14} /> {isEn ? "Submit Application" : "Başvurumu Gönder"}
                       </button>
                     </form>
                   )}
@@ -1261,10 +1273,10 @@ export default function HomePage() {
                   <div className="w-11 h-11 rounded-2xl bg-sky-100 text-[#1D63B8] flex items-center justify-center shrink-0">
                     <Mail size={24} />
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">İletişim</h2>
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">{isEn ? "Contact" : "İletişim"}</h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                  Bizimle iletişime geçin, projelerimiz, etkinliklerimiz, ortaklık fırsatları ve gönüllülük hakkında bilgi alın.
+                  {isEn ? "Contact us to get information about our projects, events, partnership opportunities and volunteering." : "Bizimle iletişime geçin, projelerimiz, etkinliklerimiz, ortaklık fırsatları ve gönüllülük hakkında bilgi alın."}
                 </p>
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
@@ -1284,7 +1296,7 @@ export default function HomePage() {
                       <MapPin size={18} />
                     </div>
                     <div>
-                      <p className="font-bold text-[#0D3B66] text-xs">Adres</p>
+                      <p className="font-bold text-[#0D3B66] text-xs">{isEn ? "Address" : "Adres"}</p>
                       <p className="text-slate-700 font-medium text-xs mt-0.5">
                         {siteSettings.contact_address || "Muş, Türkiye"}
                       </p>
@@ -1296,7 +1308,7 @@ export default function HomePage() {
                       <Phone size={18} />
                     </div>
                     <div>
-                      <p className="font-bold text-[#0D3B66] text-xs">Telefon</p>
+                      <p className="font-bold text-[#0D3B66] text-xs">{isEn ? "Phone" : "Telefon"}</p>
                       <a href={phoneHref} className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]">
                         {siteSettings.contact_phone || "+90 546 401 05 92"}
                       </a>
@@ -1308,7 +1320,7 @@ export default function HomePage() {
                       <Mail size={18} />
                     </div>
                     <div>
-                      <p className="font-bold text-[#0D3B66] text-xs">E-posta</p>
+                      <p className="font-bold text-[#0D3B66] text-xs">{isEn ? "E-mail" : "E-posta"}</p>
                       <a
                         href={`mailto:${siteSettings.contact_email || "veysiozzz@gmail.com"}`}
                         className="text-slate-700 font-medium text-xs mt-0.5 block hover:text-[#1D63B8]"
@@ -1323,7 +1335,7 @@ export default function HomePage() {
                       <Globe size={18} />
                     </div>
                     <div>
-                      <p className="font-bold text-[#0D3B66] text-xs">Web Sitesi</p>
+                      <p className="font-bold text-[#0D3B66] text-xs">{isEn ? "Website" : "Web Sitesi"}</p>
                       <p className="text-slate-500 text-xs mt-0.5">
                         {siteSettings.contact_website || "genclik-atlasi.vercel.app"}
                       </p>
@@ -1332,7 +1344,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="pt-4 border-t border-slate-100">
-                  <p className="text-xs font-bold text-[#0D3B66] mb-2">Bizi Takip Edin</p>
+                  <p className="text-xs font-bold text-[#0D3B66] mb-2">{isEn ? "Follow Us" : "Bizi Takip Edin"}</p>
                   <div className="flex items-center gap-2 text-xs font-bold text-white">
                     <a
                       href={siteSettings.youtube_url || "#iletisim"}
@@ -1364,7 +1376,7 @@ export default function HomePage() {
 
               <div className="lg:col-span-4 bg-slate-50/70 rounded-2xl border border-slate-200 p-5">
                 <h3 className="font-extrabold text-base text-[#0D3B66] mb-3 flex items-center gap-2">
-                  <Send size={16} className="text-[#1D63B8]" /> Bize Mesaj Gönder
+                  <Send size={16} className="text-[#1D63B8]" /> {isEn ? "Send Us a Message" : "Bize Mesaj Gönder"}
                 </h3>
 
                 {contactSent ? (
@@ -1412,7 +1424,7 @@ export default function HomePage() {
                       disabled={contactSending}
                       className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition"
                     >
-                      <Send size={14} /> {contactSending ? "Gönderiliyor..." : "Gönder"}
+                      <Send size={14} /> {contactSending ? (isEn ? "Sending..." : "Gönderiliyor...") : (isEn ? "Send" : "Gönder")}
                     </button>
                   </form>
                 )}
