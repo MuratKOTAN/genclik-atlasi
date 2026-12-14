@@ -139,7 +139,7 @@ export default function HomePage() {
     hero_image_url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80",
     hero_image_badge: "BİRLİKTE ÜRETİYORUZ",
     hero_image_caption: "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu",
-    vol_title: "Gönüllü Ol",
+    vol_title: isEn ? "Volunteer" : "Gönüllü Ol",
     vol_subtitle: "Gençlik Atlası’nın bir parçası ol, projelerde, etkinliklerde ve toplumsal çalışmalarda aktif rol alarak gençlerle birlikte fark yarat!",
     vol_image_url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80",
     vol_reasons: "Ulusal ve uluslararası projelerde yer alma\nYeni beceriler kazanma ve deneyim edinme\nFarklı kültürlerden gençlerle tanışma\nSosyal etki yaratma ve topluma katkı sağlama\nKatılım ve gönüllülük belgesi alma",
@@ -342,7 +342,7 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 font-semibold text-center">
             <Megaphone size={14} className="shrink-0" />
             <span>
-              {announcements[0].title}: {announcements[0].content}
+              {isEn ? "Announcement: Welcome to Gençlik Atlası Association! Explore our upcoming youth projects and events." : `${announcements[0].title}: ${announcements[0].content}`}
             </span>
           </div>
         </div>
@@ -403,7 +403,7 @@ export default function HomePage() {
                   activeView === "all" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
                 }`}
               >
-                Anasayfa
+                {isEn ? "Home" : "Anasayfa"}
               </button>
                             <div
                 className="relative"
@@ -422,7 +422,7 @@ export default function HomePage() {
                 {openMenu === "dernegimiz" && localizedCorp.filter((item) => item.group_type === "about").length > 0 && (
                   <div className="absolute left-0 top-full pt-1.5 z-50 w-[92vw] max-w-[460px]">
                     <div className="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
-                      {corporateItems
+                      {localizedCorp
                         .filter((item) => item.group_type === "about")
                         .map((item, idx) => (
                           <button
@@ -462,7 +462,7 @@ export default function HomePage() {
                 {openMenu === "faaliyetler" && localizedCorp.filter((item) => item.group_type === "activity").length > 0 && (
                   <div className="absolute left-0 top-full pt-1.5 z-50 w-[92vw] max-w-[520px]">
                     <div className="bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-3 grid grid-cols-2 gap-1.5">
-                      {corporateItems
+                      {localizedCorp
                         .filter((item) => item.group_type === "activity")
                         .map((item) => (
                           <button
@@ -489,7 +489,7 @@ export default function HomePage() {
                   activeView === "etkinlikler" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
                 }`}
               >
-                Etkinlikler
+                {isEn ? "Events" : isEn ? "Events" : "Etkinlikler"}
               </button>
               <button
                 onClick={() => switchView("galeri")}
@@ -497,7 +497,7 @@ export default function HomePage() {
                   activeView === "galeri" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
                 }`}
               >
-                Galeri
+                {isEn ? "Gallery" : isEn ? "Gallery" : "Galeri"}
               </button>
               <button
                 onClick={() => switchView("iletisim")}
@@ -505,7 +505,7 @@ export default function HomePage() {
                   activeView === "iletisim" ? "bg-[#1D63B8] text-white" : "hover:bg-white/10"
                 }`}
               >
-                İletişim
+                {isEn ? "Contact" : isEn ? "Contact" : "İletişim"}
               </button>
             </div>
 
@@ -582,7 +582,7 @@ export default function HomePage() {
       </div>
       {searchQuery.trim().length > 0 && (
         <div className="mt-2 max-h-64 overflow-y-auto divide-y divide-slate-100 text-xs bg-white rounded-xl border border-slate-200">
-          {corporateItems
+          {localizedCorp
             .filter((x) => [x.title, x.subtitle, x.description].join(" ").toLocaleLowerCase("tr-TR").includes(searchQuery.trim().toLocaleLowerCase("tr-TR")))
             .map((x) => (
               <button
@@ -636,12 +636,12 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-slate-500 font-semibold">
               <button onClick={() => switchView("all")} className="text-[#1D63B8] hover:underline">
-                Anasayfa
+                {isEn ? "Home" : "Anasayfa"}
               </button>
               <ChevronRight size={14} />
               <span className="text-slate-800">
                 {activeView === "dernegimiz" && "Derneğimiz (Hakkımızda, Misyon & Vizyon)"}
-                {activeView === "faaliyetler" && "Faaliyet Alanlarımız"}
+                {activeView === "faaliyetler" && isEn ? "Our Activity Areas" : "Faaliyet Alanlarımız"}
                 {activeView === "galeri" && "Galeri"}
                 {activeView === "gonullu" && (siteSettings.vol_title || "Gönüllü Ol")}
                 {activeView === "iletisim" && "İletişim"}
@@ -1091,7 +1091,7 @@ export default function HomePage() {
                         <div className="flex justify-between items-center">
                           {isVid ? (
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-600 text-white">
-                              VİDEO
+                              {isEn ? "VIDEO" : "VİDEO"}
                             </span>
                           ) : (
                             <span />
@@ -1448,7 +1448,7 @@ export default function HomePage() {
                 </div>
                 <div className="rounded-2xl overflow-hidden border border-slate-200 h-36">
                   <iframe
-                    title="Muş Konum Haritası"
+                    title={isEn ? "Muş Location Map" : "Muş Konum Haritası"}
                     src="https://www.openstreetmap.org/export/embed.html?bbox=41.45%2C38.71%2C41.55%2C38.77&layer=mapnik&marker=38.7433%2C41.4910"
                     className="w-full h-full border-0"
                   />
