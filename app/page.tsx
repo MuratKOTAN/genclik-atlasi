@@ -574,13 +574,13 @@ export default function HomePage() {
 {mobileMenuOpen && (
   <div className="md:hidden bg-[#092B4C] px-4 py-3 space-y-2 text-sm border-t border-white/10">
     <button onClick={() => { switchView("all"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Home" : "Anasayfa"}</button>
-    <button onClick={() => setMobileSubMenu(mobileSubMenu === "d" ? null : "d")} className="w-full flex justify-between py-1.5 font-semibold"><span>Derneğimiz</span><ChevronDown size={15} /></button>
+    <button onClick={() => setMobileSubMenu(mobileSubMenu === "d" ? null : "d")} className="w-full flex justify-between py-1.5 font-semibold"><span>{isEn ? "About Us" : "Derneğimiz"}</span><ChevronDown size={15} /></button>
     {mobileSubMenu === "d" && <div className="pl-3 space-y-1">{localizedCorp.filter(x => x.group_type === "about").map((x, i) => (<button key={x.id} onClick={() => { setActiveAboutIdx(i); setMobileMenuOpen(false); switchView("dernegimiz"); }} className="block w-full text-left text-xs text-sky-200 py-1">- {x.title}</button>))}</div>}
-    <button onClick={() => setMobileSubMenu(mobileSubMenu === "f" ? null : "f")} className="w-full flex justify-between py-1.5 font-semibold"><span>Faaliyet Alanları</span><ChevronDown size={15} /></button>
+    <button onClick={() => setMobileSubMenu(mobileSubMenu === "f" ? null : "f")} className="w-full flex justify-between py-1.5 font-semibold"><span>{isEn ? "Activity Areas" : "Faaliyet Alanları"}</span><ChevronDown size={15} /></button>
     {mobileSubMenu === "f" && <div className="pl-3 space-y-1">{localizedCorp.filter(x => x.group_type === "activity").map(x => (<button key={x.id} onClick={() => { setMobileMenuOpen(false); switchView("faaliyetler"); setTimeout(() => { const el = document.getElementById("activity-" + x.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }} className="block w-full text-left text-xs text-emerald-200 py-1">- {x.title}</button>))}</div>}
     <button onClick={() => { switchView("etkinlikler"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Events" : "Etkinlikler"}</button>
     <button onClick={() => { switchView("galeri"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5 text-emerald-300">{isEn ? "Gallery" : "Galeri"}</button>
-    <button onClick={() => { switchView("gonullu"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">Gönüllü Ol</button>
+    <button onClick={() => { switchView("gonullu"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Volunteer" : "Gönüllü Ol"}</button>
     <button onClick={() => { switchView("iletisim"); setMobileMenuOpen(false); }} className="block w-full text-left py-1.5">{isEn ? "Contact" : "İletişim"}</button>
   </div>
 )}
@@ -760,7 +760,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold border border-emerald-200">
                 <Sparkles size={14} /> {trText(siteSettings.hero_badge || "Gençlik & Kültür Hareketi")}
               </div>
-              <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0D3B66] leading-tight">
+              <h2 className="text-[26px] sm:text-5xl font-extrabold text-[#0D3B66] leading-tight">
                 {isEn ? (
                   <>
                     Join the Cultural <br />
