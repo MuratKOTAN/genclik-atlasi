@@ -1980,6 +1980,7 @@ export default function AdminPage() {
                   <option>Sosyal Sorumluluk</option>
                   <option>Kültür & Sanat</option>
                   <option>Doğa & Spor</option>
+                  <option>Ulusal ve Uluslararası Projeler</option>
                 </select>
                 <input required type="datetime-local" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" />
                 <input required placeholder="Konum / Adres" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full border rounded-xl p-2.5 text-sm" />
@@ -2121,6 +2122,7 @@ export default function AdminPage() {
                   <option>Sosyal Sorumluluk</option>
                   <option>Kültür & Sanat</option>
                   <option>Doğa & Spor</option>
+                  <option>Ulusal ve Uluslararası Projeler</option>
                 </select>
                 <input
                   placeholder="Tarih veya Kısa Alt Bilgi (Opsiyonel)"

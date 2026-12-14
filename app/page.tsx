@@ -50,7 +50,8 @@ const GALLERY_FILTERS = [
   "Teknoloji & İnovasyon",
   "Sosyal Sorumluluk",
   "Kültür & Sanat",
-  "Doğa & Spor"
+  "Doğa & Spor",
+  "Ulusal ve Uluslararası Projeler"
 ];
 
 const DEFAULT_GALLERY = [

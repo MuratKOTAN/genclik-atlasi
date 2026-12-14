@@ -150,6 +150,8 @@ export const EN_TEXT_MAP: Record<string, string> = {
   "Gençlik Atlası’nın bir parçası ol, projelerde, etkinliklerde ve toplumsal çalışmalarda aktif rol alarak gençlerle birlikte fark yarat!": "Become a part of Gençlik Atlası, take an active role in projects, events, and community initiatives, and make a difference together with youth!",
   "Teknoloji & İnovasyon": "Technology & Innovation",
   "Doğa & Spor": "Nature & Sports",
+  "Ulusal ve Uluslararası Projeler": "National & International Projects",
+  "ulusal ve uluslararası projeler": "National & International Projects",
   "Kültür & Sanat": "Culture & Arts",
   "Eğitim & Gelişim": "Education & Development",
   "Teknoloji ve Robotik Kodlama Atölyesi": "Technology & Robotics Coding Workshop",
