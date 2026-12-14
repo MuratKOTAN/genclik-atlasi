@@ -530,7 +530,7 @@ export default function HomePage() {
             </div>
 
             <div className="flex items-center gap-2 ml-auto relative">
-<button onClick={() => { setSearchOpen(!searchOpen); setOpenMenu(null); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white/10 hover:bg-white/20 text-white border-white/15"><Search size={14} /><span className="hidden sm:inline">Ara</span></button>
+<button onClick={() => { setSearchOpen(!searchOpen); setOpenMenu(null); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white/10 hover:bg-white/20 text-white border-white/15"><Search size={14} /><span className="hidden sm:inline">{isEn ? "Search" : "Ara"}</span></button>
               <button
                 onClick={() => switchView("gonullu")}
                 className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow-sm transition"
@@ -550,7 +550,7 @@ export default function HomePage() {
   <div className="fixed inset-x-3 top-28 sm:absolute sm:inset-x-auto sm:right-6 sm:top-32 sm:w-96 bg-white text-slate-800 rounded-2xl shadow-2xl border p-3 z-50">
     <div className="flex items-center gap-2 border rounded-xl px-3 py-2 bg-slate-50">
       <Search size={15} />
-      <input autoFocus value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Site ici arama..." className="w-full bg-transparent text-xs outline-none" />
+      <input autoFocus value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={isEn ? "Search site..." : "Site içi arama..."} className="w-full bg-transparent text-xs outline-none" />
       {searchQuery && <button onClick={() => setSearchQuery("")}><X size={14} /></button>}
     </div>
     {searchQuery.trim() && (
@@ -558,13 +558,13 @@ export default function HomePage() {
         {localizedCorp.filter(x => x.title.toLowerCase().includes(searchQuery.toLowerCase())).map(x => (
           <button key={x.id} onClick={() => { setSearchOpen(false); switchView(x.group_type === "about" ? "dernegimiz" : "faaliyetler"); setTimeout(() => { const el = document.getElementById("activity-" + x.id); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250); }} className="w-full text-left py-2 px-2 hover:bg-slate-50 flex justify-between">
             <span className="font-bold">{x.title}</span>
-            <span className="text-[10px] text-slate-400">{x.group_type === "about" ? "Dernegimiz" : "Faaliyet"}</span>
+            <span className="text-[10px] text-slate-400">{x.group_type === "about" ? (isEn ? "About Us" : "Derneğimiz") : (isEn ? "Activity" : "Faaliyet")}</span>
           </button>
         ))}
         {events.filter(x => x.title.toLowerCase().includes(searchQuery.toLowerCase())).map(x => (
           <button key={x.id} onClick={() => { setSearchOpen(false); switchView("etkinlikler"); }} className="w-full text-left py-2 px-2 hover:bg-slate-50 flex justify-between">
             <span className="font-bold">{x.title}</span>
-            <span className="text-[10px] text-amber-700">Etkinlik</span>
+            <span className="text-[10px] text-amber-700">{isEn ? "Event" : "Etkinlik"}</span>
           </button>
         ))}
       </div>
@@ -626,7 +626,7 @@ export default function HomePage() {
               >
                 <span className="font-bold text-slate-800">{x.title}</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
-                  {x.group_type === "about" ? "Derneğimiz" : "Faaliyet Alanı"}
+                  {x.group_type === "about" ? (isEn ? "About Us" : "Derneğimiz") : (isEn ? "Activity Area" : "Faaliyet Alanı")}
                 </span>
               </button>
             ))}
@@ -640,7 +640,7 @@ export default function HomePage() {
                 className="w-full text-left py-2.5 px-3 hover:bg-amber-50 flex items-center justify-between gap-2"
               >
                 <span className="font-bold text-slate-800">{trText(ev.title)}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Etkinlik</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">{isEn ? "Event" : "Etkinlik"}</span>
               </button>
             ))}
         </div>
