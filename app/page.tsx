@@ -106,7 +106,10 @@ export default function HomePage() {
   const trText = (val: any) => {
     const s = String(val || "").trim();
     if (!isEn) return s;
-    return EN_TEXT_MAP[s] || s;
+    if (EN_TEXT_MAP[s]) return EN_TEXT_MAP[s];
+    const lower = s.toLocaleLowerCase("tr-TR");
+    const foundKey = Object.keys(EN_TEXT_MAP).find((k) => k.toLocaleLowerCase("tr-TR") === lower);
+    return foundKey ? EN_TEXT_MAP[foundKey] : s;
   };
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [events, setEvents] = useState<any[]>([]);
@@ -676,7 +679,7 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-end pb-12 sm:pb-14 px-6 text-center">
                   {slide.title && (
                     <h2 className="text-white font-extrabold text-xl sm:text-3xl lg:text-4xl tracking-wider uppercase drop-shadow-md max-w-4xl">
-                      {slide.title}
+                      {trText(slide.title)}
                     </h2>
                   )}
                   {slide.subtitle && (
