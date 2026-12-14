@@ -137,6 +137,7 @@ export const EN_TEXT_MAP: Record<string, string> = {
   "GENÇLİK ATLASI DERNEĞİ": "GENÇLİK ATLASI ASSOCIATION",
   "Gençlerle Kültürel Yolculuk": "Cultural Journey with Youth",
   "Gençlik & Kültür Hareketi": "Youth & Culture Movement",
+  "Gençlerle Kültürel Yolculuğa": "Join the Cultural",
   "Muş Merkezli Gençlik & Kültür Hareketi": "Muş-Based Youth & Culture Movement",
   "Gençlerle Kültürel  Yolculuğa": "Join the Cultural",
   "Gençlerle Kültürel ve Sosyal": "Join the Cultural and Social",

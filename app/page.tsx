@@ -758,11 +758,11 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold border border-emerald-200">
-                <Sparkles size={14} /> {isEn ? "Muş-Based Youth & Culture Movement" : (siteSettings.hero_badge || "Muş Merkezli Gençlik & Kültür Hareketi")}
+                <Sparkles size={14} /> {trText(siteSettings.hero_badge || "Gençlik & Kültür Hareketi")}
               </div>
               <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0D3B66] leading-tight">
-                {isEn ? "Join the Cultural and Social" : (siteSettings.hero_title_1 || "Gençlerle Kültürel ve Sosyal")}{" "}
-                <span className="text-[#16A34A]">{isEn ? "Journey with Youth!" : (siteSettings.hero_title_highlight || "Yolculuğa Katıl!")}</span>
+                {trText(siteSettings.hero_title_1 || "Gençlerle Kültürel Yolculuğa")}{" "}
+                <span className="text-[#16A34A]">{trText(siteSettings.hero_title_highlight || "Katıl!")}</span>
               </h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
                 {isEn ? "Gençlik Atlası Association transforms the energy of young people into social benefit through educational workshops, nature camps, culture-arts gatherings, and technology & STEM projects." : siteSettings.hero_description}
