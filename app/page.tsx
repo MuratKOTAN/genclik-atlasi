@@ -168,6 +168,20 @@ export default function HomePage() {
   const [galleryFilter, setGalleryFilter] = useState("Tümü");
   const [selectedEventForModal, setSelectedEventForModal] = useState<any | null>(null);
   const [selectedImageForLightbox, setSelectedImageForLightbox] = useState<any | null>(null);
+  const handleCustomInvalid = (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const target = e.currentTarget;
+    if (target.validity.valueMissing) {
+      target.setCustomValidity(isEn ? "Please fill out this field." : "Lütfen bu alanı doldurun.");
+    } else if (target.validity.typeMismatch && target.type === "email") {
+      target.setCustomValidity(isEn ? "Please enter a valid email address." : "Lütfen geçerli bir e-posta adresi girin.");
+    } else {
+      target.setCustomValidity("");
+    }
+  };
+  const handleCustomInput = (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    e.currentTarget.setCustomValidity("");
+  };
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -1238,14 +1252,14 @@ export default function HomePage() {
                   ) : (
                     <form onSubmit={handleVolunteerSubmit} className="space-y-3">
                       <input
-                        required
+                        required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                         placeholder={isEn ? "Full Name *" : "Ad Soyad *"}
                         value={volName}
                         onChange={(e) => setVolName(e.target.value)}
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
                       />
                       <input
-                        required
+                        required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                         type="email"
                         placeholder={isEn ? "E-mail *" : "E-posta *"}
                         value={volEmail}
@@ -1253,7 +1267,7 @@ export default function HomePage() {
                         className="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
                       />
                       <input
-                        required
+                        required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                         type="tel"
                         placeholder={isEn ? "Phone *" : "Telefon *"}
                         value={volPhone}
@@ -1279,7 +1293,7 @@ export default function HomePage() {
                       </div>
 
                       <label className="flex items-start gap-2 text-[11px] text-slate-600">
-                        <input type="checkbox" required className="mt-0.5 accent-[#16A34A]" />
+                        <input type="checkbox" required onInvalid={handleCustomInvalid} onInput={handleCustomInput} className="mt-0.5 accent-[#16A34A]"/>
                         <span>{isEn ? "I consent to the processing of my personal data." : "Kişisel verilerimin işlenmesini kabul ediyorum."}</span>
                       </label>
 
@@ -1438,14 +1452,14 @@ export default function HomePage() {
                 ) : (
                   <form onSubmit={handleContactSubmit} className="space-y-3">
                     <input
-                      required
+                      required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                       placeholder={isEn ? "Full Name *" : "Ad Soyad *"}
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
                       className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:border-[#1D63B8] focus:outline-none"
                     />
                     <input
-                      required
+                      required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                       type="email"
                       placeholder={isEn ? "E-mail *" : "E-posta *"}
                       value={contactEmail}
@@ -1462,7 +1476,7 @@ export default function HomePage() {
                       <option value="Etkinlik & Eğitim Talebi">{isEn ? "Event & Training Request" : "Etkinlik & Eğitim Talebi"}</option>
                     </select>
                     <textarea
-                      required
+                      required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                       rows={3}
                       placeholder="Mesajınız *"
                       value={contactMessage}
@@ -1546,14 +1560,14 @@ export default function HomePage() {
             ) : (
               <form onSubmit={handleEventRegister} className="space-y-3">
                 <input
-                  required
+                  required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                   placeholder={isEn ? "Your Full Name" : "Adınız Soyadınız"}
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <input
-                  required
+                  required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                   type="email"
                   placeholder={isEn ? "Your E-mail Address" : "E-posta Adresiniz"}
                   value={regEmail}
@@ -1561,7 +1575,7 @@ export default function HomePage() {
                   className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <input
-                  required
+                  required onInvalid={handleCustomInvalid} onInput={handleCustomInput}
                   type="tel"
                   placeholder={isEn ? "Your Phone Number" : "Telefon Numaranız"}
                   value={regPhone}
@@ -1575,7 +1589,7 @@ export default function HomePage() {
                   className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
                 />
                 <label className="flex items-start gap-2 text-xs text-slate-600">
-                  <input type="checkbox" required className="mt-0.5 accent-[#16A34A]" />
+                  <input type="checkbox" required onInvalid={handleCustomInvalid} onInput={handleCustomInput} className="mt-0.5 accent-[#16A34A]"/>
                   <span>{isEn ? "I approve my event registration under data protection terms." : "KVKK kapsamında etkinlik kaydımın oluşturulmasını onaylıyorum."}</span>
                 </label>
                 <button
