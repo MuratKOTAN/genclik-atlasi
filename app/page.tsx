@@ -1630,7 +1630,7 @@ export default function HomePage() {
                 <div className="aspect-video w-full bg-black">
                   <iframe
                     src={`https://www.youtube.com/embed/${getYoutubeId(selectedImageForLightbox.image)}?autoplay=1`}
-                    title={selectedImageForLightbox.title}
+                    title={isEn && selectedImageForLightbox.title_en ? selectedImageForLightbox.title_en : trText(selectedImageForLightbox.title)}
                     className="w-full h-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -1647,7 +1647,7 @@ export default function HomePage() {
             ) : (
               <img
                 src={selectedImageForLightbox.image}
-                alt={selectedImageForLightbox.title}
+                alt={isEn && selectedImageForLightbox.title_en ? selectedImageForLightbox.title_en : trText(selectedImageForLightbox.title)}
                 className="w-full max-h-[70vh] object-cover"
               />
             )}
@@ -1655,13 +1655,13 @@ export default function HomePage() {
             <div className="p-4 flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-[#16A34A] text-white">
-                  {selectedImageForLightbox.category}
+                  {trText(selectedImageForLightbox.category)}
                 </span>
                 <h3 className="font-bold text-base text-[#0D3B66] mt-1">
-                  {selectedImageForLightbox.title}
+                  {isEn && selectedImageForLightbox.title_en ? selectedImageForLightbox.title_en : trText(selectedImageForLightbox.title)}
                 </h3>
               </div>
-              <span className="text-xs text-slate-500">{selectedImageForLightbox.date}</span>
+              <span className="text-xs text-slate-500">{isEn && selectedImageForLightbox.date_en ? selectedImageForLightbox.date_en : trText(selectedImageForLightbox.date)}</span>
             </div>
           </div>
         </div>
