@@ -171,7 +171,11 @@ export default function HomePage() {
   const handleCustomInvalid = (e: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const target = e.currentTarget;
     if (target.validity.valueMissing) {
-      target.setCustomValidity(isEn ? "Please fill out this field." : "Lütfen bu alanı doldurun.");
+      if (target.type === "checkbox") {
+        target.setCustomValidity(isEn ? "Please check this box if you want to proceed." : "İlerlemek için lütfen bu kutuyu işaretleyin.");
+      } else {
+        target.setCustomValidity(isEn ? "Please fill out this field." : "Lütfen bu alanı doldurun.");
+      }
     } else if (target.validity.typeMismatch && target.type === "email") {
       target.setCustomValidity(isEn ? "Please enter a valid email address." : "Lütfen geçerli bir e-posta adresi girin.");
     } else {
@@ -1541,14 +1545,14 @@ export default function HomePage() {
             </button>
             <div>
               <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
-                {selectedEventForModal.route_category}
+                {trText(selectedEventForModal.route_category)}
               </span>
               <h3 className="font-bold text-lg text-slate-900 mt-2">
-                {selectedEventForModal.title}
+                {isEn && selectedEventForModal.title_en ? selectedEventForModal.title_en : trText(selectedEventForModal.title)}
               </h3>
               <p className="text-xs text-slate-500 mt-1">
                 {new Date(selectedEventForModal.event_date).toLocaleString(isEn ? "en-US" : "tr-TR")} •{" "}
-                {selectedEventForModal.location}
+                {isEn && selectedEventForModal.location_en ? selectedEventForModal.location_en : trText(selectedEventForModal.location)}
               </p>
             </div>
 
