@@ -184,6 +184,76 @@ export default function AdminPage() {
     setLoading(false);
   };
 
+  const [syncingTranslations, setSyncingTranslations] = useState(false);
+
+  const handleSyncMissingTranslations = async () => {
+    setSyncingTranslations(true);
+    let updatedCount = 0;
+    try {
+      // Gallery
+      for (const item of gallery) {
+        if ((item.title && !item.title_en) || (item.date_label && !item.date_label_en)) {
+          const tr = await autoTranslateTrToEn({ title: item.title || "", date_label: item.date_label || "" });
+          await supabase.from("gallery").update({
+            title_en: tr.title || item.title || "",
+            date_label_en: tr.date_label || item.date_label || "",
+          }).eq("id", item.id);
+          updatedCount++;
+        }
+      }
+      // Events
+      for (const ev of events) {
+        if ((ev.title && !ev.title_en) || (ev.description && !ev.description_en) || (ev.location && !ev.location_en)) {
+          const tr = await autoTranslateTrToEn({ title: ev.title || "", description: ev.description || "", location: ev.location || "" });
+          await supabase.from("events").update({
+            title_en: tr.title || ev.title || "",
+            description_en: tr.description || ev.description || "",
+            location_en: tr.location || ev.location || "",
+          }).eq("id", ev.id);
+          updatedCount++;
+        }
+      }
+      // Announcements
+      for (const ann of announcements) {
+        if ((ann.title && !ann.title_en) || (ann.content && !ann.content_en)) {
+          const tr = await autoTranslateTrToEn({ title: ann.title || "", content: ann.content || "" });
+          await supabase.from("announcements").update({
+            title_en: tr.title || ann.title || "",
+            content_en: tr.content || ann.content || "",
+          }).eq("id", ann.id);
+          updatedCount++;
+        }
+      }
+      // Hero Slides
+      for (const sl of heroSlides) {
+        if ((sl.title && !sl.title_en) || (sl.subtitle && !sl.subtitle_en)) {
+          const tr = await autoTranslateTrToEn({ title: sl.title || "", subtitle: sl.subtitle || "" });
+          await supabase.from("hero_slides").update({
+            title_en: tr.title || sl.title || "",
+            subtitle_en: tr.subtitle || sl.subtitle || "",
+          }).eq("id", sl.id);
+          updatedCount++;
+        }
+      }
+      // Corporate Sections
+      for (const cp of corporateItems) {
+        if ((cp.title && !cp.title_en) || (cp.subtitle && !cp.subtitle_en) || (cp.content && !cp.content_en)) {
+          const tr = await autoTranslateTrToEn({ title: cp.title || "", subtitle: cp.subtitle || "", content: cp.content || "" });
+          await supabase.from("corporate_sections").update({
+            title_en: tr.title || cp.title || "",
+            subtitle_en: cp.subtitle ? (tr.subtitle || cp.subtitle) : null,
+            content_en: tr.content || cp.content || "",
+          }).eq("id", cp.id);
+          updatedCount++;
+        }
+      }
+      await fetchAllData();
+      alert(updatedCount > 0 ? `${updatedCount} kaydın İngilizce çevirisi otomatik tamamlandı!` : "Tüm kayıtların İngilizce çevirileri zaten güncel.");
+    } finally {
+      setSyncingTranslations(false);
+    }
+  };
+
   const autoTranslateTrToEn = async (texts: Record<string, string>) => {
     try {
       const res = await fetch("/api/translate", {
@@ -997,6 +1067,14 @@ export default function AdminPage() {
             <ExternalLink size={14} /> Siteyi Görüntüle
           </a>
           <button
+              type="button"
+              onClick={handleSyncMissingTranslations}
+              disabled={syncingTranslations}
+              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold transition shadow-sm"
+            >
+              {syncingTranslations ? "Çevriliyor..." : "Eksik İngilizce Çevirileri Tamamla"}
+            </button>
+            <button
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-1.5 bg-red-600/90 hover:bg-red-600 py-2 rounded-xl text-xs font-semibold transition"
           >
