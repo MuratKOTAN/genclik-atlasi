@@ -816,7 +816,7 @@ export default function HomePage() {
                 <img
                   src={siteSettings.hero_image_url || "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80"}
                   alt={siteSettings.hero_image_badge || "Gençlik Atlası"}
-                  className="w-full h-72 object-cover"
+                  className="w-full aspect-video object-cover"
                 />
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#0D3B66]/95 via-[#0D3B66]/60 to-transparent p-5 text-white">
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
