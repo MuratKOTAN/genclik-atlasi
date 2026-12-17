@@ -328,21 +328,26 @@ export default function AdminPage() {
 
   const handleAddSlide = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!slideFile) return alert("Lütfen bilgisayarınızdan bir slayt görseli seçin.");
+    if (!slideFile && !editingSlideId) return alert("Lütfen bilgisayarınızdan bir slayt görseli seçin.");
     setUploadingSlide(true);
 
-    const ext = slideFile.name.split(".").pop() || "jpg";
-    const fileName = `slide-${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage
-      .from("gallery")
-      .upload(fileName, slideFile, { cacheControl: "3600", upsert: false });
+    let finalImageUrl = editingSlideImageUrl;
 
-    if (uploadError) {
-      setUploadingSlide(false);
-      return alert("Slayt görseli yüklenemedi: " + uploadError.message);
+    if (slideFile) {
+      const ext = slideFile.name.split(".").pop() || "jpg";
+      const fileName = `slide-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("gallery")
+        .upload(fileName, slideFile, { cacheControl: "3600", upsert: false });
+
+      if (uploadError) {
+        setUploadingSlide(false);
+        return alert("Slayt görseli yüklenemedi: " + uploadError.message);
+      }
+
+      const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
+      finalImageUrl = publicData.publicUrl;
     }
-
-    const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
 
     const trSlide = await autoTranslateTrToEn({ title: slideTitle, subtitle: slideSubtitle });
     const slidePayload = {
@@ -350,9 +355,9 @@ export default function AdminPage() {
       title_en: trSlide.title || slideTitle,
       subtitle: slideSubtitle,
       subtitle_en: trSlide.subtitle || slideSubtitle,
-      image_url: slideFile ? (publicData.publicUrl) : editingSlideImageUrl,
+      image_url: finalImageUrl,
       link_url: slideLink,
-      sort_order: heroSlides.length + 1
+      ...(editingSlideId ? {} : { sort_order: heroSlides.length + 1 })
     };
     const { error } = editingSlideId
       ? await supabase.from("hero_slides").update(slidePayload).eq("id", editingSlideId)
