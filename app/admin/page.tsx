@@ -1342,7 +1342,7 @@ export default function AdminPage() {
                     <Plus size={16} className="text-[#16A34A]" /> Üst Manşet Slider Ekle
                   </h2>
                   <p className="text-[11px] text-slate-500">
-                    Üst menünün hemen altında kayan proje afişleri ve görseller ekleyin (Önerilen boyut: 1600x550 px).
+                    Üst menünün hemen altında kayan proje afişleri ve görseller ekleyin (Önerilen boyut: 16:9 (örneğin 1920x1080 px)).
                   </p>
                   <input
                     required
