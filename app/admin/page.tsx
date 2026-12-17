@@ -914,6 +914,12 @@ export default function AdminPage() {
     fetchAllData();
   };
 
+  const handleDeleteVolunteer = async (id: string) => {
+    if (!confirm("Bu gönüllü başvurusunu silmek istediğinize emin misiniz?")) return;
+    await supabase.from("volunteer_applications").delete().eq("id", id);
+    fetchAllData();
+  };
+
   const handleDeleteMessage = async (id: string) => {
     if (!confirm("Bu mesajı silmek istediğinize emin misiniz?")) return;
     await supabase.from("contact_messages").delete().eq("id", id);
@@ -2461,6 +2467,7 @@ export default function AdminPage() {
                       <th className="p-3">E-posta</th>
                       <th className="p-3">İlgi Alanları</th>
                       <th className="p-3">Not / Şehir</th>
+                      <th className="p-3 text-right">İşlem</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2471,6 +2478,15 @@ export default function AdminPage() {
                         <td className="p-3">{v.email}</td>
                         <td className="p-3">{Array.isArray(v.selected_routes) ? v.selected_routes.join(", ") : v.selected_routes}</td>
                         <td className="p-3 text-xs text-slate-500">{v.motivation || "-"}</td>
+                        <td className="p-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteVolunteer(v.id)}
+                            className="inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition"
+                          >
+                            <Trash2 size={14} /> Sil
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
