@@ -51,7 +51,8 @@ const GALLERY_FILTERS = [
   "Sosyal Sorumluluk",
   "Kültür & Sanat",
   "Doğa & Spor",
-  "Ulusal ve Uluslararası Projeler"
+  "Ulusal ve Uluslararası Projeler",
+    "Sosyal Aktiviteler"
 ];
 
 const DEFAULT_GALLERY = [

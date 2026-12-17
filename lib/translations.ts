@@ -175,6 +175,8 @@ export const EN_TEXT_MAP: Record<string, string> = {
   "eğitim gelişim": "Education & Development",
   "teknoloji inovasyon": "Technology & Innovation",
   "Sosyal Sorumluluk": "Social Responsibility",
+  "Sosyal Aktiviteler": "Social Activities",
+  "sosyal aktiviteler": "Social Activities",
   "sosyal sorumluluk": "Social Responsibility",
   "teknolji": "Technology",
   "teknoloji": "Technology",
