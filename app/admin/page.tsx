@@ -857,7 +857,7 @@ export default function AdminPage() {
     }
 
     const trGal = await autoTranslateTrToEn({ title: galTitle, date_label: galDateLabel || "" });
-    const { error } = await supabase.from("gallery").insert([{
+    const galPayload = {
       title: galTitle,
       title_en: trGal.title || galTitle,
       category: galCategory,
@@ -865,7 +865,13 @@ export default function AdminPage() {
       date_label_en: galDateLabel ? (trGal.date_label || galDateLabel) : new Date().toLocaleDateString("en-US"),
       image_url: finalMediaUrl,
       media_type: galMediaType
-    }]);
+    };
+    const { error } = editingGalId
+      ? await supabase.from("gallery").update(galPayload).eq("id", editingGalId)
+      : await supabase.from("gallery").insert([galPayload]);
+    if (!error && editingGalId) {
+      setEditingGalId(null);
+    }
 
     setUploading(false);
 
@@ -881,6 +887,31 @@ export default function AdminPage() {
     } else {
       alert("Kayıt hatası: " + error.message);
     }
+  };
+
+  const [editingGalId, setEditingGalId] = useState<string | null>(null);
+
+  const resetGalForm = () => {
+    setEditingGalId(null);
+    setGalTitle("");
+    setGalCategory("Teknoloji & İnovasyon");
+    setGalDateLabel("");
+    setGalImageUrl("");
+    setGalMediaType("image");
+    setGalFile(null);
+    setGalPreview(null);
+  };
+
+  const handleEditGallery = (item: any) => {
+    setEditingGalId(item.id);
+    setGalMediaType(item.media_type === "video" ? "video" : "image");
+    setGalTitle(item.title || "");
+    setGalCategory(item.category || "Teknoloji & İnovasyon");
+    setGalDateLabel(item.date_label || "");
+    setGalImageUrl(item.image_url || "");
+    setGalFile(null);
+    setGalPreview(item.media_type === "video" ? null : (item.image_url || null));
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDeleteGallery = async (id: string) => {
@@ -2225,7 +2256,7 @@ export default function AdminPage() {
               <div className="grid md:grid-cols-3 gap-6">
               <form onSubmit={handleAddGallery} className="bg-white p-6 rounded-2xl shadow-2xs border space-y-4">
                 <h2 className="font-bold text-base text-[#0D3B66] flex items-center gap-2">
-                  <Plus size={18} className="text-[#16A34A]" /> Galeriye İçerik Ekle
+                  <Plus size={18} className="text-[#16A34A]" /> {editingGalId ? "Galeri İçeriğini Düzenle" : "Galeriye İçerik Ekle"}
                 </h2>
 
                 <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
@@ -2330,8 +2361,17 @@ export default function AdminPage() {
                   disabled={uploading}
                   className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-sm transition"
                 >
-                  {uploading ? "Yükleniyor..." : galMediaType === "video" ? "Videoyu Galeriye Ekle" : "Fotoğrafı Galeriye Ekle"}
+                  {uploading ? "Kaydediliyor..." : editingGalId ? "Değişiklikleri Kaydet" : galMediaType === "video" ? "Videoyu Galeriye Ekle" : "Fotoğrafı Galeriye Ekle"}
                 </button>
+                {editingGalId && (
+                  <button
+                    type="button"
+                    onClick={resetGalForm}
+                    className="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-xl text-xs transition"
+                  >
+                    Düzenlemeyi İptal Et
+                  </button>
+                )}
               </form>
 
               <div className="md:col-span-2 grid sm:grid-cols-2 gap-4">
@@ -2365,8 +2405,16 @@ export default function AdminPage() {
                           <p className="text-xs text-slate-500">{item.date_label}</p>
                         </div>
                       </div>
-                      <div className="px-3.5 pb-3 flex justify-end">
+                      <div className="px-3.5 pb-3 flex justify-end gap-2">
                         <button
+                          type="button"
+                          onClick={() => handleEditGallery(item)}
+                          className="inline-flex items-center gap-1 text-xs font-bold text-[#0D3B66] hover:bg-blue-50 px-2.5 py-1.5 rounded-xl"
+                        >
+                          Düzenle
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => handleDeleteGallery(item.id)}
                           className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-xl"
                         >
