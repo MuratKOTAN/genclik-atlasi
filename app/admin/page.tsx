@@ -345,15 +345,22 @@ export default function AdminPage() {
     const { data: publicData } = supabase.storage.from("gallery").getPublicUrl(fileName);
 
     const trSlide = await autoTranslateTrToEn({ title: slideTitle, subtitle: slideSubtitle });
-    const { error } = await supabase.from("hero_slides").insert([{
+    const slidePayload = {
       title: slideTitle,
       title_en: trSlide.title || slideTitle,
       subtitle: slideSubtitle,
       subtitle_en: trSlide.subtitle || slideSubtitle,
-      image_url: publicData.publicUrl,
+      image_url: slideFile ? (publicData.publicUrl) : editingSlideImageUrl,
       link_url: slideLink,
       sort_order: heroSlides.length + 1
-    }]);
+    };
+    const { error } = editingSlideId
+      ? await supabase.from("hero_slides").update(slidePayload).eq("id", editingSlideId)
+      : await supabase.from("hero_slides").insert([slidePayload]);
+    if (!error && editingSlideId) {
+      setEditingSlideId(null);
+      setEditingSlideImageUrl("");
+    }
 
     setUploadingSlide(false);
 
@@ -369,6 +376,30 @@ export default function AdminPage() {
     } else {
       alert("Hata: " + error.message);
     }
+  };
+
+  const [editingSlideId, setEditingSlideId] = useState<string | null>(null);
+  const [editingSlideImageUrl, setEditingSlideImageUrl] = useState<string>("");
+
+  const resetSlideForm = () => {
+    setEditingSlideId(null);
+    setEditingSlideImageUrl("");
+    setSlideTitle("");
+    setSlideSubtitle("");
+    setSlideLink("");
+    setSlideFile(null);
+    setSlidePreview(null);
+  };
+
+  const handleEditSlide = (sl: any) => {
+    setEditingSlideId(sl.id);
+    setEditingSlideImageUrl(sl.image_url || "");
+    setSlideTitle(sl.title || "");
+    setSlideSubtitle(sl.subtitle || "");
+    setSlideLink(sl.link_url || "");
+    setSlideFile(null);
+    setSlidePreview(sl.image_url || null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDeleteSlide = async (id: string) => {
@@ -1339,7 +1370,7 @@ export default function AdminPage() {
               <div className="grid md:grid-cols-3 gap-6">
                 <form onSubmit={handleAddSlide} className="bg-white p-6 rounded-2xl shadow-2xs border border-slate-200 space-y-3.5">
                   <h2 className="font-extrabold text-sm text-[#0D3B66] flex items-center gap-2">
-                    <Plus size={16} className="text-[#16A34A]" /> Üst Manşet Slider Ekle
+                    <Plus size={16} className="text-[#16A34A]" /> {editingSlideId ? "Manşet Slaytını Düzenle" : "Üst Manşet Slider Ekle"}
                   </h2>
                   <p className="text-[11px] text-slate-500">
                     Üst menünün hemen altında kayan proje afişleri ve görseller ekleyin (Önerilen boyut: 16:9 (örneğin 1920x1080 px)).
@@ -1388,8 +1419,17 @@ export default function AdminPage() {
                     disabled={uploadingSlide}
                     className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 text-white font-bold py-2.5 rounded-xl text-xs transition"
                   >
-                    {uploadingSlide ? "Yükleniyor..." : "Manşete Ekle"}
+                    {uploadingSlide ? "Kaydediliyor..." : editingSlideId ? "Değişiklikleri Kaydet" : "Manşete Ekle"}
                   </button>
+                  {editingSlideId && (
+                    <button
+                      type="button"
+                      onClick={resetSlideForm}
+                      className="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-xl text-xs transition"
+                    >
+                      Düzenlemeyi İptal Et
+                    </button>
+                  )}
                 </form>
 
                 <div className="md:col-span-2 bg-white p-6 rounded-2xl shadow-2xs border border-slate-200 space-y-3">
@@ -1411,8 +1451,16 @@ export default function AdminPage() {
                             {sl.subtitle && <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{sl.subtitle}</p>}
                           </div>
                         </div>
-                        <div className="px-3 pb-2.5 flex justify-end">
+                        <div className="px-3 pb-2.5 flex justify-end gap-2">
                           <button
+                            type="button"
+                            onClick={() => handleEditSlide(sl)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#0D3B66] hover:bg-blue-50 px-2.5 py-1 rounded-lg"
+                          >
+                            Düzenle
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => handleDeleteSlide(sl.id)}
                             className="inline-flex items-center gap-1 text-xs font-bold text-red-600 hover:bg-red-50 px-2.5 py-1 rounded-lg"
                           >
