@@ -981,6 +981,16 @@ export default function AdminPage() {
     fetchAllData();
   };
 
+  const handleDeleteRegistration = async (id: string) => {
+    if (!confirm("Bu etkinlik kaydını silmek istediğinize emin misiniz?")) return;
+    const { error } = await supabase.from("event_registrations").delete().eq("id", id);
+    if (error) {
+      alert("Kayıt silinemedi: " + error.message);
+    } else {
+      fetchAllData();
+    }
+  };
+
   const handleDeleteVolunteer = async (id: string) => {
     if (!confirm("Bu gönüllü başvurusunu silmek istediğinize emin misiniz?")) return;
     await supabase.from("volunteer_applications").delete().eq("id", id);
@@ -2615,6 +2625,7 @@ export default function AdminPage() {
                       <th className="p-3">Katılımcı</th>
                       <th className="p-3">Telefon</th>
                       <th className="p-3">Okul/Bölüm</th>
+                      <th className="p-3 text-right">İşlem</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2624,6 +2635,15 @@ export default function AdminPage() {
                         <td className="p-3">{r.full_name}</td>
                         <td className="p-3">{r.phone}</td>
                         <td className="p-3">{r.school_or_department || "-"}</td>
+                        <td className="p-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteRegistration(r.id)}
+                            className="inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition"
+                          >
+                            <Trash2 size={14} /> Sil
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
