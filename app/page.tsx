@@ -699,7 +699,7 @@ export default function HomePage() {
 
       {activeView === "all" && heroSlides.length > 0 && (
         <section className="relative w-full bg-slate-900 overflow-hidden border-b border-slate-200 group">
-          <div className="relative h-[280px] sm:h-[400px] lg:h-[470px] w-full">
+          <div className="relative aspect-video max-h-[620px] w-full bg-slate-900">
             {heroSlides.map((slide, idx) => (
               <div
                 key={slide.id || idx}
@@ -710,7 +710,7 @@ export default function HomePage() {
                 <img
                   src={slide.image_url}
                   alt={isEn && slide.title_en ? slide.title_en : trText(slide.title)}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-end pb-12 sm:pb-14 px-6 text-center">
                   {slide.title && (
