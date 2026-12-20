@@ -823,10 +823,10 @@ export default function HomePage() {
                 />
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#0D3B66]/95 via-[#0D3B66]/60 to-transparent p-5 text-white">
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                    {trText(siteSettings.hero_image_badge || "BİRLİKTE ÜRETİYORUZ")}
+                    {isEn ? (siteSettings.hero_image_badge_en || trText(siteSettings.hero_image_badge || "BİRLİKTE ÜRETİYORUZ")) : (siteSettings.hero_image_badge || "BİRLİKTE ÜRETİYORUZ")}
                   </p>
                   <p className="text-sm font-semibold mt-0.5">
-                    {trText(siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu")}
+                    {isEn ? (siteSettings.hero_image_caption_en || trText(siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu")) : (siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu")}
                   </p>
                 </div>
               </div>
