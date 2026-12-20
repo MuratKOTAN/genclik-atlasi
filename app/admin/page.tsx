@@ -192,7 +192,7 @@ export default function AdminPage() {
     try {
       // Gallery
       for (const item of gallery) {
-        if ((item.title && !item.title_en) || (item.date_label && !item.date_label_en)) {
+        if ((item.title && (!item.title_en || item.title_en === item.title)) || (item.date_label && (!item.date_label_en || item.date_label_en === item.date_label))) {
           const tr = await autoTranslateTrToEn({ title: item.title || "", date_label: item.date_label || "" });
           await supabase.from("gallery").update({
             title_en: tr.title || item.title || "",
@@ -215,7 +215,7 @@ export default function AdminPage() {
       }
       // Announcements
       for (const ann of announcements) {
-        if ((ann.title && !ann.title_en) || (ann.content && !ann.content_en)) {
+        if ((ann.title && (!ann.title_en || ann.title_en === ann.title)) || (ann.content && (!ann.content_en || ann.content_en === ann.content))) {
           const tr = await autoTranslateTrToEn({ title: ann.title || "", content: ann.content || "" });
           await supabase.from("announcements").update({
             title_en: tr.title || ann.title || "",
@@ -226,7 +226,7 @@ export default function AdminPage() {
       }
       // Hero Slides
       for (const sl of heroSlides) {
-        if ((sl.title && !sl.title_en) || (sl.subtitle && !sl.subtitle_en)) {
+        if ((sl.title && (!sl.title_en || sl.title_en === sl.title)) || (sl.subtitle && (!sl.subtitle_en || sl.subtitle_en === sl.subtitle))) {
           const tr = await autoTranslateTrToEn({ title: sl.title || "", subtitle: sl.subtitle || "" });
           await supabase.from("hero_slides").update({
             title_en: tr.title || sl.title || "",
