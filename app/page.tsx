@@ -273,6 +273,9 @@ export default function HomePage() {
 
   const adminGalleryItems = dbGallery.map((g) => ({
     title: g.title,
+    title_en: g.title_en,
+    category_en: g.category_en,
+    date_en: g.date_label_en,
     category: g.category,
     date: g.date_label || new Date(g.created_at).toLocaleDateString(isEn ? "en-US" : "tr-TR"),
     image: g.image_url,
@@ -679,12 +682,12 @@ export default function HomePage() {
               </button>
               <ChevronRight size={14} />
               <span className="text-slate-800">
-                {activeView === "dernegimiz" && "Derneğimiz (Hakkımızda, Misyon & Vizyon)"}
+                {activeView === "dernegimiz" && (isEn ? "Our Association (About Us, Mission & Vision)" : "Derneğimiz (Hakkımızda, Misyon & Vizyon)")}
                 {activeView === "faaliyetler" && isEn ? "Our Activity Areas" : "Faaliyet Alanlarımız"}
-                {activeView === "galeri" && "Galeri"}
+                {activeView === "galeri" && (isEn ? "Gallery" : "Galeri")}
                 {activeView === "gonullu" && (siteSettings.vol_title || "Gönüllü Ol")}
-                {activeView === "iletisim" && "İletişim"}
-                {activeView === "etkinlikler" && "Etkinlikler"}
+                {activeView === "iletisim" && (isEn ? "Contact" : "İletişim")}
+                {activeView === "etkinlikler" && (isEn ? "Events" : "Etkinlikler")}
               </span>
             </div>
             <button
@@ -870,12 +873,12 @@ export default function HomePage() {
                   <div className={`${(currentItem.image_url || currentItem.video_url) ? "lg:col-span-7" : "lg:col-span-12"} space-y-4`}>
                     {currentItem.subtitle && (
                       <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                        {currentItem.subtitle}
+                        {isEn && currentItem.subtitle_en ? currentItem.subtitle_en : trText(currentItem.subtitle)}
                       </span>
                     )}
                     <h3 className="text-2xl font-extrabold text-[#0D3B66]">{currentItem.title}</h3>
                     <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line space-y-3">
-                      {currentItem.content}
+                      {isEn && currentItem.content_en ? currentItem.content_en : trText(currentItem.content)}
                     </div>
                     {currentItem.external_link && (
                       <div className="pt-2">
@@ -959,7 +962,7 @@ export default function HomePage() {
                     <div className="p-5 space-y-2.5">
                       {act.subtitle && (
                         <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16A34A]">
-                          {act.subtitle}
+                          {isEn && act.subtitle_en ? act.subtitle_en : trText(act.subtitle)}
                         </span>
                       )}
                       <h3 className="font-extrabold text-base text-[#0D3B66]">{act.title}</h3>

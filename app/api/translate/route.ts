@@ -1,4 +1,41 @@
 ﻿import { NextResponse } from "next/server";
+import { GoogleGenAI } from "@google/genai";
+
+async function translateWithGemini(texts: Record<string, string>): Promise<Record<string, string> | null> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+
+  const nonEmptyEntries = Object.entries(texts).filter(([, v]) => String(v || "").trim().length > 0);
+  if (nonEmptyEntries.length === 0) return {};
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const payload = Object.fromEntries(nonEmptyEntries.map(([k, v]) => [k, String(v).trim()]));
+
+    const prompt = `Translate the values of the following JSON object from Turkish to natural, accurate English. Keep the exact same JSON keys and return ONLY a valid JSON object without markdown formatting or extra text. Preserve proper nouns like "Gençlik Atlası".\n\n${JSON.stringify(payload)}`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: prompt,
+      config: {
+        responseMimeType: "application/json",
+      },
+    });
+
+    const rawText = response.text?.trim();
+    if (!rawText) return null;
+
+    const parsed = JSON.parse(rawText);
+    const result: Record<string, string> = {};
+    for (const [k, v] of Object.entries(texts)) {
+      const clean = String(v || "").trim();
+      result[k] = clean ? (typeof parsed[k] === "string" && parsed[k].trim() ? parsed[k].trim() : clean) : "";
+    }
+    return result;
+  } catch {
+    return null;
+  }
+}
 
 async function translateWithMyMemory(clean: string): Promise<string | null> {
   try {
@@ -35,15 +72,13 @@ async function translateWithGoogleGtx(clean: string): Promise<string | null> {
   }
 }
 
-async function translateSingle(text: string): Promise<string> {
+async function translateSingleFallback(text: string): Promise<string> {
   const clean = String(text || "").trim();
   if (!clean) return "";
 
-  // 1. Öncelik: Google GTX (User-Agent ile)
   const gtx = await translateWithGoogleGtx(clean);
   if (gtx && gtx.toLowerCase() !== clean.toLowerCase()) return gtx;
 
-  // 2. Yedek: MyMemory API (Vercel sunucularında genellikle engellenmez)
   const mm = await translateWithMyMemory(clean);
   if (mm) return mm;
 
@@ -54,16 +89,23 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const texts: Record<string, string> = body?.texts || {};
+
+    // 1. Öncelik: Google Gemini API (GEMINI_API_KEY tanımlıysa)
+    const geminiResult = await translateWithGemini(texts);
+    if (geminiResult) {
+      return NextResponse.json({ translations: geminiResult, provider: "gemini" });
+    }
+
+    // 2. Yedek: Google GTX ve MyMemory
     const entries = Object.entries(texts);
     const translations: Record<string, string> = {};
-
     await Promise.all(
       entries.map(async ([key, val]) => {
-        translations[key] = await translateSingle(val);
+        translations[key] = await translateSingleFallback(val);
       })
     );
 
-    return NextResponse.json({ translations });
+    return NextResponse.json({ translations, provider: "fallback" });
   } catch {
     return NextResponse.json({ translations: {} }, { status: 200 });
   }
