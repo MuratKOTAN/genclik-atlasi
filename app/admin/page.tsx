@@ -203,7 +203,7 @@ export default function AdminPage() {
       }
       // Events
       for (const ev of events) {
-        if ((ev.title && !ev.title_en) || (ev.description && !ev.description_en) || (ev.location && !ev.location_en)) {
+        if ((ev.title && (!ev.title_en || ev.title_en === ev.title)) || (ev.description && (!ev.description_en || ev.description_en === ev.description)) || (ev.location && (!ev.location_en || ev.location_en === ev.location))) {
           const tr = await autoTranslateTrToEn({ title: ev.title || "", description: ev.description || "", location: ev.location || "" });
           await supabase.from("events").update({
             title_en: tr.title || ev.title || "",
