@@ -237,7 +237,7 @@ export default function AdminPage() {
       }
       // Corporate Sections
       for (const cp of corporateItems) {
-        if ((cp.title && !cp.title_en) || (cp.subtitle && !cp.subtitle_en) || (cp.content && !cp.content_en)) {
+        if ((cp.title && (!cp.title_en || cp.title_en === cp.title)) || (cp.subtitle && (!cp.subtitle_en || cp.subtitle_en === cp.subtitle)) || (cp.content && (!cp.content_en || cp.content_en === cp.content))) {
           const tr = await autoTranslateTrToEn({ title: cp.title || "", subtitle: cp.subtitle || "", content: cp.content || "" });
           await supabase.from("corporate_sections").update({
             title_en: tr.title || cp.title || "",
