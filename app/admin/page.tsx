@@ -2068,13 +2068,7 @@ export default function AdminPage() {
                     <h3 className="font-bold text-sm text-[#0D3B66] flex items-center gap-2">
                       <Calendar size={16} className="text-[#16A34A]" /> Yaklaşan Etkinlikler
                     </h3>
-                                <button
-              onClick={() => setActiveTab("corporate")}
-              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${activeTab === "corporate" ? "bg-[#16A34A] text-white shadow-xs" : "text-emerald-200 hover:bg-white/10"}`}
-            >
-              <BookOpen size={16} /> Kurumsal & Faaliyetler ({corporateItems.length})
-            </button>
-            <button onClick={() => setActiveTab("events")} className="text-xs font-bold text-[#1D63B8] hover:underline">
+                                                    <button onClick={() => setActiveTab("events")} className="text-xs font-bold text-[#1D63B8] hover:underline">
                       Tümü
                     </button>
                   </div>
@@ -2163,13 +2157,8 @@ export default function AdminPage() {
                     Gönüllü Ol Sayfasını Düzenle
                   </button>
 
-                              <button
-              onClick={() => setActiveTab("corporate")}
-              className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition ${activeTab === "corporate" ? "bg-[#16A34A] text-white shadow-xs" : "text-emerald-200 hover:bg-white/10"}`}
-            >
-              <BookOpen size={16} /> Kurumsal & Faaliyetler ({corporateItems.length})
-            </button>
-            <button
+                              
+                  <button
                     onClick={() => setActiveTab("events")}
                     className="p-3.5 rounded-2xl border border-slate-200 hover:border-[#16A34A] hover:bg-emerald-50/40 flex flex-col items-center text-center gap-2 text-xs font-bold text-slate-800 transition"
                   >

@@ -171,7 +171,6 @@ export const EN_TEXT_MAP: Record<string, string> = {
   "kültür sanat": "Culture & Arts",
   "kültür ve sanat": "Culture & Arts",
   "doğa spor": "Nature & Sports",
-  "doğa ve spor": "Nature & Sports",
   "eğitim gelişim": "Education & Development",
   "teknoloji inovasyon": "Technology & Innovation",
   "Sosyal Sorumluluk": "Social Responsibility",
@@ -181,12 +180,8 @@ export const EN_TEXT_MAP: Record<string, string> = {
   "teknolji": "Technology",
   "teknoloji": "Technology",
   "Teknoloji": "Technology",
-  "gençlik": "Youth",
-  "Gençlik": "Youth",
-  "ulusal": "National",
-  "Ulusal": "National",
-  "gençlik": "Youth",
-  "Gençlik": "Youth",
+  "gen\u00e7lik": "Youth",
+  "Gen\u00e7lik": "Youth",
   "ulusal": "National",
   "Ulusal": "National"
 };

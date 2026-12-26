@@ -1,5 +1,5 @@
 ﻿"use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { EN_CORP_BY_ID, EN_TEXT_MAP, EN_VOL_REASONS, EN_VOL_AREAS } from "@/lib/translations";
 import {
@@ -105,28 +105,40 @@ export default function HomePage() {
     if (typeof window !== "undefined") localStorage.setItem("ga_lang", l);
   };
   const isEn = lang === "en";
+  const [dynamicEn, setDynamicEn] = useState<Record<string, string>>({});
+  const requestedTextsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    try {
+      const cached = localStorage.getItem("ga_en_cache_v1");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && typeof parsed === "object") setDynamicEn(parsed);
+      }
+    } catch {}
+  }, []);
+
   const trText = (val: any) => {
     const s = String(val || "").trim();
-    if (!isEn) return s;
+    if (!isEn || !s) return s;
+    if (dynamicEn[s]) return dynamicEn[s];
     if (EN_TEXT_MAP[s]) return EN_TEXT_MAP[s];
     const lower = s.toLocaleLowerCase("tr-TR");
     const foundKey = Object.keys(EN_TEXT_MAP).find((k) => k.toLocaleLowerCase("tr-TR") === lower);
     if (foundKey) return EN_TEXT_MAP[foundKey];
-    const wordMap: Record<string, string> = {
-      "kültür": "Culture", "sanat": "Arts", "doğa": "Nature", "spor": "Sports",
-      "teknoloji": "Technology", "teknolji": "Technology", "inovasyon": "Innovation",
-      "gençlik": "Youth", "ulusal": "National", "uluslararası": "International",
-      "eğitim": "Education", "gelişim": "Development", "sosyal": "Social",
-      "sorumluluk": "Responsibility", "kamp": "Camp", "atölye": "Workshop",
-      "etkinlik": "Event", "etkinliği": "Event", "yarışma": "Competition",
-      "proje": "Project", "projesi": "Project", "gezi": "Trip", "ve": "&"
-    };
-    const words = lower.split(/\s+/);
-    if (words.some((w) => wordMap[w])) {
-      return words.map((w) => wordMap[w] || (w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
-    }
+    if (s === "Mu\u015f, T\u00fcrkiye" || s === "Mu\u015f / T\u00fcrkiye") return "Mu\u015f, Turkey";
+    if (s === "Mu\u015f / Merkez") return "Mu\u015f / Center";
     return s;
   };
+
+  const pickEn = (enVal: any, trVal: any) => {
+    const tr = String(trVal || "").trim();
+    const en = String(enVal || "").trim();
+    if (!isEn) return tr;
+    if (en && en !== tr) return en;
+    return trText(tr);
+  };
+
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [events, setEvents] = useState<any[]>([]);
   const [dbGallery, setDbGallery] = useState<any[]>([]);
@@ -135,8 +147,19 @@ export default function HomePage() {
   const [corporateItems, setCorporateItems] = useState<any[]>([]);
   const localizedCorp = corporateItems.map((item) => {
     if (!isEn) return item;
-    const tr = EN_CORP_BY_ID[item.id];
-    return tr ? { ...item, ...tr } : item;
+    const staticTr = EN_CORP_BY_ID[item.id];
+    const validDbEn = (enVal: any, trVal: any) => {
+      const e = String(enVal || "").trim();
+      const t = String(trVal || "").trim();
+      return e && e !== t ? e : "";
+    };
+    return {
+      ...item,
+      title: validDbEn(item.title_en, item.title) || staticTr?.title || trText(item.title),
+      subtitle: validDbEn(item.subtitle_en, item.subtitle) || staticTr?.subtitle || trText(item.subtitle),
+      content: validDbEn(item.content_en, item.content) || staticTr?.content || trText(item.content),
+      link_text: validDbEn(item.link_text_en, item.link_text) || staticTr?.link_text || trText(item.link_text || "Detaylar\u0131 \u0130ncele"),
+    };
   });
   const [activeAboutIdx, setActiveAboutIdx] = useState<number>(0);
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -217,6 +240,96 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    if (!isEn) return;
+
+    const candidates = new Set<string>();
+    const addIfMissing = (trVal: any, enVal?: any) => {
+      const tr = String(trVal || "").trim();
+      const en = String(enVal || "").trim();
+      if (!tr) return;
+      if (en && en !== tr) return;
+      if (dynamicEn[tr]) return;
+      if (EN_TEXT_MAP[tr]) return;
+      if (requestedTextsRef.current.has(tr)) return;
+      candidates.add(tr);
+    };
+
+    events.forEach((ev) => {
+      addIfMissing(ev.title, ev.title_en);
+      addIfMissing(ev.description, ev.description_en);
+      addIfMissing(ev.location, ev.location_en);
+      addIfMissing(ev.route_category, ev.route_category_en);
+    });
+    announcements.forEach((ann) => {
+      addIfMissing(ann.title, ann.title_en);
+      addIfMissing(ann.content, ann.content_en);
+    });
+    heroSlides.forEach((sl) => {
+      addIfMissing(sl.title, sl.title_en);
+      addIfMissing(sl.subtitle, sl.subtitle_en);
+    });
+    dbGallery.forEach((g) => {
+      addIfMissing(g.title, g.title_en);
+      addIfMissing(g.category, g.category_en);
+      addIfMissing(g.date_label, g.date_label_en);
+    });
+    corporateItems.forEach((cp) => {
+      if (!EN_CORP_BY_ID[cp.id]) {
+        addIfMissing(cp.title, cp.title_en);
+        addIfMissing(cp.subtitle, cp.subtitle_en);
+        addIfMissing(cp.content, cp.content_en);
+      }
+    });
+
+    addIfMissing(siteSettings.org_name, siteSettings.org_name_en);
+    addIfMissing(siteSettings.org_slogan, siteSettings.org_slogan_en);
+    addIfMissing(siteSettings.hero_badge, siteSettings.hero_badge_en);
+    addIfMissing(siteSettings.hero_title_1, siteSettings.hero_title_1_en);
+    addIfMissing(siteSettings.hero_title_highlight, siteSettings.hero_title_highlight_en);
+    addIfMissing(siteSettings.hero_description, siteSettings.hero_description_en);
+    addIfMissing(siteSettings.hero_image_badge, siteSettings.hero_image_badge_en);
+    addIfMissing(siteSettings.hero_image_caption, siteSettings.hero_image_caption_en);
+    addIfMissing(siteSettings.gal_title, siteSettings.gal_title_en);
+    addIfMissing(siteSettings.gal_subtitle, siteSettings.gal_subtitle_en);
+    addIfMissing(siteSettings.vol_title, siteSettings.vol_title_en);
+    addIfMissing(siteSettings.vol_subtitle, siteSettings.vol_subtitle_en);
+    addIfMissing(siteSettings.contact_address, siteSettings.contact_address_en);
+
+    String(siteSettings.vol_reasons || "").split("\n").map((s) => s.trim()).filter(Boolean).forEach((r) => addIfMissing(r));
+    String(siteSettings.vol_areas || "").split("\n").map((s) => s.trim()).filter(Boolean).forEach((a) => addIfMissing(a));
+
+    const list = Array.from(candidates);
+    if (list.length === 0) return;
+
+    list.forEach((t) => requestedTextsRef.current.add(t));
+    const payload: Record<string, string> = {};
+    list.forEach((t, idx) => { payload[`k_${idx}`] = t; });
+
+    fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts: payload }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        const translated = data?.translations || {};
+        const updates: Record<string, string> = {};
+        list.forEach((orig, idx) => {
+          const out = String(translated[`k_${idx}`] || "").trim();
+          if (out && out !== orig) updates[orig] = out;
+        });
+        if (Object.keys(updates).length > 0) {
+          setDynamicEn((prev) => {
+            const next = { ...prev, ...updates };
+            try { localStorage.setItem("ga_en_cache_v1", JSON.stringify(next)); } catch {}
+            return next;
+          });
+        }
+      })
+      .catch(() => {});
+  }, [isEn, events, announcements, heroSlides, dbGallery, corporateItems, siteSettings]);
+
+  useEffect(() => {
     if (heroSlides.length <= 1) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
@@ -267,9 +380,17 @@ export default function HomePage() {
 
   const upcomingEvents = events.filter((e) => !e.is_past);
 
-  const parsedReasons = isEn ? EN_VOL_REASONS : String(siteSettings.vol_reasons || "").split("\n").map((s) => s.trim()).filter(Boolean);
+  const parsedReasons = String(siteSettings.vol_reasons || "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((r, i) => (isEn ? (dynamicEn[r] || EN_VOL_REASONS[i] || trText(r)) : r));
 
-  const parsedAreas = isEn ? EN_VOL_AREAS : String(siteSettings.vol_areas || "").split("\n").map((s) => s.trim()).filter(Boolean);
+  const parsedAreas = String(siteSettings.vol_areas || "")
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((a, i) => (isEn ? (dynamicEn[a] || EN_VOL_AREAS[i] || trText(a)) : a));
 
   const adminGalleryItems = dbGallery.map((g) => ({
     title: g.title,
@@ -282,7 +403,7 @@ export default function HomePage() {
     mediaType: g.media_type || "image"
   }));
 
-  const rawGallery = adminGalleryItems.length > 0 ? adminGalleryItems : DEFAULT_GALLERY;
+  const rawGallery: any[] = adminGalleryItems.length > 0 ? adminGalleryItems : DEFAULT_GALLERY;
   const filteredGallery =
     (galleryFilter === "Tümü" || galleryFilter === "All")
       ? rawGallery
@@ -324,13 +445,13 @@ export default function HomePage() {
         setSelectedEventForModal(null);
       }, 2000);
     } else {
-      alert("Kayıt sırasında hata oluştu: " + error.message);
+      alert((isEn ? "Registration error: " : "Kay\u0131t s\u0131ras\u0131nda hata olu\u015ftu: ") + error.message);
     }
   };
 
   const handleVolunteerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (volRoutes.length === 0) return alert("Lütfen ortadaki kutulardan en az bir ilgi alanı seçin.");
+    if (volRoutes.length === 0) return alert(isEn ? "Please select at least one area of interest from the middle boxes." : "L\u00fctfen ortadaki kutulardan en az bir ilgi alan\u0131 se\u00e7in.");
     const { error } = await supabase.from("volunteer_applications").insert([
       {
         full_name: volName,
@@ -348,7 +469,7 @@ export default function HomePage() {
       setVolPhone("");
       setVolRoutes([]);
     } else {
-      alert("Başvuru sırasında hata oluştu: " + error.message);
+      alert((isEn ? "Application error: " : "Ba\u015fvuru s\u0131ras\u0131nda hata olu\u015ftu: ") + error.message);
     }
   };
 
@@ -384,7 +505,7 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto flex items-center justify-center gap-2 font-semibold text-center">
             <Megaphone size={14} className="shrink-0" />
             <span>
-              {isEn ? "Announcement: Welcome to Gençlik Atlası Association! Explore our upcoming youth projects and events." : `${isEn ? `${announcements[0].title_en || trText(announcements[0].title)}: ${announcements[0].content_en || trText(announcements[0].content)}` : `${announcements[0].title}: ${announcements[0].content}`}`}
+              {`${pickEn(announcements[0].title_en, announcements[0].title)}: ${pickEn(announcements[0].content_en, announcements[0].content)}`}
             </span>
           </div>
         </div>
@@ -403,7 +524,7 @@ export default function HomePage() {
             {siteSettings.logo_url ? (
               <img
                 src={siteSettings.logo_url}
-                alt={trText(siteSettings.org_name)}
+                alt={pickEn(siteSettings.org_name_en, siteSettings.org_name)}
                 className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-xl bg-white p-1 shadow-sm border border-slate-200"
               />
             ) : (
@@ -413,10 +534,10 @@ export default function HomePage() {
             )}
             <div>
               <h1 className="font-extrabold text-lg sm:text-xl tracking-tight text-[#0D3B66] leading-tight">
-                {trText(siteSettings.org_name)}
+                {pickEn(siteSettings.org_name_en, siteSettings.org_name)}
               </h1>
               <p className="text-xs sm:text-sm font-semibold italic text-emerald-700">
-                {trText(siteSettings.org_slogan)}
+                {pickEn(siteSettings.org_slogan_en, siteSettings.org_slogan)}
               </p>
             </div>
           </button>
@@ -479,7 +600,7 @@ export default function HomePage() {
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-[#0D3B66] transition truncate"
                           >
-                            {isEn && item.title_en ? item.title_en : trText(item.title)}
+                            {pickEn(item.title_en, item.title)}
                           </button>
                         ))}
                     </div>
@@ -518,7 +639,7 @@ export default function HomePage() {
                             }}
                             className="text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#16A34A] transition truncate"
                           >
-                            {isEn && item.title_en ? item.title_en : trText(item.title)}
+                            {pickEn(item.title_en, item.title)}
                           </button>
                         ))}
                     </div>
@@ -557,7 +678,7 @@ export default function HomePage() {
                 onClick={() => switchView("gonullu")}
                 className="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-4 py-1.5 rounded-lg shadow-sm transition"
               >
-                <Users size={14} /> {isEn ? "Volunteer" : (siteSettings.vol_title || "Gönüllü Ol")}
+                <Users size={14} /> {pickEn(siteSettings.vol_title_en, siteSettings.vol_title || "G\u00f6n\u00fcll\u00fc Ol")}
               </button>
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -661,7 +782,7 @@ export default function HomePage() {
                 onClick={() => { setSearchOpen(false); switchView("etkinlikler"); }}
                 className="w-full text-left py-2.5 px-3 hover:bg-amber-50 flex items-center justify-between gap-2"
               >
-                <span className="font-bold text-slate-800">{isEn && ev.title_en ? ev.title_en : trText(ev.title)}</span>
+                <span className="font-bold text-slate-800">{pickEn(ev.title_en, ev.title)}</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">{isEn ? "Event" : "Etkinlik"}</span>
               </button>
             ))}
@@ -685,7 +806,7 @@ export default function HomePage() {
                 {activeView === "dernegimiz" && (isEn ? "Our Association (About Us, Mission & Vision)" : "Derneğimiz (Hakkımızda, Misyon & Vizyon)")}
                 {activeView === "faaliyetler" && (isEn ? "Our Activity Areas" : "Faaliyet Alanlarımız")}
                 {activeView === "galeri" && (isEn ? "Gallery" : "Galeri")}
-                {activeView === "gonullu" && (siteSettings.vol_title || "Gönüllü Ol")}
+                {activeView === "gonullu" && pickEn(siteSettings.vol_title_en, siteSettings.vol_title || "G\u00f6n\u00fcll\u00fc Ol")}
                 {activeView === "iletisim" && (isEn ? "Contact" : "İletişim")}
                 {activeView === "etkinlikler" && (isEn ? "Events" : "Etkinlikler")}
               </span>
@@ -712,18 +833,18 @@ export default function HomePage() {
               >
                 <img
                   src={slide.image_url}
-                  alt={isEn && slide.title_en ? slide.title_en : trText(slide.title)}
+                  alt={pickEn(slide.title_en, slide.title)}
                   className="w-full h-full object-contain"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-end pb-12 sm:pb-14 px-6 text-center">
                   {slide.title && (
                     <h2 className="text-white font-extrabold text-xl sm:text-3xl lg:text-4xl tracking-wider uppercase drop-shadow-md max-w-4xl">
-                      {isEn && slide.title_en ? slide.title_en : trText(slide.title)}
+                      {pickEn(slide.title_en, slide.title)}
                     </h2>
                   )}
                   {slide.subtitle && (
                     <p className="text-slate-100 text-xs sm:text-base mt-2 max-w-2xl drop-shadow">
-                      {isEn && slide.subtitle_en ? slide.subtitle_en : trText(slide.subtitle)}
+                      {pickEn(slide.subtitle_en, slide.subtitle)}
                     </p>
                   )}
                   {slide.link_url && (
@@ -780,23 +901,16 @@ export default function HomePage() {
           <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100/80 text-emerald-800 text-xs font-bold border border-emerald-200">
-                <Sparkles size={14} /> {trText(siteSettings.hero_badge || "Gençlik & Kültür Hareketi")}
+                <Sparkles size={14} /> {pickEn(siteSettings.hero_badge_en, siteSettings.hero_badge || "Gen\u00e7lik & K\u00fclt\u00fcr Hareketi")}
               </div>
               <h2 className="text-[26px] sm:text-5xl font-extrabold text-[#0D3B66] leading-tight">
-                {isEn ? (
-                  <>
-                    Join the Cultural <br />
-                    <span className="text-[#16A34A]">Journey with Youth!</span>
-                  </>
-                ) : (
-                  <>
-                    {siteSettings.hero_title_1 || "Gençlerle Kültürel Yolculuğa"}{" "}
-                    <span className="text-[#16A34A]">{siteSettings.hero_title_highlight || "Katıl!"}</span>
-                  </>
-                )}
+                {pickEn(siteSettings.hero_title_1_en, siteSettings.hero_title_1 || "Gen\u00e7lerle K\u00fclt\u00fcrel Yolculu\u011fa")}{" "}
+                <span className="text-[#16A34A]">
+                  {pickEn(siteSettings.hero_title_highlight_en, siteSettings.hero_title_highlight || "Kat\u0131l!")}
+                </span>
               </h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
-                {isEn ? "Gençlik Atlası Association transforms the energy of young people into social benefit through educational workshops, nature camps, culture-arts gatherings, and technology & STEM projects." : siteSettings.hero_description}
+                {pickEn(siteSettings.hero_description_en, siteSettings.hero_description)}
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
@@ -823,10 +937,10 @@ export default function HomePage() {
                 />
                 <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-[#0D3B66]/95 via-[#0D3B66]/60 to-transparent p-5 text-white">
                   <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                    {isEn ? (siteSettings.hero_image_badge_en || trText(siteSettings.hero_image_badge || "BİRLİKTE ÜRETİYORUZ")) : (siteSettings.hero_image_badge || "BİRLİKTE ÜRETİYORUZ")}
+                    {pickEn(siteSettings.hero_image_badge_en, siteSettings.hero_image_badge || "B\u0130RL\u0130KTE \u00dcRET\u0130YORUZ")}
                   </p>
                   <p className="text-sm font-semibold mt-0.5">
-                    {isEn ? (siteSettings.hero_image_caption_en || trText(siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu")) : (siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif görev alan gençlik topluluğu")}
+                    {pickEn(siteSettings.hero_image_caption_en, siteSettings.hero_image_caption || "Ulusal ve yerel projelerde aktif g\u00f6rev alan gen\u00e7lik toplulu\u011fu")}
                   </p>
                 </div>
               </div>
@@ -863,7 +977,7 @@ export default function HomePage() {
                     onClick={() => setActiveAboutIdx(idx)}
                     className={`px-4 py-2 rounded-xl text-xs font-bold transition ${idx === activeAboutIdx ? "bg-[#0D3B66] text-white shadow-xs" : "bg-white text-slate-700 border border-slate-200 hover:border-[#1D63B8]"}`}
                   >
-                    {isEn && item.title_en ? item.title_en : trText(item.title)}
+                    {pickEn(item.title_en, item.title)}
                   </button>
                 ))}
               </div>
@@ -873,12 +987,12 @@ export default function HomePage() {
                   <div className={`${(currentItem.image_url || currentItem.video_url) ? "lg:col-span-7" : "lg:col-span-12"} space-y-4`}>
                     {currentItem.subtitle && (
                       <span className="inline-block text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                        {isEn && currentItem.subtitle_en ? currentItem.subtitle_en : trText(currentItem.subtitle)}
+                        {pickEn(currentItem.subtitle_en, currentItem.subtitle)}
                       </span>
                     )}
                     <h3 className="text-2xl font-extrabold text-[#0D3B66]">{currentItem.title}</h3>
                     <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line space-y-3">
-                      {isEn && currentItem.content_en ? currentItem.content_en : trText(currentItem.content)}
+                      {pickEn(currentItem.content_en, currentItem.content)}
                     </div>
                     {currentItem.external_link && (
                       <div className="pt-2">
@@ -888,7 +1002,7 @@ export default function HomePage() {
                           rel="noreferrer"
                           className="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-xs transition"
                         >
-                          {trText(currentItem.link_text || "Detayları İncele")} <ExternalLink size={14} />
+                          {pickEn(currentItem.link_text_en, currentItem.link_text || "Detaylar\u0131 \u0130ncele")} <ExternalLink size={14} />
                         </a>
                       </div>
                     )}
@@ -962,7 +1076,7 @@ export default function HomePage() {
                     <div className="p-5 space-y-2.5">
                       {act.subtitle && (
                         <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#16A34A]">
-                          {isEn && act.subtitle_en ? act.subtitle_en : trText(act.subtitle)}
+                          {pickEn(act.subtitle_en, act.subtitle)}
                         </span>
                       )}
                       <h3 className="font-extrabold text-base text-[#0D3B66]">{act.title}</h3>
@@ -978,7 +1092,7 @@ export default function HomePage() {
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D63B8] hover:text-[#16A34A] transition"
                       >
-                        {trText(act.link_text || "Detayları İncele")} <ExternalLink size={13} />
+                        {pickEn(act.link_text_en, act.link_text || "Detaylar\u0131 \u0130ncele")} <ExternalLink size={13} />
                       </a>
                     </div>
                   )}
@@ -1016,16 +1130,16 @@ export default function HomePage() {
                 >
                   <div>
                     {ev.cover_image_url ? (
-                      <img src={ev.cover_image_url} alt={isEn && ev.title_en ? ev.title_en : trText(ev.title)} className="w-full h-44 object-cover" />
+                      <img src={ev.cover_image_url} alt={pickEn(ev.title_en, ev.title)} className="w-full h-44 object-cover" />
                     ) : (
                       <div className="h-2.5 bg-gradient-to-r from-[#0D3B66] via-[#1D63B8] to-[#16A34A]" />
                     )}
                     <div className="p-5 space-y-3">
                       <span className="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
-                        {trText(ev.route_category)}
+                        {pickEn(ev.route_category_en, ev.route_category)}
                       </span>
-                      <h3 className="font-bold text-lg text-slate-900">{isEn && ev.title_en ? ev.title_en : trText(ev.title)}</h3>
-                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{isEn && ev.description_en ? ev.description_en : trText(ev.description)}</p>
+                      <h3 className="font-bold text-lg text-slate-900">{pickEn(ev.title_en, ev.title)}</h3>
+                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{pickEn(ev.description_en, ev.description)}</p>
                       <div className="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
                         <div className="flex items-center gap-2">
                           <Calendar size={14} className="text-[#16A34A]" />
@@ -1033,7 +1147,7 @@ export default function HomePage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <MapPin size={14} className="text-[#1D63B8]" />
-                          <span>{isEn && ev.location_en ? ev.location_en : trText(ev.location)}</span>
+                          <span>{pickEn(ev.location_en, ev.location)}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Users size={14} className="text-[#0D3B66]" />
@@ -1067,11 +1181,11 @@ export default function HomePage() {
                     <Camera size={24} />
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0D3B66]">
-                    {isEn ? "Photo & Video Gallery" : (siteSettings.gal_title || "Fotoğraf ve Video Galerisi")}
+                    {pickEn(siteSettings.gal_title_en, siteSettings.gal_title || "Foto\u011fraf ve Video Galerisi")}
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                  {trText(siteSettings.gal_subtitle || "Etkinliklerimizden, projelerimizden ve gençlik çalışmalarımızdan öne çıkan anlar...")}
+                  {pickEn(siteSettings.gal_subtitle_en, siteSettings.gal_subtitle || "Etkinliklerimizden, projelerimizden ve gen\u00e7lik \u00e7al\u0131\u015fmalar\u0131m\u0131zdan \u00f6ne \u00e7\u0131kan anlar...")}
                 </p>
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
@@ -1125,7 +1239,7 @@ export default function HomePage() {
                       ) : (
                         <img
                           src={thumbSrc}
-                          alt={isEn && item.title_en ? item.title_en : trText(item.title)}
+                          alt={pickEn(item.title_en, item.title)}
                           className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
                         />
                       )}
@@ -1153,9 +1267,9 @@ export default function HomePage() {
                         </div>
                         <div>
                           <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#16A34A] text-white mb-1">
-                            {trText(item.category)}
+                            {pickEn(item.category_en, item.category)}
                           </span>
-                          <h3 className="text-white font-bold text-xs line-clamp-1">{isEn && item.title_en ? item.title_en : trText(item.title)}</h3>
+                          <h3 className="text-white font-bold text-xs line-clamp-1">{pickEn(item.title_en, item.title)}</h3>
                         </div>
                       </div>
                     </div>
@@ -1177,11 +1291,11 @@ export default function HomePage() {
                     <Users size={24} />
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-extrabold text-[#16A34A]">
-                    {isEn ? "Volunteer" : (siteSettings.vol_title || "Gönüllü Ol")}
+                    {pickEn(siteSettings.vol_title_en, siteSettings.vol_title || "G\u00f6n\u00fcll\u00fc Ol")}
                   </h2>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                  {isEn && siteSettings.vol_subtitle_en ? siteSettings.vol_subtitle_en : trText(siteSettings.vol_subtitle)}
+                  {pickEn(siteSettings.vol_subtitle_en, siteSettings.vol_subtitle)}
                 </p>
               </div>
               <div className="md:col-span-5 h-44 md:h-auto">
@@ -1354,7 +1468,7 @@ export default function HomePage() {
                     <div>
                       <p className="font-bold text-[#0D3B66] text-xs">{isEn ? "Address" : "Adres"}</p>
                       <p className="text-slate-700 font-medium text-xs mt-0.5">
-                        {siteSettings.contact_address || "Muş, Türkiye"}
+                        {pickEn(siteSettings.contact_address_en, siteSettings.contact_address || "Mu\u015f, T\u00fcrkiye")}
                       </p>
                     </div>
                   </div>
@@ -1506,11 +1620,11 @@ export default function HomePage() {
                 <div className="relative rounded-2xl overflow-hidden border border-slate-200 flex-1 min-h-[160px]">
                   <img
                     src={siteSettings.contact_card_url || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80"}
-                    alt={siteSettings.contact_address || "Muş / Türkiye"}
+                    alt={pickEn(siteSettings.contact_address_en, siteSettings.contact_address || "Mu\u015f / T\u00fcrkiye")}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute bottom-3 left-3 bg-[#0D3B66]/90 text-white px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
-                    <MapPin size={14} className="text-emerald-400" /> {siteSettings.contact_address || "Muş / Türkiye"}
+                    <MapPin size={14} className="text-emerald-400" /> {pickEn(siteSettings.contact_address_en, siteSettings.contact_address || "Mu\u015f / T\u00fcrkiye")}
                   </div>
                 </div>
                 <div className="rounded-2xl overflow-hidden border border-slate-200 h-36">
@@ -1530,10 +1644,10 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
           <div className="flex items-center gap-2 font-bold text-white text-sm">
             <Building2 size={18} className="text-emerald-400" />
-            <span>{trText(siteSettings.org_name)} — {trText(siteSettings.org_slogan)}</span>
+            <span>{pickEn(siteSettings.org_name_en, siteSettings.org_name)} — {pickEn(siteSettings.org_slogan_en, siteSettings.org_slogan)}</span>
           </div>
           <p className="text-slate-300">
-            © {new Date().getFullYear()} {trText(siteSettings.org_name)} • {siteSettings.contact_address || "Muş, Türkiye"}
+            © {new Date().getFullYear()} {pickEn(siteSettings.org_name_en, siteSettings.org_name)} • {pickEn(siteSettings.contact_address_en, siteSettings.contact_address || "Mu\u015f, T\u00fcrkiye")}
           </p>
         </div>
       </footer>
@@ -1549,21 +1663,21 @@ export default function HomePage() {
             </button>
             <div>
               <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-[#0D3B66]">
-                {trText(selectedEventForModal.route_category)}
+                {pickEn(selectedEventForModal.route_category_en, selectedEventForModal.route_category)}
               </span>
               <h3 className="font-bold text-lg text-slate-900 mt-2">
-                {isEn && selectedEventForModal.title_en ? selectedEventForModal.title_en : trText(selectedEventForModal.title)}
+                {pickEn(selectedEventForModal.title_en, selectedEventForModal.title)}
               </h3>
               <p className="text-xs text-slate-500 mt-1">
                 {new Date(selectedEventForModal.event_date).toLocaleString(isEn ? "en-US" : "tr-TR")} •{" "}
-                {isEn && selectedEventForModal.location_en ? selectedEventForModal.location_en : trText(selectedEventForModal.location)}
+                {pickEn(selectedEventForModal.location_en, selectedEventForModal.location)}
               </p>
             </div>
 
             {regSuccess ? (
               <div className="p-5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-medium text-center space-y-1">
                 <CheckCircle2 className="mx-auto text-[#16A34A] mb-1" size={32} />
-                <p>Kaydınız başarıyla oluşturuldu!</p>
+                <p>{isEn ? "Your registration has been created successfully!" : "Kayd\u0131n\u0131z ba\u015far\u0131yla olu\u015fturuldu!"}</p>
               </div>
             ) : (
               <form onSubmit={handleEventRegister} className="space-y-3">
@@ -1604,7 +1718,7 @@ export default function HomePage() {
                   type="submit"
                   className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-sm transition"
                 >
-                  Kaydı Tamamla
+                  {isEn ? "Complete Registration" : "Kayd\u0131 Tamamla"}
                 </button>
               </form>
             )}
@@ -1634,7 +1748,7 @@ export default function HomePage() {
                 <div className="aspect-video w-full bg-black">
                   <iframe
                     src={`https://www.youtube.com/embed/${getYoutubeId(selectedImageForLightbox.image)}?autoplay=1`}
-                    title={isEn && selectedImageForLightbox.title_en ? selectedImageForLightbox.title_en : trText(selectedImageForLightbox.title)}
+                    title={pickEn(selectedImageForLightbox.title_en, selectedImageForLightbox.title)}
                     className="w-full h-full border-0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -1651,7 +1765,7 @@ export default function HomePage() {
             ) : (
               <img
                 src={selectedImageForLightbox.image}
-                alt={isEn && selectedImageForLightbox.title_en ? selectedImageForLightbox.title_en : trText(selectedImageForLightbox.title)}
+                alt={pickEn(selectedImageForLightbox.title_en, selectedImageForLightbox.title)}
                 className="w-full max-h-[70vh] object-cover"
               />
             )}
@@ -1662,10 +1776,10 @@ export default function HomePage() {
                   {trText(selectedImageForLightbox.category)}
                 </span>
                 <h3 className="font-bold text-base text-[#0D3B66] mt-1">
-                  {isEn && selectedImageForLightbox.title_en ? selectedImageForLightbox.title_en : trText(selectedImageForLightbox.title)}
+                  {pickEn(selectedImageForLightbox.title_en, selectedImageForLightbox.title)}
                 </h3>
               </div>
-              <span className="text-xs text-slate-500">{isEn && selectedImageForLightbox.date_en ? selectedImageForLightbox.date_en : trText(selectedImageForLightbox.date)}</span>
+              <span className="text-xs text-slate-500">{pickEn(selectedImageForLightbox.date_en, selectedImageForLightbox.date)}</span>
             </div>
           </div>
         </div>

@@ -1,43 +1,74 @@
 ﻿import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
+async function translateBatchWithGemini(
+  ai: GoogleGenAI,
+  entries: [string, string][]
+): Promise<Record<string, string> | null> {
+  if (entries.length === 0) return {};
+  const payload = Object.fromEntries(entries);
+
+  const prompt = `Translate the values of the following JSON object from Turkish to natural, accurate English. Keep the exact same JSON keys and return ONLY a valid JSON object without markdown formatting or extra text. Preserve proper nouns like "Gençlik Atlası" and "Muş".\n\n${JSON.stringify(payload)}`;
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents: prompt,
+    config: {
+      responseMimeType: "application/json",
+    },
+  });
+
+  const rawText = response.text
+    ?.trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  if (!rawText) return null;
+  return JSON.parse(rawText);
+}
+
 async function translateWithGemini(texts: Record<string, string>): Promise<Record<string, string> | null> {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey) {
+    console.error("GEMINI_API_KEY tanımlı değil.");
+    return null;
+  }
 
-  const nonEmptyEntries = Object.entries(texts).filter(([, v]) => String(v || "").trim().length > 0);
+  const nonEmptyEntries = Object.entries(texts)
+    .map(([k, v]) => [k, String(v || "").trim()] as [string, string])
+    .filter(([, v]) => v.length > 0);
+
   if (nonEmptyEntries.length === 0) return {};
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const payload = Object.fromEntries(nonEmptyEntries.map(([k, v]) => [k, String(v).trim()]));
+    const merged: Record<string, string> = {};
 
-    const prompt = `Translate the values of the following JSON object from Turkish to natural, accurate English. Keep the exact same JSON keys and return ONLY a valid JSON object without markdown formatting or extra text. Preserve proper nouns like "Gençlik Atlası".\n\n${JSON.stringify(payload)}`;
+    // Uzun metinlerde JSON kesilmesini önlemek için 12'şerli parçalara böl
+    const chunkSize = 12;
+    for (let i = 0; i < nonEmptyEntries.length; i += chunkSize) {
+      const chunk = nonEmptyEntries.slice(i, i + chunkSize);
+      const parsed = await translateBatchWithGemini(ai, chunk);
+      if (parsed) {
+        Object.assign(merged, parsed);
+      }
+    }
 
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        responseMimeType: "application/json",
-      },
-    });
-
-    const rawText = response.text?.trim();
-    if (!rawText) return null;
-
-    const parsed = JSON.parse(rawText);
     const result: Record<string, string> = {};
     for (const [k, v] of Object.entries(texts)) {
       const clean = String(v || "").trim();
-      result[k] = clean ? (typeof parsed[k] === "string" && parsed[k].trim() ? parsed[k].trim() : clean) : "";
+      result[k] = clean ? (typeof merged[k] === "string" && merged[k].trim() ? merged[k].trim() : clean) : "";
     }
     return result;
-  } catch {
+  } catch (err) {
+    console.error("Gemini translate hatası:", err);
     return null;
   }
 }
 
 async function translateWithMyMemory(clean: string): Promise<string | null> {
+  if (clean.length > 450) return null;
   try {
     const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=tr|en`;
     const res = await fetch(url, { cache: "no-store" });
@@ -90,13 +121,11 @@ export async function POST(req: Request) {
     const body = await req.json();
     const texts: Record<string, string> = body?.texts || {};
 
-    // 1. Öncelik: Google Gemini API (GEMINI_API_KEY tanımlıysa)
     const geminiResult = await translateWithGemini(texts);
     if (geminiResult) {
       return NextResponse.json({ translations: geminiResult, provider: "gemini" });
     }
 
-    // 2. Yedek: Google GTX ve MyMemory
     const entries = Object.entries(texts);
     const translations: Record<string, string> = {};
     await Promise.all(
@@ -106,7 +135,8 @@ export async function POST(req: Request) {
     );
 
     return NextResponse.json({ translations, provider: "fallback" });
-  } catch {
+  } catch (err) {
+    console.error("Translate API genel hata:", err);
     return NextResponse.json({ translations: {} }, { status: 200 });
   }
 }
