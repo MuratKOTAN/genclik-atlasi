@@ -32,9 +32,10 @@ async function isAdminRequest(req: Request): Promise<boolean> {
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
   if (!token) return false;
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) return false;
+  const rawUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/^["']|["']$/g, "").trim();
+  const supabaseUrl = rawUrl.startsWith("http") ? rawUrl : "https://azgwhnmdxleclkubngvw.supabase.co";
+  const rawKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").replace(/^["']|["']$/g, "").trim();
+  const supabaseKey = rawKey || "sb_publishable_gppyCSBCceeinFCgaPP-ow_LG0mVrg_";
 
   const client = createClient(supabaseUrl, supabaseKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -70,8 +71,8 @@ export async function POST(req: Request) {
       }
     }
 
-    const user = process.env.GMAIL_USER;
-    const pass = process.env.GMAIL_APP_PASSWORD;
+    const user = (process.env.GMAIL_USER || "").replace(/^["']|["']$/g, "").trim();
+    const pass = (process.env.GMAIL_APP_PASSWORD || "").replace(/^["']|["']$/g, "").replace(/\s+/g, "");
     if (!user || !pass) {
       return NextResponse.json({ sent: false, error: "GMAIL_USER veya GMAIL_APP_PASSWORD tanimli degil." }, { status: 200 });
     }
