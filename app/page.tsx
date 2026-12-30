@@ -424,17 +424,36 @@ export default function HomePage() {
   const handleEventRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEventForModal) return;
+    const submittedName = regName.trim();
+    const submittedEmail = regEmail.trim();
+    const currentEv = selectedEventForModal;
     const { error } = await supabase.from("event_registrations").insert([
       {
-        event_id: selectedEventForModal.id,
-        full_name: regName,
-        email: regEmail,
-        phone: regPhone,
-        school_or_department: regSchool,
+        event_id: currentEv.id,
+        full_name: submittedName,
+        email: submittedEmail,
+        phone: regPhone.trim(),
+        school_or_department: regSchool.trim(),
         kvkk_approved: true
       }
     ]);
     if (!error) {
+      // Otomatik "Basvurunuz alinmistir" e-postasi (hata olsa bile kaydi bozmaz)
+      if (submittedEmail) {
+        fetch("/api/event-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "received",
+            to: submittedEmail,
+            fullName: submittedName,
+            eventTitle: pickEn(currentEv.title_en, currentEv.title),
+            eventDate: currentEv.event_date,
+            location: pickEn(currentEv.location_en, currentEv.location),
+            lang,
+          }),
+        }).catch(() => {});
+      }
       setRegSuccess(true);
       setRegName("");
       setRegEmail("");
@@ -443,9 +462,9 @@ export default function HomePage() {
       setTimeout(() => {
         setRegSuccess(false);
         setSelectedEventForModal(null);
-      }, 2000);
+      }, 2200);
     } else {
-      alert((isEn ? "Registration error: " : "Kay\u0131t s\u0131ras\u0131nda hata olu\u015ftu: ") + error.message);
+      alert((isEn ? "Registration error: " : "Kayıt sırasında hata oluştu: ") + error.message);
     }
   };
 

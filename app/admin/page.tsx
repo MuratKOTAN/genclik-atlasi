@@ -30,7 +30,10 @@ import {
   HeartHandshake,
   Sparkles,
   BookOpen,
-  Link2
+  Link2,
+  XCircle,
+  Clock,
+  MessageCircle
 } from "lucide-react";
 
 function getYoutubeThumbnail(url: string) {
@@ -182,6 +185,80 @@ export default function AdminPage() {
     setNewEmail(session.user.email || "");
     await fetchAllData();
     setLoading(false);
+  };
+
+  const [updatingRegId, setUpdatingRegId] = useState<string | null>(null);
+
+  const getWhatsappRegistrationUrl = (reg: any) => {
+    const rawDigits = String(reg.phone || "").replace(/\D/g, "");
+    let waDigits = rawDigits;
+    if (waDigits.length === 11 && waDigits.startsWith("0")) {
+      waDigits = "90" + waDigits.slice(1);
+    } else if (waDigits.length === 10 && waDigits.startsWith("5")) {
+      waDigits = "90" + waDigits;
+    }
+    const name = String(reg.full_name || "").trim();
+    const evTitle = String(reg.events?.title || "etkinlik").trim();
+    const st = String(reg.status || "pending");
+    let text = "";
+    if (st === "approved") {
+      text = `Merhaba ${name}, "${evTitle}" başvurunuz ONAYLANMIŞTIR. Sizi aramızda görmekten mutluluk duyarız! - Gençlik Atlası Derneği`;
+    } else if (st === "rejected") {
+      text = `Merhaba ${name}, "${evTitle}" başvurunuz bu dönem kontenjan/değerlendirme nedeniyle maalesef onaylanamamıştır. İlginiz için teşekkür eder, sonraki etkinliklerimizde görüşmeyi dileriz. - Gençlik Atlası Derneği`;
+    } else {
+      text = `Merhaba ${name}, "${evTitle}" başvurunuz alınmıştır ve değerlendirme aşamasındadır. - Gençlik Atlası Derneği`;
+    }
+    return waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(text)}` : "";
+  };
+
+  const handleUpdateRegistrationStatus = async (reg: any, newStatus: "approved" | "rejected") => {
+    setUpdatingRegId(reg.id);
+    try {
+      const reviewedAt = new Date().toISOString();
+      const { error } = await supabase
+        .from("event_registrations")
+        .update({ status: newStatus, reviewed_at: reviewedAt })
+        .eq("id", reg.id);
+
+      if (error) {
+        alert("Durum güncellenemedi: " + error.message + "\n(Supabase'de status sütununu eklediğinizden emin olun.)");
+        return;
+      }
+
+      setRegistrations((prev: any[]) =>
+        prev.map((item) => (item.id === reg.id ? { ...item, status: newStatus, reviewed_at: reviewedAt } : item))
+      );
+
+      if (!reg.email) {
+        alert("Durum güncellendi (kayıtta e-posta adresi olmadığı için mail gönderilmedi).");
+        return;
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch("/api/event-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session?.access_token || ""}`,
+        },
+        body: JSON.stringify({
+          type: newStatus,
+          to: reg.email,
+          fullName: reg.full_name,
+          eventTitle: reg.events?.title || "Etkinlik",
+        }),
+      });
+      const json = await res.json();
+      if (json?.sent) {
+        alert(newStatus === "approved"
+          ? "Başvuru onaylandı ve onay e-postası gönderildi!"
+          : "Başvuru reddedildi ve bilgilendirme e-postası gönderildi!");
+      } else {
+        alert("Durum güncellendi ancak e-posta gönderilemedi: " + (json?.error || "Bilinmeyen hata"));
+      }
+    } finally {
+      setUpdatingRegId(null);
+    }
   };
 
   const [syncingTranslations, setSyncingTranslations] = useState(false);
@@ -2600,7 +2677,7 @@ export default function AdminPage() {
           {/* Etkinlik Kayıtları */}
           {activeTab === "registrations" && (
             <div className="bg-white p-6 rounded-2xl border space-y-4">
-              <div className="flex justify-between items-center">
+              <div className="flex flex-wrap justify-between items-center gap-3">
                 <h2 className="font-bold text-lg text-[#0D3B66]">Etkinlik Katılımcı Listesi</h2>
                 <button onClick={() => exportCSV(registrations, "etkinlik-kayitlari.csv")} className="flex items-center gap-2 bg-[#16A34A] text-white px-3.5 py-2 rounded-xl text-xs font-bold">
                   <Download size={15} /> Excel (CSV) İndir
@@ -2614,27 +2691,81 @@ export default function AdminPage() {
                       <th className="p-3">Katılımcı</th>
                       <th className="p-3">Telefon</th>
                       <th className="p-3">Okul/Bölüm</th>
+                      <th className="p-3">Durum</th>
                       <th className="p-3 text-right">İşlem</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {registrations.map((r) => (
-                      <tr key={r.id} className="border-t">
-                        <td className="p-3 font-medium">{r.events?.title || "-"}</td>
-                        <td className="p-3">{r.full_name}</td>
-                        <td className="p-3">{r.phone}</td>
-                        <td className="p-3">{r.school_or_department || "-"}</td>
-                        <td className="p-3 text-right">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteRegistration(r.id)}
-                            className="inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition"
-                          >
-                            <Trash2 size={14} /> Sil
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {registrations.map((r) => {
+                      const status = r.status || "pending";
+                      const waUrl = getWhatsappRegistrationUrl(r);
+                      const isBusy = updatingRegId === r.id;
+                      return (
+                        <tr key={r.id} className="border-t align-middle">
+                          <td className="p-3 font-medium">{r.events?.title || "-"}</td>
+                          <td className="p-3">
+                            <div className="font-semibold text-slate-900">{r.full_name}</div>
+                            {r.email && <div className="text-xs text-slate-500">{r.email}</div>}
+                          </td>
+                          <td className="p-3 whitespace-nowrap">{r.phone}</td>
+                          <td className="p-3">{r.school_or_department || "-"}</td>
+                          <td className="p-3 whitespace-nowrap">
+                            {status === "approved" && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                <CheckCircle2 size={12} /> Onaylandı
+                              </span>
+                            )}
+                            {status === "rejected" && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">
+                                <XCircle size={12} /> Onaylanmadı
+                              </span>
+                            )}
+                            {status !== "approved" && status !== "rejected" && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                <Clock size={12} /> Bekliyor
+                              </span>
+                            )}
+                          </td>
+                          <td className="p-3 text-right">
+                            <div className="inline-flex flex-wrap justify-end items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={isBusy || status === "approved"}
+                                onClick={() => handleUpdateRegistrationStatus(r, "approved")}
+                                className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap"
+                              >
+                                <CheckCircle2 size={13} /> Onayla
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isBusy || status === "rejected"}
+                                onClick={() => handleUpdateRegistrationStatus(r, "rejected")}
+                                className="inline-flex items-center gap-1 bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap"
+                              >
+                                <XCircle size={13} /> Reddet
+                              </button>
+                              {waUrl && (
+                                <a
+                                  href={waUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 bg-[#25D366] hover:bg-[#1ebe5d] text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap"
+                                >
+                                  <MessageCircle size={13} /> WhatsApp
+                                </a>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteRegistration(r.id)}
+                                className="inline-flex items-center gap-1 bg-red-600 hover:bg-red-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap"
+                              >
+                                <Trash2 size={13} /> Sil
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
